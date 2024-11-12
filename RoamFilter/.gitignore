@@ -1,0 +1,53 @@
+# Ignore node_modules directory
+node_modules/
+
+# Ignore log files
+*.log
+
+# Ignore build directories
+dist/
+build/
+
+# Ignore environment variable files
+.env
+
+# Ignore macOS system files
+.DS_Store
+
+# Ignore Visual Studio Code settings
+.vscode/
+
+# Ignore coverage reports
+coverage/
+
+# Ignore dependency directories
+bower_components/
+jspm_packages/
+
+# Ignore compiled files
+*.out
+*.class
+*.pyc
+*.o
+*.obj
+
+# Ignore temporary files
+*.tmp
+*.swp
+*.bak
+*.orig
+*.save
+
+# Ignore IDE specific files
+.idea/
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Ignore OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
