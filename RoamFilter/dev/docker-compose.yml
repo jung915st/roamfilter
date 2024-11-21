@@ -1,0 +1,45 @@
+version: '3.1'
+services:
+  wildfly:
+    image: shengchehsiao/wildflyaram:24.0.1.Final
+    container_name: wildfly
+    restart: always
+    logging:
+      driver: json-file
+      options:
+        max-size: 128m
+        max-file: 10
+    volumes:
+      - ${PWD}/war:/opt/jboss/wildfly/standalone/deployments
+      - ${PWD}/settings:/opt/settings
+      - ${PWD}/log:/opt/jboss/wildfly/standalone/log
+    environment:
+      - LANG=en_US.UTF-8
+      - LC_ALL=en_US.UTF-8
+      - JAVA_OPTS=-Xms128m -Xmx1024m
+    ports:
+      - "8080:8080"
+      - "9990:9990"
+    links:
+      - mariadb
+    depends_on:
+      - mariadb
+
+  mariadb:
+    image: mariadb:10.5.8
+    container_name: mariadb
+    restart: on-failure
+    environment:
+      MYSQL_ROOT_PASSWORD: my-secret-pw
+      MYSQL_DATABASE: mydatabase
+    ports:
+      - "3306:3306"
+    volumes:
+      - ${PWD}/mariadb:/var/lib/mysql
+      - ${PWD}/mariadb/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+
+
+networks:
+  default:
+    name: test

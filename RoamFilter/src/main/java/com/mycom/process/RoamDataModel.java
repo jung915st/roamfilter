@@ -1,9 +1,22 @@
 package com.mycom.process;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mycom.utils.eduoid;
+import java.io.IOException;
 import java.io.Serializable;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
 
-public class RoamDataHandler implements Serializable {
+public class RoamDataModel implements Serializable {
 
   private static final long serialVersionUID = 2616076958596634553L;
 
@@ -16,9 +29,9 @@ public class RoamDataHandler implements Serializable {
   private String lk_reason; //封鎖類型[IPS]或netflow分析類型(有閾值)
   private String lk_state; //lk_state(int)判斷是否已解除封鎖0(解)1(封)
   private String flow; //flow發生次數
-  private List log; //紀錄ips log欄位資料
+  private List<String> log; //紀錄ips log欄位資料
 
-  public RoamDataHandler() {
+  public RoamDataModel() {
   }
 
   public String getLk_pid_id() {
@@ -85,17 +98,17 @@ public class RoamDataHandler implements Serializable {
     this.flow = flow;
   }
 
-  public List getLog() {
+  public List<String> getLog() {
     return log;
   }
 
-  public void setLog(List log) {
+  public void setLog(List<String> log) {
     this.log = log;
   }
 
   @Override
   public String toString() {
-    return "RoamDataHandler{" +
+    return "RoamData{" +
         "lk_pid_id='" + lk_pid_id + '\'' +
         ", ip_addr='" + ip_addr + '\'' +
         ", u_id='" + u_id + '\'' +
@@ -107,5 +120,30 @@ public class RoamDataHandler implements Serializable {
         ", log=" + log +
         '}';
   }
+
+  public static List<eduoid> SchoolInfo(String schoolid) {
+    List<eduoid> eduOids = new ArrayList<>();
+
+    if (StringUtils.isNoneEmpty(schoolid)) {
+      URI uri =
+          URI.create(
+              "https://oidc.tanet.edu.tw/moeresource/api/v2/eduoid/single/eduid/" + schoolid);
+      try (CloseableHttpClient httpAsyncClient = HttpClients.createDefault()) {
+        HttpGet httpGet = new HttpGet(uri);
+        HttpResponse response = httpAsyncClient.execute(httpGet);
+        int statusCode = response.getStatusLine().getStatusCode();
+        if (statusCode == 200) {
+          String result = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+          ObjectMapper objectMapper = new ObjectMapper();
+          eduOids = objectMapper.readValue(result, new TypeReference<>() {
+          });
+        }
+      } catch (IOException e) {
+        throw new RuntimeException(e);
+      }
+    }
+    return eduOids;
+  }
+
 
 }
