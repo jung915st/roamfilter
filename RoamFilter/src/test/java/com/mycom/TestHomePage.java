@@ -14,7 +14,7 @@ public class TestHomePage
 	@BeforeEach
 	public void setUp()
 	{
-		tester = new WicketTester(new WicketApplication());
+		//tester = new WicketTester(new WicketApplication());
 	}
 
 	@Test

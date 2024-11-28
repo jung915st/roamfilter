@@ -16,6 +16,7 @@
  */
 package com.mycom;
 
+import jakarta.websocket.server.ServerEndpointConfig;
 import java.lang.management.ManagementFactory;
 
 import javax.management.MBeanServer;
@@ -109,8 +110,13 @@ public class Start
 //		bb.getSessionHandler().setSessionCache(sessionCache);
 
 		ServletContextHandler contextHandler = ServletContextHandler.getServletContextHandler(bb.getServletContext());
+/*		JakartaWebSocketServletContainerInitializer.configure(contextHandler,
+				(servletContext, container) -> container.addEndpoint(
+             new WicketServerEndpointConfig()));*/
 		JakartaWebSocketServletContainerInitializer.configure(contextHandler,
-				(servletContext, container) -> container.addEndpoint(new WicketServerEndpointConfig()));
+        (servletContext, container) -> container.addEndpoint(
+            ServerEndpointConfig.Builder.create(WicketServerEndpointConfig.class, "/websocket")
+                .build()));
 		// uncomment next line if you want to test with JSESSIONID encoded in the urls
 		// ((AbstractSessionManager)
 		// bb.getSessionHandler().getSessionManager()).setUsingCookies(false);

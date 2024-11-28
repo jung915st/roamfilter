@@ -1,5 +1,9 @@
 package com.mycom.services;
 
+import com.mycom.process.RoamDataModel;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.apache.commons.configuration2.Configuration;
@@ -20,7 +24,7 @@ import java.sql.SQLException;
 import java.util.Iterator;
 import java.util.Properties;
 
-public abstract class DaoManager {
+public class DaoManager {
     private static final Logger logger = LoggerFactory.getLogger(DaoManager.class);
     
     private DataSource datasource;
@@ -120,6 +124,42 @@ public abstract class DaoManager {
 
     public final Connection getConnection() {
         return this.connection;
+    }
+
+    public RoamDataModel CheckRoamData(String ip) {
+        RoamDataModel rdh = new RoamDataModel();
+        PreparedStatement pstmt = null;
+        ResultSet result = null;
+        String sql = "select * from ip_table where ip_addr = ? ";
+        try {
+            open();
+            // Do something with the connection
+            pstmt = getConnection().prepareStatement(sql);
+            pstmt.setString(1, ip);
+            result = pstmt.executeQuery();
+            if (result.next()) {
+                rdh.setLk_pid_id(result.getString("lk_pid_id"));
+                rdh.setIp_addr(result.getString("ip_addr"));
+                rdh.setU_id(result.getString("u_id"));
+                rdh.setS_dt(result.getString("s_dt"));
+                rdh.setE_dt(result.getString("e_dt"));
+                rdh.setLk_reason(result.getString("lk_reason"));
+                rdh.setLk_state(result.getString("lk_state"));
+                rdh.setFlow(result.getString("flow"));
+                String logString = result.getString("log");
+                rdh.setLog(List.of(logString.split(",")));
+            }
+
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
+        } finally {
+            try {
+                close();
+            } catch (SQLException e) {
+                logger.error(e.getMessage());
+            }
+        }
+        return rdh;
     }
 
 
