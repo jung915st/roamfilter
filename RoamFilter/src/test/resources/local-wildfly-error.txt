@@ -1,0 +1,310 @@
+2024-11-22 09:26:46 /bin/sh: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8)
+2024-11-22 09:26:46 JAVA_OPTS already set in environment; overriding default settings with values: -Xms128m -Xmx1024m
+2024-11-22 09:26:46 =========================================================================
+2024-11-22 09:26:46 
+2024-11-22 09:26:46   JBoss Bootstrap Environment
+2024-11-22 09:26:46 
+2024-11-22 09:26:46   JBOSS_HOME: /opt/jboss/wildfly
+2024-11-22 09:26:46 
+2024-11-22 09:26:46   JAVA: java
+2024-11-22 09:26:46 
+2024-11-22 09:26:46   JAVA_OPTS:  -server -Xms128m -Xmx1024m  --add-exports=java.desktop/sun.awt=ALL-UNNAMED --add-exports=java.naming/com.sun.jndi.ldap=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.security=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.management/javax.management=ALL-UNNAMED --add-opens=java.naming/javax.naming=ALL-UNNAMED
+2024-11-22 09:26:46 
+2024-11-22 09:26:46 =========================================================================
+2024-11-22 09:26:46 
+2024-11-22 09:26:46 01:26:46,542 INFO  [org.jboss.modules] (main) JBoss Modules version 1.11.0.Final
+2024-11-22 09:26:46 01:26:46,773 INFO  [org.jboss.msc] (main) JBoss MSC version 1.4.12.Final
+2024-11-22 09:26:46 01:26:46,776 INFO  [org.jboss.threads] (main) JBoss Threads version 2.4.0.Final
+2024-11-22 09:26:46 01:26:46,830 INFO  [org.jboss.as] (MSC service thread 1-3) WFLYSRV0049: WildFly Full 24.0.1.Final (WildFly Core 16.0.1.Final) starting
+2024-11-22 09:26:47 01:26:47,376 INFO  [org.wildfly.security] (ServerService Thread Pool -- 28) ELY00001: WildFly Elytron version 1.16.1.Final
+2024-11-22 09:26:47 01:26:47,515 INFO  [org.jboss.as.controller.management-deprecated] (ServerService Thread Pool -- 13) WFLYCTL0033: Extension 'security' is deprecated and may not be supported in future versions
+2024-11-22 09:26:47 01:26:47,659 INFO  [org.jboss.as.controller.management-deprecated] (Controller Boot Thread) WFLYCTL0028: Attribute 'security-realm' in the resource at address '/core-service=management/management-interface=http-interface' is deprecated, and may be removed in a future version. See the attribute description in the output of the read-resource-description operation to learn more about the deprecation.
+2024-11-22 09:26:47 01:26:47,671 INFO  [org.jboss.as.controller.management-deprecated] (ServerService Thread Pool -- 29) WFLYCTL0028: Attribute 'security-realm' in the resource at address '/subsystem=undertow/server=default-server/https-listener=https' is deprecated, and may be removed in a future version. See the attribute description in the output of the read-resource-description operation to learn more about the deprecation.
+2024-11-22 09:26:47 01:26:47,696 INFO  [org.jboss.as.server.deployment.scanner] (DeploymentScanner-threads - 1) WFLYDS0015: Re-attempting failed deployment RoamFilter-1.0-SNAPSHOT.war
+2024-11-22 09:26:47 01:26:47,777 INFO  [org.jboss.as.repository] (ServerService Thread Pool -- 26) WFLYDR0001: Content added at location /opt/jboss/wildfly/standalone/data/content/ba/2baa02e8b0aeb3e60d332451c7ebbc33cf08e0/content
+2024-11-22 09:26:47 01:26:47,790 INFO  [org.jboss.as.server] (Controller Boot Thread) WFLYSRV0039: Creating http management service using socket-binding (management-http)
+2024-11-22 09:26:47 01:26:47,799 INFO  [org.xnio] (MSC service thread 1-3) XNIO version 3.8.4.Final
+2024-11-22 09:26:47 01:26:47,805 INFO  [org.xnio.nio] (MSC service thread 1-3) XNIO NIO Implementation Version 3.8.4.Final
+2024-11-22 09:26:47 01:26:47,813 INFO  [org.jboss.as.clustering.infinispan] (ServerService Thread Pool -- 53) WFLYCLINF0001: Activating Infinispan subsystem.
+2024-11-22 09:26:47 01:26:47,813 INFO  [org.wildfly.extension.health] (ServerService Thread Pool -- 52) WFLYHEALTH0001: Activating Base Health Subsystem
+2024-11-22 09:26:47 01:26:47,819 INFO  [org.wildfly.extension.microprofile.config.smallrye] (ServerService Thread Pool -- 63) WFLYCONF0001: Activating MicroProfile Config Subsystem
+2024-11-22 09:26:47 01:26:47,823 INFO  [org.jboss.as.naming] (ServerService Thread Pool -- 66) WFLYNAM0001: Activating Naming Subsystem
+2024-11-22 09:26:47 01:26:47,822 INFO  [org.wildfly.extension.io] (ServerService Thread Pool -- 54) WFLYIO001: Worker 'default' has auto-configured to 8 IO threads with 64 max task threads based on your 4 available processors
+2024-11-22 09:26:47 01:26:47,824 INFO  [org.jboss.as.security] (ServerService Thread Pool -- 72) WFLYSEC0002: Activating Security Subsystem
+2024-11-22 09:26:47 01:26:47,823 INFO  [org.wildfly.extension.microprofile.opentracing] (ServerService Thread Pool -- 65) WFLYTRACEXT0001: Activating MicroProfile OpenTracing Subsystem
+2024-11-22 09:26:47 01:26:47,829 WARN  [org.jboss.as.txn] (ServerService Thread Pool -- 74) WFLYTX0013: The node-identifier attribute on the /subsystem=transactions is set to the default value. This is a danger for environments running multiple servers. Please make sure the attribute value is unique.
+2024-11-22 09:26:47 01:26:47,831 INFO  [org.wildfly.extension.microprofile.jwt.smallrye] (ServerService Thread Pool -- 64) WFLYJWT0001: Activating MicroProfile JWT Subsystem
+2024-11-22 09:26:47 01:26:47,831 INFO  [org.jboss.as.webservices] (ServerService Thread Pool -- 76) WFLYWS0002: Activating WebServices Extension
+2024-11-22 09:26:47 01:26:47,833 INFO  [org.jboss.as.security] (MSC service thread 1-2) WFLYSEC0001: Current PicketBox version=5.0.3.Final-redhat-00007
+2024-11-22 09:26:47 01:26:47,843 INFO  [org.wildfly.extension.metrics] (ServerService Thread Pool -- 62) WFLYMETRICS0001: Activating Base Metrics Subsystem
+2024-11-22 09:26:47 01:26:47,843 INFO  [org.jboss.as.jsf] (ServerService Thread Pool -- 60) WFLYJSF0007: Activated the following Jakarta Server Faces Implementations: [main]
+2024-11-22 09:26:47 01:26:47,844 INFO  [org.jboss.as.jaxrs] (ServerService Thread Pool -- 55) WFLYRS0016: RESTEasy version 3.15.1.Final
+2024-11-22 09:26:47 01:26:47,851 INFO  [org.jboss.as.connector] (MSC service thread 1-4) WFLYJCA0009: Starting Jakarta Connectors Subsystem (WildFly/IronJacamar 1.4.35.Final)
+2024-11-22 09:26:47 01:26:47,859 INFO  [org.jboss.as.connector.subsystems.datasources] (ServerService Thread Pool -- 44) WFLYJCA0004: Deploying JDBC-compliant driver class org.h2.Driver (version 1.4)
+2024-11-22 09:26:47 01:26:47,888 INFO  [org.wildfly.extension.undertow] (MSC service thread 1-8) WFLYUT0003: Undertow 2.2.8.Final starting
+2024-11-22 09:26:47 01:26:47,900 INFO  [org.jboss.as.connector.deployers.jdbc] (MSC service thread 1-5) WFLYJCA0018: Started Driver service with driver-name = h2
+2024-11-22 09:26:47 01:26:47,905 INFO  [org.jboss.as.naming] (MSC service thread 1-6) WFLYNAM0003: Starting Naming Service
+2024-11-22 09:26:47 01:26:47,912 INFO  [org.jboss.as.mail.extension] (MSC service thread 1-7) WFLYMAIL0001: Bound mail session [java:jboss/mail/Default]
+2024-11-22 09:26:47 01:26:47,939 WARN  [org.wildfly.extension.elytron] (MSC service thread 1-4) WFLYELY00023: KeyStore file '/opt/jboss/wildfly/standalone/configuration/application.keystore' does not exist. Used blank.
+2024-11-22 09:26:47 01:26:47,956 INFO  [org.jboss.remoting] (MSC service thread 1-8) JBoss Remoting version 5.0.23.Final
+2024-11-22 09:26:47 WARNING: An illegal reflective access operation has occurred
+2024-11-22 09:26:47 WARNING: Illegal reflective access by org.wildfly.extension.elytron.SSLDefinitions (jar:file:/opt/jboss/wildfly/modules/system/layers/base/org/wildfly/extension/elytron/main/wildfly-elytron-integration-16.0.1.Final.jar!/) to method com.sun.net.ssl.internal.ssl.Provider.isFIPS()
+2024-11-22 09:26:47 WARNING: Please consider reporting this to the maintainers of org.wildfly.extension.elytron.SSLDefinitions
+2024-11-22 09:26:47 WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+2024-11-22 09:26:47 WARNING: All illegal access operations will be denied in a future release
+2024-11-22 09:26:47 01:26:47,962 WARN  [org.wildfly.extension.elytron] (MSC service thread 1-4) WFLYELY01084: KeyStore /opt/jboss/wildfly/standalone/configuration/application.keystore not found, it will be auto generated on first use with a self-signed certificate for host localhost
+2024-11-22 09:26:47 01:26:47,990 INFO  [org.wildfly.extension.undertow] (ServerService Thread Pool -- 75) WFLYUT0014: Creating file handler for path '/opt/jboss/wildfly/welcome-content' with options [directory-listing: 'false', follow-symlink: 'false', case-sensitive: 'true', safe-symlink-paths: '[]']
+2024-11-22 09:26:48 01:26:48,006 INFO  [org.jboss.as.ejb3] (MSC service thread 1-8) WFLYEJB0482: Strict pool mdb-strict-max-pool is using a max instance size of 16 (per class), which is derived from the number of CPUs on this host.
+2024-11-22 09:26:48 01:26:48,010 INFO  [org.jboss.as.ejb3] (MSC service thread 1-1) WFLYEJB0481: Strict pool slsb-strict-max-pool is using a max instance size of 64 (per class), which is derived from thread worker pool sizing.
+2024-11-22 09:26:48 01:26:48,017 INFO  [org.wildfly.extension.undertow] (MSC service thread 1-3) WFLYUT0012: Started server default-server.
+2024-11-22 09:26:48 01:26:48,019 INFO  [org.wildfly.extension.undertow] (MSC service thread 1-1) Queuing requests.
+2024-11-22 09:26:48 01:26:48,022 INFO  [org.wildfly.extension.undertow] (MSC service thread 1-1) WFLYUT0018: Host default-host starting
+2024-11-22 09:26:48 01:26:48,073 INFO  [org.wildfly.extension.undertow] (MSC service thread 1-3) WFLYUT0006: Undertow HTTP listener default listening on [0:0:0:0:0:0:0:0]:8080
+2024-11-22 09:26:48 01:26:48,113 INFO  [org.jboss.as.ejb3] (MSC service thread 1-8) WFLYEJB0493: Jakarta Enterprise Beans subsystem suspension complete
+2024-11-22 09:26:48 01:26:48,163 INFO  [org.jboss.as.connector.subsystems.datasources] (MSC service thread 1-2) WFLYJCA0001: Bound data source [java:jboss/datasources/ExampleDS]
+2024-11-22 09:26:48 01:26:48,193 INFO  [org.jboss.as.patching] (MSC service thread 1-7) WFLYPAT0050: WildFly Full cumulative patch ID is: base, one-off patches include: none
+2024-11-22 09:26:48 01:26:48,197 WARN  [org.jboss.as.domain.management.security] (MSC service thread 1-1) WFLYDM0111: Keystore /opt/jboss/wildfly/standalone/configuration/application.keystore not found, it will be auto generated on first use with a self signed certificate for host localhost
+2024-11-22 09:26:48 01:26:48,202 INFO  [org.jboss.as.server.deployment.scanner] (MSC service thread 1-5) WFLYDS0013: Started FileSystemDeploymentService for directory /opt/jboss/wildfly/standalone/deployments
+2024-11-22 09:26:48 01:26:48,208 INFO  [org.jboss.as.server.deployment] (MSC service thread 1-3) WFLYSRV0027: Starting deployment of "RoamFilter-1.0-SNAPSHOT.war" (runtime-name: "RoamFilter-1.0-SNAPSHOT.war")
+2024-11-22 09:26:48 01:26:48,214 INFO  [org.wildfly.extension.undertow] (MSC service thread 1-8) WFLYUT0006: Undertow HTTPS listener https listening on [0:0:0:0:0:0:0:0]:8443
+2024-11-22 09:26:48 01:26:48,259 INFO  [org.jboss.ws.common.management] (MSC service thread 1-2) JBWS022052: Starting JBossWS 5.4.4.Final (Apache CXF 3.3.10) 
+2024-11-22 09:26:49 01:26:49,273 WARN  [org.jboss.modules.define] (MSC service thread 1-1) Failed to define class org.apache.wicket.protocol.http.WicketFilter in Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader: java.lang.UnsupportedClassVersionError: Failed to link org/apache/wicket/protocol/http/WicketFilter (Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader): org/apache/wicket/protocol/http/WicketFilter has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1017)
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1096)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.doDefineOrLoadClass(ModuleClassLoader.java:424)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.defineClass(ModuleClassLoader.java:555)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.loadClassLocal(ModuleClassLoader.java:339)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader$1.loadClassLocal(ModuleClassLoader.java:126)
+2024-11-22 09:26:49 at org.jboss.modules.Module.loadModuleClass(Module.java:753)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.findClass(ModuleClassLoader.java:247)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.performLoadClassUnchecked(ConcurrentClassLoader.java:410)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.performLoadClass(ConcurrentClassLoader.java:398)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.loadClass(ConcurrentClassLoader.java:116)
+2024-11-22 09:26:49 at java.base/java.lang.Class.forName0(Native Method)
+2024-11-22 09:26:49 at java.base/java.lang.Class.forName(Class.java:398)
+2024-11-22 09:26:49 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.utils.ClassLoadingUtils.loadClass(ClassLoadingUtils.java:21)
+2024-11-22 09:26:49 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.utils.ClassLoadingUtils.loadClass(ClassLoadingUtils.java:14)
+2024-11-22 09:26:49 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.component.deployers.InterceptorAnnotationProcessor.processComponentConfig(InterceptorAnnotationProcessor.java:84)
+2024-11-22 09:26:49 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.component.deployers.InterceptorAnnotationProcessor.deploy(InterceptorAnnotationProcessor.java:77)
+2024-11-22 09:26:49 at org.jboss.as.server@16.0.1.Final//org.jboss.as.server.deployment.DeploymentUnitPhaseService.start(DeploymentUnitPhaseService.java:182)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.startService(ServiceControllerImpl.java:1739)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.execute(ServiceControllerImpl.java:1701)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$ControllerTask.run(ServiceControllerImpl.java:1559)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+2024-11-22 09:26:49 at java.base/java.lang.Thread.run(Thread.java:829)
+2024-11-22 09:26:49 
+2024-11-22 09:26:49 01:26:49,373 WARN  [org.jboss.modules.define] (MSC service thread 1-4) Failed to define class org.apache.wicket.protocol.http.WicketFilter in Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader: java.lang.UnsupportedClassVersionError: Failed to link org/apache/wicket/protocol/http/WicketFilter (Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader): org/apache/wicket/protocol/http/WicketFilter has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1017)
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1096)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.doDefineOrLoadClass(ModuleClassLoader.java:424)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.defineClass(ModuleClassLoader.java:555)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.loadClassLocal(ModuleClassLoader.java:339)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader$1.loadClassLocal(ModuleClassLoader.java:126)
+2024-11-22 09:26:49 at org.jboss.modules.Module.loadModuleClass(Module.java:753)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.findClass(ModuleClassLoader.java:247)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.performLoadClassUnchecked(ConcurrentClassLoader.java:410)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.performLoadClass(ConcurrentClassLoader.java:398)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.loadClass(ConcurrentClassLoader.java:116)
+2024-11-22 09:26:49 at java.base/java.lang.Class.forName0(Native Method)
+2024-11-22 09:26:49 at java.base/java.lang.Class.forName(Class.java:398)
+2024-11-22 09:26:49 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.utils.ClassLoadingUtils.loadClass(ClassLoadingUtils.java:21)
+2024-11-22 09:26:49 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.component.deployers.EEModuleConfigurationProcessor.deploy(EEModuleConfigurationProcessor.java:80)
+2024-11-22 09:26:49 at org.jboss.as.server@16.0.1.Final//org.jboss.as.server.deployment.DeploymentUnitPhaseService.start(DeploymentUnitPhaseService.java:182)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.startService(ServiceControllerImpl.java:1739)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.execute(ServiceControllerImpl.java:1701)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$ControllerTask.run(ServiceControllerImpl.java:1559)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+2024-11-22 09:26:49 at java.base/java.lang.Thread.run(Thread.java:829)
+2024-11-22 09:26:49 
+2024-11-22 09:26:49 01:26:49,374 WARN  [org.jboss.as.ee] (MSC service thread 1-4) WFLYEE0007: Not installing optional component org.apache.wicket.protocol.http.WicketFilter due to an exception (enable DEBUG log level to see the cause)
+2024-11-22 09:26:49 01:26:49,446 WARN  [org.jboss.modules.define] (MSC service thread 1-3) Failed to define class org.apache.wicket.protocol.http.WicketFilter in Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader: java.lang.UnsupportedClassVersionError: Failed to link org/apache/wicket/protocol/http/WicketFilter (Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader): org/apache/wicket/protocol/http/WicketFilter has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1017)
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1096)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.doDefineOrLoadClass(ModuleClassLoader.java:424)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.defineClass(ModuleClassLoader.java:555)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.loadClassLocal(ModuleClassLoader.java:339)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader$1.loadClassLocal(ModuleClassLoader.java:126)
+2024-11-22 09:26:49 at org.jboss.modules.Module.loadModuleClass(Module.java:753)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.findClass(ModuleClassLoader.java:247)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.performLoadClassUnchecked(ConcurrentClassLoader.java:410)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.performLoadClass(ConcurrentClassLoader.java:398)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.loadClass(ConcurrentClassLoader.java:116)
+2024-11-22 09:26:49 at org.wildfly.extension.undertow@24.0.1.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService.createServletConfig(UndertowDeploymentInfoService.java:837)
+2024-11-22 09:26:49 at org.wildfly.extension.undertow@24.0.1.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService.start(UndertowDeploymentInfoService.java:305)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.startService(ServiceControllerImpl.java:1739)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.execute(ServiceControllerImpl.java:1701)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$ControllerTask.run(ServiceControllerImpl.java:1559)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+2024-11-22 09:26:49 at java.base/java.lang.Thread.run(Thread.java:829)
+2024-11-22 09:26:49 
+2024-11-22 09:26:49 01:26:49,449 ERROR [org.jboss.msc.service.fail] (MSC service thread 1-3) MSC000001: Failed to start service jboss.deployment.unit."RoamFilter-1.0-SNAPSHOT.war".undertow-deployment.UndertowDeploymentInfoService: org.jboss.msc.service.StartException in service jboss.deployment.unit."RoamFilter-1.0-SNAPSHOT.war".undertow-deployment.UndertowDeploymentInfoService: Failed to start service
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.execute(ServiceControllerImpl.java:1731)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$ControllerTask.run(ServiceControllerImpl.java:1559)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+2024-11-22 09:26:49 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+2024-11-22 09:26:49 at java.base/java.lang.Thread.run(Thread.java:829)
+2024-11-22 09:26:49 Caused by: java.lang.UnsupportedClassVersionError: Failed to link org/apache/wicket/protocol/http/WicketFilter (Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader): org/apache/wicket/protocol/http/WicketFilter has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1017)
+2024-11-22 09:26:49 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1096)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.doDefineOrLoadClass(ModuleClassLoader.java:424)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.defineClass(ModuleClassLoader.java:555)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.loadClassLocal(ModuleClassLoader.java:339)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader$1.loadClassLocal(ModuleClassLoader.java:126)
+2024-11-22 09:26:49 at org.jboss.modules.Module.loadModuleClass(Module.java:753)
+2024-11-22 09:26:49 at org.jboss.modules.ModuleClassLoader.findClass(ModuleClassLoader.java:247)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.performLoadClassUnchecked(ConcurrentClassLoader.java:410)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.performLoadClass(ConcurrentClassLoader.java:398)
+2024-11-22 09:26:49 at org.jboss.modules.ConcurrentClassLoader.loadClass(ConcurrentClassLoader.java:116)
+2024-11-22 09:26:49 at org.wildfly.extension.undertow@24.0.1.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService.createServletConfig(UndertowDeploymentInfoService.java:837)
+2024-11-22 09:26:49 at org.wildfly.extension.undertow@24.0.1.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService.start(UndertowDeploymentInfoService.java:305)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.startService(ServiceControllerImpl.java:1739)
+2024-11-22 09:26:49 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.execute(ServiceControllerImpl.java:1701)
+2024-11-22 09:26:49 ... 6 more
+2024-11-22 09:26:49 
+2024-11-22 09:26:49 01:26:49,509 INFO  [org.infinispan.CONTAINER] (ServerService Thread Pool -- 78) ISPN000128: Infinispan version: Infinispan 'Taedonggang' 12.1.4.Final
+2024-11-22 09:26:49 01:26:49,529 INFO  [org.infinispan.CONFIG] (MSC service thread 1-2) ISPN000152: Passivation configured without an eviction policy being selected. Only manually evicted entities will be passivated.
+2024-11-22 09:26:49 01:26:49,530 INFO  [org.infinispan.CONFIG] (MSC service thread 1-2) ISPN000152: Passivation configured without an eviction policy being selected. Only manually evicted entities will be passivated.
+2024-11-22 09:26:49 01:26:49,546 INFO  [org.infinispan.CONTAINER] (ServerService Thread Pool -- 78) ISPN000556: Starting user marshaller 'org.wildfly.clustering.infinispan.spi.marshalling.InfinispanProtoStreamMarshaller'
+2024-11-22 09:26:49 01:26:49,576 INFO  [org.infinispan.CONTAINER] (ServerService Thread Pool -- 78) ISPN000025: wakeUpInterval is <= 0, not starting expired purge thread
+2024-11-22 09:26:49 01:26:49,606 INFO  [org.jboss.as.clustering.infinispan] (ServerService Thread Pool -- 78) WFLYCLINF0002: Started http-remoting-connector cache from ejb container
+2024-11-22 09:26:49 01:26:49,651 ERROR [org.jboss.as.controller.management-operation] (Controller Boot Thread) WFLYCTL0013: Operation ("deploy") failed - address: ([("deployment" => "RoamFilter-1.0-SNAPSHOT.war")]) - failure description: {"WFLYCTL0080: Failed services" => {"jboss.deployment.unit.\"RoamFilter-1.0-SNAPSHOT.war\".undertow-deployment.UndertowDeploymentInfoService" => "Failed to start service
+2024-11-22 09:26:49     Caused by: java.lang.UnsupportedClassVersionError: Failed to link org/apache/wicket/protocol/http/WicketFilter (Module \"deployment.RoamFilter-1.0-SNAPSHOT.war\" from Service Module Loader): org/apache/wicket/protocol/http/WicketFilter has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0"}}
+2024-11-22 09:26:49 01:26:49,687 INFO  [org.jboss.as.server] (ServerService Thread Pool -- 45) WFLYSRV0010: Deployed "RoamFilter-1.0-SNAPSHOT.war" (runtime-name : "RoamFilter-1.0-SNAPSHOT.war")
+2024-11-22 09:26:49 01:26:49,692 INFO  [org.jboss.as.controller] (Controller Boot Thread) WFLYCTL0183: Service status report
+2024-11-22 09:26:49 WFLYCTL0186:   Services which failed to start:      service jboss.deployment.unit."RoamFilter-1.0-SNAPSHOT.war".undertow-deployment.UndertowDeploymentInfoService: Failed to start service
+2024-11-22 09:26:49 WFLYCTL0448: 2 additional services are down due to their dependencies being missing or failed
+2024-11-22 09:26:49 01:26:49,711 INFO  [org.jboss.as.server] (Controller Boot Thread) WFLYSRV0212: Resuming server
+2024-11-22 09:26:49 01:26:49,712 ERROR [org.jboss.as] (Controller Boot Thread) WFLYSRV0026: WildFly Full 24.0.1.Final (WildFly Core 16.0.1.Final) started (with errors) in 3367ms - Started 415 of 622 services (4 services failed or missing dependencies, 349 services are lazy, passive or on-demand)
+2024-11-22 09:26:49 01:26:49,713 INFO  [org.jboss.as] (Controller Boot Thread) WFLYSRV0060: Http management interface listening on http://127.0.0.1:9990/management
+2024-11-22 09:26:49 01:26:49,713 INFO  [org.jboss.as] (Controller Boot Thread) WFLYSRV0051: Admin console listening on http://127.0.0.1:9990
+2024-11-22 09:27:09 01:27:09,861 INFO  [org.jboss.as.server.deployment] (MSC service thread 1-6) WFLYSRV0028: Stopped deployment RoamFilter-1.0-SNAPSHOT.war (runtime-name: RoamFilter-1.0-SNAPSHOT.war) in 22ms
+2024-11-22 09:27:09 01:27:09,865 INFO  [org.jboss.as.server.deployment] (MSC service thread 1-3) WFLYSRV0027: Starting deployment of "RoamFilter-1.0-SNAPSHOT.war" (runtime-name: "RoamFilter-1.0-SNAPSHOT.war")
+2024-11-22 09:27:10 01:27:10,579 WARN  [org.jboss.modules.define] (MSC service thread 1-6) Failed to define class org.apache.wicket.protocol.http.WicketFilter in Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader: java.lang.UnsupportedClassVersionError: Failed to link org/apache/wicket/protocol/http/WicketFilter (Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader): org/apache/wicket/protocol/http/WicketFilter has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1017)
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1096)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.doDefineOrLoadClass(ModuleClassLoader.java:424)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.defineClass(ModuleClassLoader.java:555)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.loadClassLocal(ModuleClassLoader.java:339)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader$1.loadClassLocal(ModuleClassLoader.java:126)
+2024-11-22 09:27:10 at org.jboss.modules.Module.loadModuleClass(Module.java:753)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.findClass(ModuleClassLoader.java:247)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.performLoadClassUnchecked(ConcurrentClassLoader.java:410)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.performLoadClass(ConcurrentClassLoader.java:398)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.loadClass(ConcurrentClassLoader.java:116)
+2024-11-22 09:27:10 at java.base/java.lang.Class.forName0(Native Method)
+2024-11-22 09:27:10 at java.base/java.lang.Class.forName(Class.java:398)
+2024-11-22 09:27:10 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.utils.ClassLoadingUtils.loadClass(ClassLoadingUtils.java:21)
+2024-11-22 09:27:10 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.utils.ClassLoadingUtils.loadClass(ClassLoadingUtils.java:14)
+2024-11-22 09:27:10 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.component.deployers.InterceptorAnnotationProcessor.processComponentConfig(InterceptorAnnotationProcessor.java:84)
+2024-11-22 09:27:10 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.component.deployers.InterceptorAnnotationProcessor.deploy(InterceptorAnnotationProcessor.java:77)
+2024-11-22 09:27:10 at org.jboss.as.server@16.0.1.Final//org.jboss.as.server.deployment.DeploymentUnitPhaseService.start(DeploymentUnitPhaseService.java:182)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.startService(ServiceControllerImpl.java:1739)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.execute(ServiceControllerImpl.java:1701)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$ControllerTask.run(ServiceControllerImpl.java:1559)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+2024-11-22 09:27:10 at java.base/java.lang.Thread.run(Thread.java:829)
+2024-11-22 09:27:10 
+2024-11-22 09:27:10 01:27:10,598 WARN  [org.jboss.modules.define] (MSC service thread 1-1) Failed to define class org.apache.wicket.protocol.http.WicketFilter in Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader: java.lang.UnsupportedClassVersionError: Failed to link org/apache/wicket/protocol/http/WicketFilter (Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader): org/apache/wicket/protocol/http/WicketFilter has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1017)
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1096)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.doDefineOrLoadClass(ModuleClassLoader.java:424)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.defineClass(ModuleClassLoader.java:555)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.loadClassLocal(ModuleClassLoader.java:339)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader$1.loadClassLocal(ModuleClassLoader.java:126)
+2024-11-22 09:27:10 at org.jboss.modules.Module.loadModuleClass(Module.java:753)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.findClass(ModuleClassLoader.java:247)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.performLoadClassUnchecked(ConcurrentClassLoader.java:410)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.performLoadClass(ConcurrentClassLoader.java:398)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.loadClass(ConcurrentClassLoader.java:116)
+2024-11-22 09:27:10 at java.base/java.lang.Class.forName0(Native Method)
+2024-11-22 09:27:10 at java.base/java.lang.Class.forName(Class.java:398)
+2024-11-22 09:27:10 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.utils.ClassLoadingUtils.loadClass(ClassLoadingUtils.java:21)
+2024-11-22 09:27:10 at org.jboss.as.ee@24.0.1.Final//org.jboss.as.ee.component.deployers.EEModuleConfigurationProcessor.deploy(EEModuleConfigurationProcessor.java:80)
+2024-11-22 09:27:10 at org.jboss.as.server@16.0.1.Final//org.jboss.as.server.deployment.DeploymentUnitPhaseService.start(DeploymentUnitPhaseService.java:182)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.startService(ServiceControllerImpl.java:1739)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.execute(ServiceControllerImpl.java:1701)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$ControllerTask.run(ServiceControllerImpl.java:1559)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+2024-11-22 09:27:10 at java.base/java.lang.Thread.run(Thread.java:829)
+2024-11-22 09:27:10 
+2024-11-22 09:27:10 01:27:10,600 WARN  [org.jboss.as.ee] (MSC service thread 1-1) WFLYEE0007: Not installing optional component org.apache.wicket.protocol.http.WicketFilter due to an exception (enable DEBUG log level to see the cause)
+2024-11-22 09:27:10 01:27:10,617 WARN  [org.jboss.modules.define] (MSC service thread 1-2) Failed to define class org.apache.wicket.protocol.http.WicketFilter in Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader: java.lang.UnsupportedClassVersionError: Failed to link org/apache/wicket/protocol/http/WicketFilter (Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader): org/apache/wicket/protocol/http/WicketFilter has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1017)
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1096)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.doDefineOrLoadClass(ModuleClassLoader.java:424)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.defineClass(ModuleClassLoader.java:555)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.loadClassLocal(ModuleClassLoader.java:339)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader$1.loadClassLocal(ModuleClassLoader.java:126)
+2024-11-22 09:27:10 at org.jboss.modules.Module.loadModuleClass(Module.java:753)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.findClass(ModuleClassLoader.java:247)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.performLoadClassUnchecked(ConcurrentClassLoader.java:410)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.performLoadClass(ConcurrentClassLoader.java:398)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.loadClass(ConcurrentClassLoader.java:116)
+2024-11-22 09:27:10 at org.wildfly.extension.undertow@24.0.1.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService.createServletConfig(UndertowDeploymentInfoService.java:837)
+2024-11-22 09:27:10 at org.wildfly.extension.undertow@24.0.1.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService.start(UndertowDeploymentInfoService.java:305)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.startService(ServiceControllerImpl.java:1739)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.execute(ServiceControllerImpl.java:1701)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$ControllerTask.run(ServiceControllerImpl.java:1559)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+2024-11-22 09:27:10 at java.base/java.lang.Thread.run(Thread.java:829)
+2024-11-22 09:27:10 
+2024-11-22 09:27:10 01:27:10,618 ERROR [org.jboss.msc.service.fail] (MSC service thread 1-2) MSC000001: Failed to start service jboss.deployment.unit."RoamFilter-1.0-SNAPSHOT.war".undertow-deployment.UndertowDeploymentInfoService: org.jboss.msc.service.StartException in service jboss.deployment.unit."RoamFilter-1.0-SNAPSHOT.war".undertow-deployment.UndertowDeploymentInfoService: Failed to start service
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.execute(ServiceControllerImpl.java:1731)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$ControllerTask.run(ServiceControllerImpl.java:1559)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+2024-11-22 09:27:10 at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+2024-11-22 09:27:10 at java.base/java.lang.Thread.run(Thread.java:829)
+2024-11-22 09:27:10 Caused by: java.lang.UnsupportedClassVersionError: Failed to link org/apache/wicket/protocol/http/WicketFilter (Module "deployment.RoamFilter-1.0-SNAPSHOT.war" from Service Module Loader): org/apache/wicket/protocol/http/WicketFilter has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1017)
+2024-11-22 09:27:10 at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1096)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.doDefineOrLoadClass(ModuleClassLoader.java:424)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.defineClass(ModuleClassLoader.java:555)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.loadClassLocal(ModuleClassLoader.java:339)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader$1.loadClassLocal(ModuleClassLoader.java:126)
+2024-11-22 09:27:10 at org.jboss.modules.Module.loadModuleClass(Module.java:753)
+2024-11-22 09:27:10 at org.jboss.modules.ModuleClassLoader.findClass(ModuleClassLoader.java:247)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.performLoadClassUnchecked(ConcurrentClassLoader.java:410)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.performLoadClass(ConcurrentClassLoader.java:398)
+2024-11-22 09:27:10 at org.jboss.modules.ConcurrentClassLoader.loadClass(ConcurrentClassLoader.java:116)
+2024-11-22 09:27:10 at org.wildfly.extension.undertow@24.0.1.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService.createServletConfig(UndertowDeploymentInfoService.java:837)
+2024-11-22 09:27:10 at org.wildfly.extension.undertow@24.0.1.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService.start(UndertowDeploymentInfoService.java:305)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.startService(ServiceControllerImpl.java:1739)
+2024-11-22 09:27:10 at org.jboss.msc@1.4.12.Final//org.jboss.msc.service.ServiceControllerImpl$StartTask.execute(ServiceControllerImpl.java:1701)
+2024-11-22 09:27:10 ... 6 more
+2024-11-22 09:27:10 
+2024-11-22 09:27:10 01:27:10,619 ERROR [org.jboss.as.controller.management-operation] (DeploymentScanner-threads - 2) WFLYCTL0013: Operation ("full-replace-deployment") failed - address: ([]) - failure description: {"WFLYCTL0080: Failed services" => {"jboss.deployment.unit.\"RoamFilter-1.0-SNAPSHOT.war\".undertow-deployment.UndertowDeploymentInfoService" => "Failed to start service
+2024-11-22 09:27:10     Caused by: java.lang.UnsupportedClassVersionError: Failed to link org/apache/wicket/protocol/http/WicketFilter (Module \"deployment.RoamFilter-1.0-SNAPSHOT.war\" from Service Module Loader): org/apache/wicket/protocol/http/WicketFilter has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0"}}
+2024-11-22 09:27:10 01:27:10,653 INFO  [org.jboss.as.server] (DeploymentScanner-threads - 2) WFLYSRV0016: Replaced deployment "RoamFilter-1.0-SNAPSHOT.war" with deployment "RoamFilter-1.0-SNAPSHOT.war"
+2024-11-22 09:27:10 01:27:10,654 INFO  [org.jboss.as.controller] (DeploymentScanner-threads - 2) WFLYCTL0183: Service status report
+2024-11-22 09:27:10 WFLYCTL0186:   Services which failed to start:      service jboss.deployment.unit."RoamFilter-1.0-SNAPSHOT.war".undertow-deployment.UndertowDeploymentInfoService: Failed to start service
+2024-11-22 09:27:10 

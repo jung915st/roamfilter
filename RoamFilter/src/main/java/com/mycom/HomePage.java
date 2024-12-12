@@ -1,5 +1,7 @@
 package com.mycom;
 
+import static com.mycom.DataPage.createListView;
+
 import com.mycom.process.RoamDataModel;
 import com.mycom.utils.eduoid;
 import com.mycom.utils.roamfilter;
@@ -36,10 +38,12 @@ public class HomePage extends BasePage {
 
 		// TODO Add your page's components here
 		//add(new Label("version", getApplication().getFrameworkSettings().getVersion()));
-		htmLabel = new Label("htmLabel");
-		webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
-		add(webMarkupContainer.setEscapeModelStrings(false));
+		//htmLabel = new Label("htmLabel");
+		//webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
 
+		RoamDataModel dataModel = new RoamDataModel();
+		webMarkupContainer.add(createListView("utitle", dataModel));
+		add(webMarkupContainer.setEscapeModelStrings(false));
 
 	}
 }
