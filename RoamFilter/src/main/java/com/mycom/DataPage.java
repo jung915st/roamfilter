@@ -17,13 +17,16 @@ import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.LoadableDetachableModel;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.wicketstuff.annotation.mount.MountPath;
 
+@MountPath("/datalist")
 public class DataPage extends BasePage {
 
   private static final long serialVersionUID = 1L;
-  private static final Logger logger = org.slf4j.LoggerFactory.getLogger(DataPage.class);
+  private static final Logger logger = LoggerFactory.getLogger(DataPage.class);
   private Label htmLabel;
-  private WebMarkupContainer webMarkupContainer;
+  private final WebMarkupContainer webMarkupContainer;
   private StatelessForm<RoamDataModel> dataForm;
   private DataView<RoamDataModel> dataView;
   //private final LoadableDetachableModel<List<RoamDataModel>> listLoadableDetachableModel;
@@ -34,8 +37,45 @@ public class DataPage extends BasePage {
     super(parameters);
     // TODO Add your page's components here
     //add(new Label("version", getApplication().getFrameworkSettings().getVersion()));
+    //add(createListView("utitle", dataList.get(0));
+    RoamDataModel data = dataModel;
+    List<RoamDataModel> dataList = Collections.singletonList(
+        DataHandler.getRoamData(data.getIp_addr()));
 
-    add(createListView("utitle", dataModel));
+    ListView dataListView = new ListView<RoamDataModel>("utitle", dataList) {
+      @Override
+      protected void populateItem(ListItem<RoamDataModel> listItem) {
+        RoamDataModel itemModel = listItem.getModelObject();
+        List<eduoid> eduoidList = RoamDataModel.SchoolInfo(itemModel.getU_id());
+        Label uname = new Label("uname", itemModel.getU_id());
+        schoolname = new Label("schoolname",
+            ObjectUtils.isEmpty(eduoidList) ? itemModel.getU_id()
+                : eduoidList.get(0).getSchoolname());
+        Label ip = new Label("ip_addr", itemModel.getIp_addr());
+        Label sdt = new Label("s_dt", itemModel.getS_dt());
+        Label edt = new Label("e_dt", itemModel.getE_dt());
+        Label lkreason = new Label("lk_reason", itemModel.getLk_reason());
+        Label lkstate = new Label("lk_state", itemModel.getLk_state());
+        Label flow = new Label("flow", itemModel.getFlow());
+
+        listItem.add(uname);
+        listItem.add(schoolname);
+        listItem.add(ip);
+        listItem.add(sdt);
+        listItem.add(edt);
+        listItem.add(lkreason);
+        listItem.add(lkstate);
+        listItem.add(flow);
+      }
+    };
+    webMarkupContainer = new WebMarkupContainer("container");
+    webMarkupContainer.setOutputMarkupId(true);
+    dataForm = new StatelessForm<>("dataForm");
+    dataForm.setOutputMarkupId(true);
+    dataForm.add(dataListView);
+
+    webMarkupContainer.add(dataForm);
+
   }
 
   public static ListView<RoamDataModel> createListView(String id, RoamDataModel dataModel) {
@@ -54,7 +94,9 @@ public class DataPage extends BasePage {
         Label lkreason = new Label("lk_reason", itemModel.getLk_reason());
         Label lkstate = new Label("lk_state", itemModel.getLk_state());
         Label flow = new Label("flow", itemModel.getFlow());*/
-        Label uname = new Label("uname", "895");
+
+        //test data
+/*        Label uname = new Label("uname", "895");
         Label schoolname = new Label("schoolname", "教育局-教網中心無線網路");
         Label ip = new Label("ip_addr", "127.0.0.1");
         Label sdt = new Label("s_dt", "2021-01-01 00:00:00");
@@ -71,8 +113,13 @@ public class DataPage extends BasePage {
         listItem.add(lkreason);
         listItem.add(lkstate);
         listItem.add(flow);
+
+ */
+
+
       }
     };
   }
+
 
 }

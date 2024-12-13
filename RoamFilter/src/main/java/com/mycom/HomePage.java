@@ -41,8 +41,9 @@ public class HomePage extends BasePage {
 		//htmLabel = new Label("htmLabel");
 		//webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
 
-		RoamDataModel dataModel = new RoamDataModel();
-		webMarkupContainer.add(createListView("utitle", dataModel));
+		//RoamDataModel dataModel = new RoamDataModel();
+		//webMarkupContainer.add(createListView("utitle", dataModel));
+
 		add(webMarkupContainer.setEscapeModelStrings(false));
 
 	}
