@@ -33,6 +33,7 @@ public class DataPage extends BasePage {
   //private TextField<String> ip_addr,u_id,s_dt,e_dt,lk_reason,lk_state,flow;
   private Label schoolname;
 
+
   public DataPage(final PageParameters parameters, final RoamDataModel dataModel) {
     super(parameters);
     // TODO Add your page's components here
@@ -46,7 +47,7 @@ public class DataPage extends BasePage {
       @Override
       protected void populateItem(ListItem<RoamDataModel> listItem) {
         RoamDataModel itemModel = listItem.getModelObject();
-        List<eduoid> eduoidList = RoamDataModel.SchoolInfo(itemModel.getU_id());
+/*        List<eduoid> eduoidList = RoamDataModel.SchoolInfo(itemModel.getU_id());
         Label uname = new Label("uname", itemModel.getU_id());
         schoolname = new Label("schoolname",
             ObjectUtils.isEmpty(eduoidList) ? itemModel.getU_id()
@@ -56,7 +57,16 @@ public class DataPage extends BasePage {
         Label edt = new Label("e_dt", itemModel.getE_dt());
         Label lkreason = new Label("lk_reason", itemModel.getLk_reason());
         Label lkstate = new Label("lk_state", itemModel.getLk_state());
-        Label flow = new Label("flow", itemModel.getFlow());
+        Label flow = new Label("flow", itemModel.getFlow());*/
+
+        Label uname = new Label("uname", "895");
+        Label schoolname = new Label("schoolname", "教育局-教網中心無線網路");
+        Label ip = new Label("ip_addr", "127.0.0.1");
+        Label sdt = new Label("s_dt", "2021-01-01 00:00:00");
+        Label edt = new Label("e_dt", "2021-01-01 00:00:00");
+        Label lkreason = new Label("lk_reason", "IPS");
+        Label lkstate = new Label("lk_state", "0");
+        Label flow = new Label("flow", "1");
 
         listItem.add(uname);
         listItem.add(schoolname);
@@ -77,6 +87,13 @@ public class DataPage extends BasePage {
     webMarkupContainer.add(dataForm);
 
   }
+
+  @Override
+  protected void onInitialize() {
+    super.onInitialize();
+    add(webMarkupContainer.setEscapeModelStrings(false));
+  }
+
 
   public static ListView<RoamDataModel> createListView(String id, RoamDataModel dataModel) {
     return new ListView<RoamDataModel>(id, Collections.singletonList(dataModel)) {

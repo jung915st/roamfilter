@@ -38,8 +38,8 @@ public class HomePage extends BasePage {
 
 		// TODO Add your page's components here
 		//add(new Label("version", getApplication().getFrameworkSettings().getVersion()));
-		//htmLabel = new Label("htmLabel");
-		//webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
+		htmLabel = new Label("htmLabel");
+		webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
 
 		//RoamDataModel dataModel = new RoamDataModel();
 		//webMarkupContainer.add(createListView("utitle", dataModel));
@@ -47,4 +47,5 @@ public class HomePage extends BasePage {
 		add(webMarkupContainer.setEscapeModelStrings(false));
 
 	}
+
 }
