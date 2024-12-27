@@ -5,9 +5,14 @@ import java.util.List;
 
 public class DataHandler {
 
-  public static RoamDataModel getRoamData(String id) {
+  public static RoamDataModel getRoamDataByUID(String id) {
     DaoManager dao = new DaoManager("data.properties");
-    return dao.CheckRoamData(id);
+    return dao.CheckDataByUID(id);
+  }
+
+  public static RoamDataModel getRoamDataByIP(String ip) {
+    DaoManager dao = new DaoManager("data.properties");
+    return dao.CheckDataByIP(ip);
   }
 
 }

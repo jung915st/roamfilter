@@ -1,18 +1,10 @@
 package com.mycom.utils;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.IOException;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import org.apache.commons.lang3.StringUtils;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,14 +13,18 @@ import com.mycom.services.DaoManager;
 
 import com.mycom.process.RoamDataModel;
 
-public class roamfilter extends DaoManager{
-    private static final Logger logger = LoggerFactory.getLogger(roamfilter.class);
-    public roamfilter() {super("roamfilter.properties");}
+public class ipFilter extends DaoManager {
+
+    private static final Logger logger = LoggerFactory.getLogger(ipFilter.class);
+
+    public ipFilter() {
+        super("db.properties");
+    }
     public void init() {
         logger.info("RoamFilter init");
     }
 
-    public RoamDataModel CheckData(String ip) {
+    public RoamDataModel CheckDataByIP(String ip) {
         RoamDataModel rdh = new RoamDataModel();
         PreparedStatement pstmt = null;
         ResultSet result;

@@ -2,6 +2,7 @@ package com.mycom.process;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mycom.services.DaoManager;
 import com.mycom.utils.eduoid;
 import java.io.IOException;
 import java.io.Serializable;
@@ -174,6 +175,16 @@ public class RoamDataModel implements Serializable {
       }
     }
     return eduOids;
+  }
+
+  public static RoamDataModel getRoamDataByUID(String id) {
+    DaoManager dao = new DaoManager("db.properties");
+    return dao.CheckDataByUID(id);
+  }
+
+  public static RoamDataModel getRoamDataByIP(String ip) {
+    DaoManager dao = new DaoManager("db.properties");
+    return dao.CheckDataByIP(ip);
   }
 
 

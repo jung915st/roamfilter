@@ -127,7 +127,7 @@ public class DaoManager {
         return this.connection;
     }
 
-    public RoamDataModel CheckRoamData(String id) {
+    public RoamDataModel CheckDataByUID(String uid) {
         RoamDataModel rdh = new RoamDataModel();
         PreparedStatement pstmt = null;
         ResultSet result = null;
@@ -136,7 +136,7 @@ public class DaoManager {
             open();
             // Do something with the connection
             pstmt = getConnection().prepareStatement(sql);
-            pstmt.setString(1, id);
+            pstmt.setString(1, uid);
             result = pstmt.executeQuery();
             if (result.next()) {
                 rdh.setLk_pid_id(result.getString("lk_pid_id"));
@@ -165,4 +165,40 @@ public class DaoManager {
     }
 
 
+    public RoamDataModel CheckDataByIP(String ip) {
+        RoamDataModel rdh = new RoamDataModel();
+        PreparedStatement pstmt = null;
+        ResultSet result = null;
+        String sql = "select * from tcweb_net where  ip_addr = ? ";
+        try {
+            open();
+            // Do something with the connection
+            pstmt = getConnection().prepareStatement(sql);
+            pstmt.setString(1, ip);
+            result = pstmt.executeQuery();
+            if (result.next()) {
+                rdh.setLk_pid_id(result.getString("lk_pid_id"));
+                rdh.setIp_addr(result.getString("ip_addr"));
+                rdh.setU_id(result.getString("u_id"));
+                rdh.setS_dt(result.getString("s_dt"));
+                rdh.setE_dt(result.getString("e_dt"));
+                rdh.setLk_reason(result.getString("lk_reason"));
+                rdh.setLk_state(result.getString("lk_state"));
+                rdh.setFlow(result.getString("flow"));
+                rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
+                String logString = utils.ifEmpty(result.getString("log"));
+                rdh.setLog(List.of(logString.split("\n")));
+            }
+
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
+        } finally {
+            try {
+                close();
+            } catch (SQLException e) {
+                logger.error(e.getMessage());
+            }
+        }
+        return rdh;
+    }
 }
