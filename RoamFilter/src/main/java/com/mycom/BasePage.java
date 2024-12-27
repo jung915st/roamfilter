@@ -13,6 +13,7 @@ public class BasePage extends WebPage {
 
     public BasePage(final PageParameters parameters) {
         super(parameters);
+        init();
     }
 
     private void init() {
@@ -24,7 +25,7 @@ public class BasePage extends WebPage {
     @Override
     protected void onInitialize() {
         super.onInitialize();
-        init();
+
     }
 
 }

@@ -20,6 +20,27 @@ public class RoamDataModel implements Serializable {
 
   private static final long serialVersionUID = 2616076958596634553L;
 
+  private String lk_ip4_in;
+  private String lk_ip4_in_ips;
+  //lk_ip4_mnt
+  //lk_ip4_out
+  //lk_ip4_out_Archives
+  //lk_ip6_in
+  //lk_ip6_in_ips
+  //lk_ip6_out
+  //m_attr
+  //m_region
+  //m_unit
+  //m_unit_dns
+  //m_unit_dns_check
+  //m_unit_ip
+  //m_unit_ip6
+  //m_unit_ncserver
+  //m_unit_ncserver_check
+  //m_unit_net
+  //m_unit_net_check
+
+
   private String lk_pid_id; //流水號
   private String ip_addr; //封鎖的IP
   //u_id = 895 is "單位名稱:教育局-教網中心無線網路"
@@ -29,6 +50,7 @@ public class RoamDataModel implements Serializable {
   private String lk_reason; //封鎖類型[IPS]或netflow分析類型(有閾值)
   private String lk_state; //lk_state(int)判斷是否已解除封鎖0(解)1(封)
   private String flow; //flow發生次數
+  private String wlan_user;
   private List<String> log; //紀錄ips log欄位資料
 
   public RoamDataModel() {
@@ -98,6 +120,14 @@ public class RoamDataModel implements Serializable {
     this.flow = flow;
   }
 
+  public String getWlan_user() {
+    return wlan_user;
+  }
+
+  public void setWlan_user(String wlan_user) {
+    this.wlan_user = wlan_user;
+  }
+
   public List<String> getLog() {
     return log;
   }
@@ -117,6 +147,7 @@ public class RoamDataModel implements Serializable {
         ", lk_reason='" + lk_reason + '\'' +
         ", lk_state='" + lk_state + '\'' +
         ", flow='" + flow + '\'' +
+        ", wlan_user='" + wlan_user + '\'' +
         ", log=" + log +
         '}';
   }

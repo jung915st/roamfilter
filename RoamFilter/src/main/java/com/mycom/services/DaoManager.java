@@ -23,6 +23,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Iterator;
 import java.util.Properties;
+import com.mycom.utils.utils;
 
 public class DaoManager {
     private static final Logger logger = LoggerFactory.getLogger(DaoManager.class);
@@ -126,16 +127,16 @@ public class DaoManager {
         return this.connection;
     }
 
-    public RoamDataModel CheckRoamData(String ip) {
+    public RoamDataModel CheckRoamData(String id) {
         RoamDataModel rdh = new RoamDataModel();
         PreparedStatement pstmt = null;
         ResultSet result = null;
-        String sql = "select * from ip_table where ip_addr = ? ";
+        String sql = "select * from tcweb_net where u_id = ? ";
         try {
             open();
             // Do something with the connection
             pstmt = getConnection().prepareStatement(sql);
-            pstmt.setString(1, ip);
+            pstmt.setString(1, id);
             result = pstmt.executeQuery();
             if (result.next()) {
                 rdh.setLk_pid_id(result.getString("lk_pid_id"));
@@ -146,8 +147,9 @@ public class DaoManager {
                 rdh.setLk_reason(result.getString("lk_reason"));
                 rdh.setLk_state(result.getString("lk_state"));
                 rdh.setFlow(result.getString("flow"));
-                String logString = result.getString("log");
-                rdh.setLog(List.of(logString.split(",")));
+                rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
+                String logString = utils.ifEmpty(result.getString("log"));
+                rdh.setLog(List.of(logString.split("\n")));
             }
 
         } catch (SQLException e) {

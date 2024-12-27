@@ -98,6 +98,7 @@
 				<artifactId>tomcat7-maven-plugin</artifactId>
 				<configuration>
 					<port>8282</port>
+
 				</configuration>
 				<groupId>org.apache.tomcat.maven</groupId>
 				<version>2.2</version>

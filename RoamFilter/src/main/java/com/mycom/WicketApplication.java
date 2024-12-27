@@ -4,6 +4,7 @@ import org.apache.wicket.csp.CSPDirective;
 import org.apache.wicket.csp.CSPDirectiveSrcValue;
 import org.apache.wicket.markup.html.WebPage;
 import org.apache.wicket.protocol.http.WebApplication;
+import org.wicketstuff.annotation.scan.AnnotatedMountScanner;
 
 /**
  * Application object for your web application.
@@ -15,11 +16,17 @@ public class WicketApplication extends WebApplication
 {
 	/**
 	 * @see org.apache.wicket.Application#getHomePage()
+	 * @return HomePage.class
+	 * org.apache.wicket.Application#getDataPage()
 	 */
 	@Override
 	public Class<? extends WebPage> getHomePage()
 	{
 		return HomePage.class;
+	}
+
+	public Class<? extends WebPage> getDataPage() {
+		return DataPage.class;
 	}
 
 	/**
@@ -30,6 +37,8 @@ public class WicketApplication extends WebApplication
 	{
 		super.init();
 
+		AnnotatedMountScanner scanner = new AnnotatedMountScanner();
+		scanner.scanPackage("com.mycom").mount(this);
 		// needed for the styling used by the quickstart
 		getCspSettings().blocking()
 			.add(CSPDirective.STYLE_SRC, CSPDirectiveSrcValue.SELF)
