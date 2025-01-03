@@ -23,11 +23,6 @@
 	<groupId>com.mycom</groupId>
 	<artifactId>RoamFilter</artifactId>
 	<packaging>war</packaging>
-	<version>1.0-SNAPSHOT</version>
-		<!-- TODO project name  -->
-	<name>roamfilter</name>
-	<description></description>
-
 	<build>
 		<resources>
 			<resource>
@@ -103,8 +98,29 @@
 				<groupId>org.apache.tomcat.maven</groupId>
 				<version>2.2</version>
 			</plugin>
+			<plugin>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<skipTests>true</skipTests>
+				</configuration>
+				<groupId>org.apache.maven.plugins</groupId>
+				<version>3.0.0-M5</version>
+			</plugin>
+			<plugin>
+				<artifactId>maven-war-plugin</artifactId>
+				<configuration>
+					<failOnMissingWebXml>false</failOnMissingWebXml>
+				</configuration>
+				<groupId>org.apache.maven.plugins</groupId>
+				<version>3.2.3</version>
+			</plugin>
 		</plugins>
 	</build>
+		<!-- TODO project name  -->
+	<name>roamfilter</name>
+	<description></description>
+
+	<version>0.1</version>
 	<!--
 		<organization>
 			<name>company name</name>

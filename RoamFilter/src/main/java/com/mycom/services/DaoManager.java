@@ -41,9 +41,12 @@ public class DaoManager {
     public DaoManager (String propfile) {
         try {
 
-            File propertiesFile = new File(BASE_PROP_DIR.concat(propfile));
+            File propertiesFile = new File("/opt/settings/".concat(propfile));
             if (!propertiesFile.exists()) {
                 propertiesFile = new File(propfile);
+                logger.info("Properties file not found:" + propertiesFile.getAbsolutePath());
+                throw new ConfigurationException(
+                    "Properties file not found:" + propertiesFile.getAbsolutePath());
             }
             Parameters parameters = new Parameters();
             ReloadingFileBasedConfigurationBuilder<FileBasedConfiguration> builder =
@@ -53,29 +56,29 @@ public class DaoManager {
                                     .setFile(propertiesFile)
                             );
 
-            properties = builder.getConfiguration();
-            UseJNDI = properties.getBoolean("usejndi");
-            DBUsername = properties.getString("dbusername");
-            DBPassword = properties.getString("dbpassword");
-            ConnectionString = properties.getString("connectionstring");
+            this.properties = builder.getConfiguration();
+            this.UseJNDI = properties.getBoolean("usejndi");
+            this.DBUsername = properties.getString("dbusername");
+            this.DBPassword = properties.getString("dbpassword");
+            this.ConnectionString = properties.getString("connectionstring");
 
-            Iterator<String> keys = properties.getKeys();
+            Iterator<String> keys = this.properties.getKeys();
             while (keys.hasNext()) {
                 String key = keys.next();
-                logger.info("DB Properties : {} - {}", key, properties.getString(key));
+                logger.info("DB Properties : {} - {}", key, this.properties.getString(key));
             }
 
-            if (UseJNDI) {
-                JNDIUrl = properties.getString("jndiurl");
+            if (this.UseJNDI) {
+                this.JNDIUrl = this.properties.getString("jndiurl");
                 try {
                     InitialContext ctx = new InitialContext();
-                    this.datasource = (DataSource) ctx.lookup(JNDIUrl);
+                    this.datasource = (DataSource) ctx.lookup(this.JNDIUrl);
                 } catch (NamingException e) {
                     logger.error(e.getMessage());
                 }
             }
         } catch (ConfigurationException ex) {
-            logger.error(ex.getLocalizedMessage());
+            logger.error(ex.getLocalizedMessage() + "error on reading properties file");
         }
     }
 
@@ -84,23 +87,32 @@ public class DaoManager {
      * @throws SQLException
      */
     public final void open() throws SQLException {
+        if (this.properties == null) {
+            logger.error("Properties not loaded");
+            throw new SQLException("Properties not loaded");
+
+        }
         try {
             if (this.connection == null || this.connection.isClosed()) {
                 synchronized (DaoManager.class) {
-                    if (UseJNDI) {
-                        this.connection = datasource.getConnection();
+                    if (this.UseJNDI) {
+                        this.connection = this.datasource.getConnection();
                     } else {
                         Properties connectionProps = new Properties();
-                        connectionProps.put("user", this.DBUsername);
-                        connectionProps.put("password", this.DBPassword);
+                        //connectionProps.put("user", this.DBUsername);
+                        connectionProps.put("user", "root");
+                        //connectionProps.put("password", this.DBPassword);
+                        connectionProps.put("password", "my-secret-pw");
 
-                        this.connection = DriverManager.getConnection(this.ConnectionString,
-                                connectionProps);
+                        //this.connection = DriverManager.getConnection(this.ConnectionString,connectionProps);
+                        this.connection = DriverManager.getConnection(
+                            "jdbc:mysql://mysql:3300/tcweb_net?useSSL=false", connectionProps);
                     }
+                    logger.info("DB Connection opened");
                 }
             }
         } catch (SQLException e) {
-            logger.error(e.getMessage());
+            logger.error(e.getMessage() + "database connection error");
             throw e;
         }
     }
@@ -111,15 +123,18 @@ public class DaoManager {
      * @throws SQLException
      */
     public final void close() throws SQLException {
-        try {
-            if (this.connection != null || !this.connection.isClosed()) {
-                synchronized (DaoManager.class) {
-                    this.connection.close();
+        if (this.connection != null) {
+            try {
+                if (!this.connection.isClosed()) {
+                    synchronized (DaoManager.class) {
+                        this.connection.close();
+                        logger.info("DB Connection closed");
+                    }
                 }
+            } catch (SQLException e) {
+                logger.error(e.getMessage() + "error on closing connection");
+                throw e;
             }
-        } catch (SQLException e) {
-            logger.error(e.getMessage());
-            throw e;
         }
     }
 

@@ -1,5 +1,6 @@
 package com.mycom;
 
+import com.mycom.process.DataHandler;
 import com.mycom.process.RoamDataModel;
 import com.mycom.utils.eduoid;
 import java.util.Collections;
@@ -9,7 +10,10 @@ import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.form.StatelessForm;
 import org.apache.wicket.markup.html.list.ListItem;
 import org.apache.wicket.markup.html.list.ListView;
+import org.apache.wicket.markup.repeater.Item;
 import org.apache.wicket.markup.repeater.data.DataView;
+import org.apache.wicket.markup.repeater.data.ListDataProvider;
+import org.apache.wicket.model.LoadableDetachableModel;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,12 +25,14 @@ public class DataPage extends BasePage {
   private static final long serialVersionUID = 1L;
   private static final Logger logger = LoggerFactory.getLogger(DataPage.class);
   private Label htmLabel;
-  private final WebMarkupContainer webMarkupContainer;
+  public DataView dataList;
   private StatelessForm<RoamDataModel> dataForm;
   private DataView<RoamDataModel> dataView;
   //private final LoadableDetachableModel<List<RoamDataModel>> listLoadableDetachableModel;
   //private TextField<String> ip_addr,u_id,s_dt,e_dt,lk_reason,lk_state,flow;
   private Label schoolname;
+  public LoadableDetachableModel<List<RoamDataModel>> listLoadableDetachableModel;
+  private WebMarkupContainer webMarkupContainer;
 
 
   public DataPage(final PageParameters parameters, final List<RoamDataModel> dataModel) {
@@ -41,9 +47,9 @@ public class DataPage extends BasePage {
     ListView dataListView =
         new ListView<RoamDataModel>("utitle", data) {
 
-      @Override
-      protected void populateItem(ListItem<RoamDataModel> listItem) {
-        RoamDataModel itemModel = listItem.getModelObject();
+          @Override
+          protected void populateItem(ListItem<RoamDataModel> listItem) {
+            RoamDataModel itemModel = listItem.getModelObject();
 /*        List<eduoid> eduoidList = RoamDataModel.SchoolInfo(itemModel.getU_id());
         Label uname = new Label("uname", itemModel.getU_id());
         schoolname = new Label("schoolname",
@@ -58,27 +64,27 @@ public class DataPage extends BasePage {
         Label wlan_user = new Label("wlan_user", itemModel.getWlan_user());
         */
 
-        Label uname = new Label("uname", "895");
-        Label schoolname = new Label("schoolname", "教育局-教網中心無線網路");
-        Label ip = new Label("ip_addr", "127.0.0.1");
-        Label sdt = new Label("s_dt", "2021-01-01 00:00:00");
-        Label edt = new Label("e_dt", "2021-01-01 00:00:00");
-        Label lkreason = new Label("lk_reason", "IPS");
-        Label lkstate = new Label("lk_state", "0");
-        Label flow = new Label("flow", "1");
-        Label wlan_user = new Label("wlan_user", "wlan_user");
+            Label uname = new Label("uname", "895");
+            Label schoolname = new Label("schoolname", "教育局-教網中心無線網路");
+            Label ip = new Label("ip_addr", "127.0.0.1");
+            Label sdt = new Label("s_dt", "2021-01-01 00:00:00");
+            Label edt = new Label("e_dt", "2021-01-01 00:00:00");
+            Label lkreason = new Label("lk_reason", "IPS");
+            Label lkstate = new Label("lk_state", "0");
+            Label flow = new Label("flow", "1");
+            Label wlan_user = new Label("wlan_user", "wlan_user");
 
-        listItem.add(uname);
-        listItem.add(schoolname);
-        listItem.add(ip);
-        listItem.add(sdt);
-        listItem.add(edt);
-        listItem.add(lkreason);
-        listItem.add(lkstate);
-        listItem.add(flow);
-        listItem.add(wlan_user);
-      }
-    };
+            listItem.add(uname);
+            listItem.add(schoolname);
+            listItem.add(ip);
+            listItem.add(sdt);
+            listItem.add(edt);
+            listItem.add(lkreason);
+            listItem.add(lkstate);
+            listItem.add(flow);
+            listItem.add(wlan_user);
+          }
+        };
     webMarkupContainer = new WebMarkupContainer("data-container");
     webMarkupContainer.setOutputMarkupId(true);
     dataForm = new StatelessForm<>("dataForm");
@@ -134,10 +140,11 @@ public class DataPage extends BasePage {
 
  */
 
-
       }
     };
   }
-
-
 }
+
+
+
+

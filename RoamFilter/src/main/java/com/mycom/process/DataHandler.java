@@ -6,6 +6,10 @@ import java.util.List;
 
 public class DataHandler {
 
+  public DataHandler() {
+
+  }
+
   public static RoamDataModel getRoamDataByUID(String id) {
     DaoManager dao = new DaoManager("data.properties");
     return dao.CheckDataByUID(id);
