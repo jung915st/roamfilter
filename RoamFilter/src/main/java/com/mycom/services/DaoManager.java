@@ -153,8 +153,9 @@ public class DaoManager {
         return this.connection;
     }
 
-    public RoamDataModel CheckDataByUID(String uid) {
+    public List<RoamDataModel> CheckDataByUID(String uid) {
         RoamDataModel rdh = new RoamDataModel();
+        List<RoamDataModel> rdhList = new ArrayList<>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
         String sql = "select * from lk_ip4_in where u_id = ? ";
@@ -176,6 +177,7 @@ public class DaoManager {
                 rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
                 String logString = utils.ifEmpty(result.getString("log"));
                 rdh.setLog(List.of(logString.split("\n")));
+                rdhList.add(rdh);
             }
 
         } catch (SQLException e) {
@@ -187,7 +189,7 @@ public class DaoManager {
                 logger.error(e.getMessage());
             }
         }
-        return rdh;
+        return rdhList;
     }
 
 

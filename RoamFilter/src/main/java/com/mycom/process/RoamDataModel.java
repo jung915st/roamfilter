@@ -177,7 +177,7 @@ public class RoamDataModel implements Serializable {
     return eduOids;
   }
 
-  public static RoamDataModel getRoamDataByUID(String id) {
+  public static List<RoamDataModel> getRoamDataByUID(String id) {
     DaoManager dao = new DaoManager("db.properties");
     return dao.CheckDataByUID(id);
   }

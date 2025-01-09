@@ -10,7 +10,7 @@ public class DataHandler {
 
   }
 
-  public static RoamDataModel getRoamDataByUID(String id) {
+  public static List<RoamDataModel> getRoamDataByUID(String id) {
     DaoManager dao = new DaoManager("data.properties");
     return dao.CheckDataByUID(id);
   }
@@ -27,7 +27,7 @@ public class DataHandler {
 
   public static List<RoamDataModel> getDataListByUID(String id) {
     DaoManager dao = new DaoManager("data.properties");
-    return Collections.singletonList(dao.CheckDataByUID(id));
+    return dao.CheckDataByUID(id);
   }
 
   //get u_id = 895 教網中心無線網路
