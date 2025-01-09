@@ -120,21 +120,6 @@
 	<name>roamfilter</name>
 	<description></description>
 
-	<version>0.1</version>
-	<!--
-		<organization>
-			<name>company name</name>
-			<url>company url</url>
-		</organization>
-	-->
-	<licenses>
-		<license>
-			<name>The Apache Software License, Version 2.0</name>
-			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
-			<distribution>repo</distribution>
-		</license>
-	</licenses>
-
 	<dependencies>
 		<!--  WICKET DEPENDENCIES -->
 		<dependency>
@@ -158,6 +143,11 @@
 			<groupId>org.apache.wicket</groupId>
 			<artifactId>wicket-extensions</artifactId>
 			<version>${wicket.version}</version>
+		</dependency>
+		<dependency>
+			<artifactId>mysql-connector-java</artifactId>
+			<groupId>mysql</groupId>
+			<version>8.0.33</version>
 		</dependency>
 
 
@@ -208,10 +198,10 @@
 			<version>${jetty.version}</version>
 		</dependency>
 
-		<dependency> 
-			<groupId>org.apache.commons</groupId> 
-			<artifactId>commons-configuration2</artifactId> 
-			<version>2.8.0</version> 
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-configuration2</artifactId>
+			<version>2.8.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.httpcomponents.client5</groupId>
@@ -296,7 +286,19 @@
 			<version>9.0.0</version>
 		</dependency>
 	</dependencies>
-
+	<!--
+		<organization>
+			<name>company name</name>
+			<url>company url</url>
+		</organization>
+	-->
+	<licenses>
+		<license>
+			<name>The Apache Software License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+			<distribution>repo</distribution>
+		</license>
+	</licenses>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -305,7 +307,14 @@
 		<jetty.version>11.0.21</jetty.version>
 		<junit.version>5.11.0</junit.version>
 		<wicketbootstrap.version>2.0.15</wicketbootstrap.version>
+		<java.version>11</java.version>
+		<maven.compiler.source>11</maven.compiler.source>
+		<maven.compiler.target>11</maven.compiler.target>
+
 	</properties>
+
+
+	<version>0.2</version>
 
 	<repositories>
 		<repository>

@@ -36,6 +36,7 @@ public class WicketApplication extends WebApplication
 	public void init()
 	{
 		super.init();
+		getMarkupSettings().setDefaultMarkupEncoding("UTF-8");
 
 		AnnotatedMountScanner scanner = new AnnotatedMountScanner();
 		scanner.scanPackage("com.mycom").mount(this);

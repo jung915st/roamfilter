@@ -3,6 +3,7 @@ package com.mycom.utils;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -24,11 +25,12 @@ public class ipFilter extends DaoManager {
         logger.info("RoamFilter init");
     }
 
-    public RoamDataModel CheckDataByIP(String ip) {
+    public List<RoamDataModel> CheckDataByIP(String ip) {
         RoamDataModel rdh = new RoamDataModel();
+        List<RoamDataModel> rdhList = new ArrayList<>();
         PreparedStatement pstmt = null;
         ResultSet result;
-        String sql = "SELECT * FROM roam_data WHERE ip_addr = ?";
+        String sql = "SELECT * FROM lk_ip4_in WHERE ip_addr = ?";
         try {
             open();
             pstmt = getConnection().prepareStatement(sql);
@@ -36,7 +38,7 @@ public class ipFilter extends DaoManager {
             pstmt.setString(1, ip);
             result = pstmt.executeQuery();
             if (result.next()) {
-                rdh.setLk_pid_id(result.getString("lk_pid_id"));
+                rdh.setLk_pid_id(result.getString("lk_p_id"));
                 rdh.setIp_addr(result.getString("ip_addr"));
                 rdh.setU_id(result.getString("u_id"));
                 rdh.setS_dt(result.getString("s_dt"));
@@ -47,6 +49,7 @@ public class ipFilter extends DaoManager {
                 String logString = result.getString("log");
                 List<String> logList = Arrays.asList(logString.split(","));
                 rdh.setLog(logList);
+                rdhList.add(rdh);
             }
         }
         catch (Exception e) {
@@ -60,7 +63,7 @@ public class ipFilter extends DaoManager {
                 e.printStackTrace();
             }
         }
-        return rdh;
+        return rdhList;
     }
 
 

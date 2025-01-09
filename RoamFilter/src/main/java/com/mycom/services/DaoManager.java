@@ -3,6 +3,7 @@ package com.mycom.services;
 import com.mycom.process.RoamDataModel;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,8 +38,10 @@ public class DaoManager {
     private String JNDIUrl;
     private String ConnectionString;
     private String BASE_PROP_DIR = "/opt/settings/";
+    private static final String MYSQLURL = "jdbc:mysql://mysql:3300/tcweb_net?useSSL=false";
 
-    public DaoManager (String propfile) {
+    public DaoManager(String propfile) {
+
         try {
 
             File propertiesFile = new File("/opt/settings/".concat(propfile));
@@ -80,6 +83,13 @@ public class DaoManager {
         } catch (ConfigurationException ex) {
             logger.error(ex.getLocalizedMessage() + "error on reading properties file");
         }
+/*        static {
+            try {
+                Class.forName("com.mysql.cj.jdbc.Driver");
+            } catch (ClassNotFoundException e) {
+                logger.error(e.getMessage()+"error on loading mysql driver");
+            }
+        }*/
     }
 
     /*
@@ -99,14 +109,15 @@ public class DaoManager {
                         this.connection = this.datasource.getConnection();
                     } else {
                         Properties connectionProps = new Properties();
-                        //connectionProps.put("user", this.DBUsername);
-                        connectionProps.put("user", "root");
-                        //connectionProps.put("password", this.DBPassword);
-                        connectionProps.put("password", "my-secret-pw");
+                        connectionProps.put("user", this.DBUsername);
+                        //connectionProps.put("user", "root");
+                        connectionProps.put("password", this.DBPassword);
+                        //connectionProps.put("password", "my-secret-pw");
 
-                        //this.connection = DriverManager.getConnection(this.ConnectionString,connectionProps);
-                        this.connection = DriverManager.getConnection(
-                            "jdbc:mysql://mysql:3300/tcweb_net?useSSL=false", connectionProps);
+                        this.connection = DriverManager.getConnection(this.ConnectionString,
+                            connectionProps);
+                        /*this.connection = DriverManager.getConnection(
+                            MYSQLURL, connectionProps);*/
                     }
                     logger.info("DB Connection opened");
                 }
@@ -146,7 +157,7 @@ public class DaoManager {
         RoamDataModel rdh = new RoamDataModel();
         PreparedStatement pstmt = null;
         ResultSet result = null;
-        String sql = "select * from tcweb_net where u_id = ? ";
+        String sql = "select * from lk_ip4_in where u_id = ? ";
         try {
             open();
             // Do something with the connection
@@ -154,7 +165,7 @@ public class DaoManager {
             pstmt.setString(1, uid);
             result = pstmt.executeQuery();
             if (result.next()) {
-                rdh.setLk_pid_id(result.getString("lk_pid_id"));
+                rdh.setLk_pid_id(result.getString("lk_p_id"));
                 rdh.setIp_addr(result.getString("ip_addr"));
                 rdh.setU_id(result.getString("u_id"));
                 rdh.setS_dt(result.getString("s_dt"));
@@ -180,11 +191,12 @@ public class DaoManager {
     }
 
 
-    public RoamDataModel CheckDataByIP(String ip) {
+    public List<RoamDataModel> CheckDataByIP(String ip) {
         RoamDataModel rdh = new RoamDataModel();
+        List<RoamDataModel> rdhList = new ArrayList<>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
-        String sql = "select * from tcweb_net where  ip_addr = ? ";
+        String sql = "select * from lk_ip4_in where ip_addr = ? ";
         try {
             open();
             // Do something with the connection
@@ -192,7 +204,7 @@ public class DaoManager {
             pstmt.setString(1, ip);
             result = pstmt.executeQuery();
             if (result.next()) {
-                rdh.setLk_pid_id(result.getString("lk_pid_id"));
+                rdh.setLk_pid_id(result.getString("lk_p_id"));
                 rdh.setIp_addr(result.getString("ip_addr"));
                 rdh.setU_id(result.getString("u_id"));
                 rdh.setS_dt(result.getString("s_dt"));
@@ -203,6 +215,7 @@ public class DaoManager {
                 rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
                 String logString = utils.ifEmpty(result.getString("log"));
                 rdh.setLog(List.of(logString.split("\n")));
+                rdhList.add(rdh);
             }
 
         } catch (SQLException e) {
@@ -214,14 +227,14 @@ public class DaoManager {
                 logger.error(e.getMessage());
             }
         }
-        return rdh;
+        return rdhList;
     }
 
     public List<RoamDataModel> CheckData() {
-        List<RoamDataModel> rdhList = null;
+        List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
-        String sql = "select * from tcweb_net where u_id = 895 ";
+        String sql = "select * from lk_ip4_in where u_id = 895 ";
         try {
             open();
             // Do something with the connection
@@ -229,7 +242,7 @@ public class DaoManager {
             result = pstmt.executeQuery();
             while (result.next()) {
                 RoamDataModel rdh = new RoamDataModel();
-                rdh.setLk_pid_id(result.getString("lk_pid_id"));
+                rdh.setLk_pid_id(result.getString("lk_p_id"));
                 rdh.setIp_addr(result.getString("ip_addr"));
                 rdh.setU_id(result.getString("u_id"));
                 rdh.setS_dt(result.getString("s_dt"));
@@ -239,7 +252,7 @@ public class DaoManager {
                 rdh.setFlow(result.getString("flow"));
                 rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
                 String logString = utils.ifEmpty(result.getString("log"));
-                rdh.setLog(List.of(logString.split("\n")));
+                rdh.setLog(List.of(logString.split(" ")));
                 rdhList.add(rdh);
             }
 

@@ -15,14 +15,14 @@ public class DataHandler {
     return dao.CheckDataByUID(id);
   }
 
-  public static RoamDataModel getRoamDataByIP(String ip) {
+  public static List<RoamDataModel> getRoamDataByIP(String ip) {
     DaoManager dao = new DaoManager("data.properties");
     return dao.CheckDataByIP(ip);
   }
 
   public static List<RoamDataModel> getDataListByIP(String ip) {
     DaoManager dao = new DaoManager("data.properties");
-    return Collections.singletonList(dao.CheckDataByIP(ip));
+    return dao.CheckDataByIP(ip);
   }
 
   public static List<RoamDataModel> getDataListByUID(String id) {

@@ -182,7 +182,7 @@ public class RoamDataModel implements Serializable {
     return dao.CheckDataByUID(id);
   }
 
-  public static RoamDataModel getRoamDataByIP(String ip) {
+  public static List<RoamDataModel> getRoamDataByIP(String ip) {
     DaoManager dao = new DaoManager("db.properties");
     return dao.CheckDataByIP(ip);
   }
