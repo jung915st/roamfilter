@@ -66,3 +66,20 @@ h3 {
 	font-size:24pt;
 	color:#092E67;
 }
+
+.content{
+    flex: 1 0 auto;
+    -webkit-flex: 1 0 auto;
+    min-height: 800px;
+}
+
+#myFooter{
+    flex: 0 0 auto;
+    -webkit-flex: 0 0 auto;
+    height: 60px;
+}
+
+.form-group.required .control-label:after {
+    content:"*";
+    color:red;
+}
