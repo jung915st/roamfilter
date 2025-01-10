@@ -38,7 +38,7 @@ public class DaoManager {
     private String JNDIUrl;
     private String ConnectionString;
     private String BASE_PROP_DIR = "/opt/settings/";
-    private static final String MYSQLURL = "jdbc:mysql://mysql:3300/tcweb_net?useSSL=false";
+    //private static final String MYSQLURL = "jdbc:mysql://mysql:3300/tcweb_net?useSSL=false";
 
     public DaoManager(String propfile) {
 
@@ -175,6 +175,7 @@ public class DaoManager {
                 rdh.setLk_state(result.getString("lk_state"));
                 rdh.setFlow(result.getString("flow"));
                 rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
+                rdh.setL_dt(result.getString("l_dt"));
                 String logString = utils.ifEmpty(result.getString("log"));
                 rdh.setLog(List.of(logString.split("\n")));
                 rdhList.add(rdh);
@@ -215,6 +216,7 @@ public class DaoManager {
                 rdh.setLk_state(result.getString("lk_state"));
                 rdh.setFlow(result.getString("flow"));
                 rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
+                rdh.setL_dt(result.getString("l_dt"));
                 String logString = utils.ifEmpty(result.getString("log"));
                 rdh.setLog(List.of(logString.split("\n")));
                 rdhList.add(rdh);
@@ -253,6 +255,7 @@ public class DaoManager {
                 rdh.setLk_state(result.getString("lk_state"));
                 rdh.setFlow(result.getString("flow"));
                 rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
+                rdh.setL_dt(result.getString("l_dt"));
                 String logString = utils.ifEmpty(result.getString("log"));
                 rdh.setLog(List.of(logString.split(" ")));
                 rdhList.add(rdh);

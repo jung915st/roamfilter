@@ -11,28 +11,28 @@ public class DataHandler {
   }
 
   public static List<RoamDataModel> getRoamDataByUID(String id) {
-    DaoManager dao = new DaoManager("data.properties");
+    DaoManager dao = new DaoManager("db.properties");
     return dao.CheckDataByUID(id);
   }
 
   public static List<RoamDataModel> getRoamDataByIP(String ip) {
-    DaoManager dao = new DaoManager("data.properties");
+    DaoManager dao = new DaoManager("db.properties");
     return dao.CheckDataByIP(ip);
   }
 
   public static List<RoamDataModel> getDataListByIP(String ip) {
-    DaoManager dao = new DaoManager("data.properties");
+    DaoManager dao = new DaoManager("db.properties");
     return dao.CheckDataByIP(ip);
   }
 
   public static List<RoamDataModel> getDataListByUID(String id) {
-    DaoManager dao = new DaoManager("data.properties");
+    DaoManager dao = new DaoManager("db.properties");
     return dao.CheckDataByUID(id);
   }
 
   //get u_id = 895 教網中心無線網路
   public static List<RoamDataModel> getDataList() {
-    DaoManager dao = new DaoManager("data.properties");
+    DaoManager dao = new DaoManager("db.properties");
     return dao.CheckData();
   }
 

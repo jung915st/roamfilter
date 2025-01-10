@@ -52,6 +52,7 @@ public class RoamDataModel implements Serializable {
   private String lk_state; //lk_state(int)判斷是否已解除封鎖0(解)1(封)
   private String flow; //flow發生次數
   private String wlan_user;
+  private String l_dt; //lock時間
   private List<String> log; //紀錄ips log欄位資料
 
   public RoamDataModel() {
@@ -129,6 +130,14 @@ public class RoamDataModel implements Serializable {
     this.wlan_user = wlan_user;
   }
 
+  public String getL_dt() {
+    return l_dt;
+  }
+
+  public void setL_dt(String l_dt) {
+    this.l_dt = l_dt;
+  }
+
   public List<String> getLog() {
     return log;
   }
@@ -149,6 +158,7 @@ public class RoamDataModel implements Serializable {
         ", lk_state='" + lk_state + '\'' +
         ", flow='" + flow + '\'' +
         ", wlan_user='" + wlan_user + '\'' +
+        ", l_dt='" + l_dt + '\'' +
         ", log=" + log +
         '}';
   }

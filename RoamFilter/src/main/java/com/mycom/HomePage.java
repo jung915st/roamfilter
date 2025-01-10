@@ -62,6 +62,7 @@ public class HomePage extends BasePage {
 				Label lk_state = new Label("lk_state", model.getLk_state());
 				Label flow = new Label("flow", model.getFlow());
 				Label wlan_user = new Label("wlan_user", model.getWlan_user());
+				Label ldt = new Label("l_dt", model.getL_dt());
 				Label log = new Label("log", model.getLog().toString());
 				listItem.add(uid);
 				listItem.add(unitname);
@@ -72,6 +73,7 @@ public class HomePage extends BasePage {
 				listItem.add(lk_state);
 				listItem.add(flow);
 				listItem.add(wlan_user);
+				listItem.add(ldt);
 				listItem.add(log);
 			}
 		};
