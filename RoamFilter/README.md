@@ -30,3 +30,8 @@ lan","wan","","","elevated","vd=WiFi-VDOM","level=notice","","","applist=default
 eventtime=1736240589651456089","policyname=Eduroam-Private-NAT2","","","","","
 policytype=policy","","","","","appid=16195","appact=detected","","srchwvendor=InPro Comm
 srcswversion=7.0 ","2923","1","","0"
+
+error msg:{
+"ack": 0,
+"msg": "Error. Please input valid parameters or check the format of parameters and qutation marks."
+}
