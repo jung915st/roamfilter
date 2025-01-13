@@ -1,6 +1,8 @@
 package com.mycom.process;
 
+import com.mycom.services.ApiRequestHandler;
 import com.mycom.services.DaoManager;
+import com.mycom.utils.csvParser;
 import java.util.Collections;
 import java.util.List;
 
@@ -34,6 +36,19 @@ public class DataHandler {
   public static List<RoamDataModel> getDataList() {
     DaoManager dao = new DaoManager("db.properties");
     return dao.CheckData();
+  }
+
+  public static List<CsvModel> getCsvData() throws Exception {
+    DaoManager dao = new DaoManager("db.properties");
+    List<RoamDataModel> data = dao.CheckData();
+
+    ApiRequestHandler requestHandler = new ApiRequestHandler();
+    String jsonInputString = requestHandler.createJsonRequestBodyFromList(data);
+    String response = requestHandler.sendPostRequest("https://ncloud.tc.edu.tw/api/events/search",
+        jsonInputString);
+    csvParser parser = new csvParser();
+    List<CsvModel> csvData = parser.parseCsvResponse(response);
+    return csvData;
   }
 
 }
