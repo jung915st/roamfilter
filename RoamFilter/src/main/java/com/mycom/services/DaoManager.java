@@ -272,4 +272,48 @@ public class DaoManager {
         }
         return rdhList;
     }
+
+  //lk_reason is the major parameter to filter the data
+  //log contains the desip
+  public List<RoamDataModel> CheckDataByReason(String reason, String ip) {
+    List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
+    PreparedStatement pstmt = null;
+    ResultSet result = null;
+    String sql = "select * from lk_ip4_in where lk_reason = ? and ip_addr = ? ";
+    try {
+      open();
+      // Do something with the connection
+      pstmt = getConnection().prepareStatement(sql);
+      pstmt.setString(1, reason);
+      pstmt.setString(2, ip);
+      result = pstmt.executeQuery();
+      while (result.next()) {
+        RoamDataModel rdh = new RoamDataModel();
+        rdh.setLk_pid_id(result.getString("lk_p_id"));
+        rdh.setIp_addr(result.getString("ip_addr"));
+        rdh.setU_id(result.getString("u_id"));
+        rdh.setS_dt(result.getString("s_dt"));
+        rdh.setE_dt(result.getString("e_dt"));
+        rdh.setLk_reason(result.getString("lk_reason"));
+        rdh.setLk_state(result.getString("lk_state"));
+        rdh.setFlow(result.getString("flow"));
+        rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
+        rdh.setL_dt(result.getString("l_dt"));
+        String logString = utils.ifEmpty(result.getString("log"));
+        rdh.setLog(List.of(logString.split(" ")));
+        rdhList.add(rdh);
+      }
+
+    } catch (SQLException e) {
+      logger.error(e.getMessage());
+    } finally {
+      try {
+        close();
+      } catch (SQLException e) {
+        logger.error(e.getMessage());
+      }
+    }
+    return rdhList;
+  }
+
 }
