@@ -35,3 +35,38 @@ error msg:{
 "ack": 0,
 "msg": "Error. Please input valid parameters or check the format of parameters and qutation marks."
 }
+step1 : find dst_ip using netflow ip, event as keyword and devip=163.17.40.32(IPS)
+curl --location 'https://ncloud.tc.edu.tw/api/events/search' --header 'Content-Type:
+application/json'
+--data '{"stime":"2025-01-14 10:01:00", "etime":"2025-01-14 10:02:00","type":1, "devip":"
+163.17.40.32","srcip":"120.109.249.102","keyword":"Malware.Sinkhole","group_id":"0"}'
+
+time,device,hit_count,event_type,event,severity,protocol,src_ip,src_loc,src_port,dst_ip,dst_loc,dst_port,action,session,packet,byte,src_nat_ip,dst_nat_ip,src_nat_port,dst_nat_port,src_intf,dst_intf,policy_id,session_id,auth_user,src_mac,dst_mac,status,src_host,dst_host,path,argument,src_user,dst_user,application,ap_ssid,ap_station,mail_from,mail_to,agent,category,vlan,response_time,src_as,dst_as,mpls_label,log_time,counter1,counter2,counter3,url,device_name,http_method,rule_id,src_zone,dst_zone,response_code,rssi,risk,ext1,ext2,ext3,ext4,ext5,ext6,ext7,ext8,ext9,ext10,ext11,ext12,ext13,ext14,ext15,ext16,ext17,ext18,ext19,ext20,src_segment_id,dst_segment_id,reputation_category,reputation_score
+"2025-01-14 10:01:58","FortiGate-3401E-IPS","1","ips","attack=Malware.Sinkhole,
+hostname=mo.freeindoapp.com attackid=46581. backdoor: Malware.Sinkhole","High","TCP","
+120.109.249.102","TW","48060","34.227.7.138","US","80","2","1","0","0","","","0","0","port8","
+port7","336","4146423236","","","","dropped;high","","mo.freeindoapp.com","
+/detail/getOfferListNew","enc=1","","","HTTP","","","","","","ips ; signature","0","0","0","0","0","
+2025-01-14 10:01:59","0","0","0","mo.freeindoapp.com/detail/getOfferListNew?enc=1","
+FortiGate-3401E-IPS","","","undefined","undefined","","","30","vd=IPS-VDOM","level=alert","
+direction=outgoing","","attack=Malware.Sinkhole","eventtime=1736820119752730252","","
+attackid=46581","craction=8192","","","policytype=policy","","","","
+ref=http://www.fortinet.com/ids/VID46581","crscore=30","","","","1","3000016","","0"
+
+step2 : parse dst_ip as dstip value and remove event keyword, change devip=163.17.38.95(vdom)
+to find src_user and src_ip
+curl --location 'https://ncloud.tc.edu.tw/api/events/search' --header 'Content-Type:
+application/json'
+--data '{"stime":"2025-01-14 10:01:00", "etime":"2025-01-14 10:02:00","type":1, "devip":"
+163.17.38.95","dstip":"34.227.7.138","group_id":"0"}'
+
+time,device,hit_count,event_type,event,severity,protocol,src_ip,src_loc,src_port,dst_ip,dst_loc,dst_port,action,session,packet,byte,src_nat_ip,dst_nat_ip,src_nat_port,dst_nat_port,src_intf,dst_intf,policy_id,session_id,auth_user,src_mac,dst_mac,status,src_host,dst_host,path,argument,src_user,dst_user,application,ap_ssid,ap_station,mail_from,mail_to,agent,category,vlan,response_time,src_as,dst_as,mpls_label,log_time,counter1,counter2,counter3,url,device_name,http_method,rule_id,src_zone,dst_zone,response_code,rssi,risk,ext1,ext2,ext3,ext4,ext5,ext6,ext7,ext8,ext9,ext10,ext11,ext12,ext13,ext14,ext15,ext16,ext17,ext18,ext19,ext20,src_segment_id,dst_segment_id,reputation_category,reputation_score
+"2025-01-14 10:01:45","FortiGate3700D-VDOM","1","app-ctrl","hostname=mo.freeindoapp.com. Web.Client:
+HTTP.BROWSER","Information","TCP","10.255.152.207","  ","48042","34.227.7.138","US","80","1","1","
+0","0","","","0","0","Eduroam","WAN-WiFi","15","3514537414","","3A:CE:5A:8A:67:82","","pass","
+RadiusServer","mo.freeindoapp.com","/detail/getOfferListNew","enc=1","king","","HTTP.BROWSER:
+HTTP","","","","","","app-ctrl ; signature ; Web.Client","0","0","0","0","0","2025-01-14 10:01:45","
+0","0","0","mo.freeindoapp.com/detail/getOfferListNew?enc=1","VDOM-FGT3700D","","","lan","
+wan","","","medium","vd=WiFi-VDOM","level=information","direction=outgoing","","applist=default","
+eventtime=1736820105748331328","","","","","","policytype=policy","","","","","
+appid=15893","","","","2923","3000016","","0"
