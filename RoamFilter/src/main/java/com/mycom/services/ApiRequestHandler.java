@@ -1,6 +1,8 @@
 package com.mycom.services;
 
+import com.mycom.process.CsvModel;
 import com.mycom.process.RoamDataModel;
+import com.mycom.utils.csvParser;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -47,6 +49,48 @@ public class ApiRequestHandler {
         throw new Exception("API Error: " + errorJson.getString("msg"));
       }
     }
+  }
+
+  public List<CsvModel> retrieveCsvData(String stime, String etime, String event,
+      RoamDataModel roamData) throws Exception {
+    // Step 1: Find dst_ip using netflow ip as srcip, event as keyword and devip=163.17.40.32(IPS)
+    String step1RequestBody = new JSONObject()
+        .put("stime", stime)
+        .put("etime", etime)
+        .put("type", 1)
+        .put("devip", "163.17.40.32")
+        .put("srcip", roamData.getIp_addr())
+        .put("keyword", event)
+        .put("group_id", 0)
+        .toString();
+
+    String step1Response = sendPostRequest("https://ncloud.tc.edu.tw/api/events/search",
+        step1RequestBody);
+    csvParser parser = new csvParser();
+    List<CsvModel> step1CsvData = parser.parseCsvResponse(step1Response);
+    if (step1CsvData.isEmpty()) {
+      throw new Exception("No data found in step 1 response");
+    }
+    String dstIp = step1CsvData.get(0).getDstIp();
+
+    // Step 2: Parse dst_ip as dstip value and remove event keyword, change devip=163.17.38.95(vdom) to find src_user and src_ip
+    String step2RequestBody = new JSONObject()
+        .put("stime", stime)
+        .put("etime", etime)
+        .put("type", 1)
+        .put("devip", "163.17.38.95")
+        .put("dstip", dstIp)
+        .put("group_id", 0)
+        .toString();
+
+    String step2Response = sendPostRequest("https://ncloud.tc.edu.tw/api/events/search",
+        step2RequestBody);
+    List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
+    if (step2CsvData.isEmpty()) {
+      throw new Exception("No data found in step 2 response");
+    }
+
+    return step2CsvData;
   }
 
   public String createJsonRequestBodyFromList(List<RoamDataModel> roamDataList) {

@@ -51,4 +51,15 @@ public class DataHandler {
     return csvData;
   }
 
+  public static List<CsvModel> getApiData() throws Exception {
+    DaoManager dao = new DaoManager("db.properties");
+    List<RoamDataModel> data = dao.CheckData();
+    ApiRequestHandler requestHandler = new ApiRequestHandler();
+    String stime = data.get(0).getS_dt();
+    String etime = data.get(0).getE_dt();
+    String event = data.get(0).getLk_reason();
+    List<CsvModel> csvData = requestHandler.retrieveCsvData(stime, etime, event, data.get(0));
+    return csvData;
+  }
+
 }

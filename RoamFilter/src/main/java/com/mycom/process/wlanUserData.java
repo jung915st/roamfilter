@@ -7,6 +7,9 @@ public class wlanUserData implements Serializable {
   private String wlanUser;
   private String srcUser;
   private String dstUser;
+  private static final long serialVersionUID = 2616076958596634553L;
+
+  private String event;
 
   public String getWlanUser() {
     return wlanUser;
@@ -30,6 +33,14 @@ public class wlanUserData implements Serializable {
 
   public void setDstUser(String dstUser) {
     this.dstUser = dstUser;
+  }
+
+  public String getEvent() {
+    return event;
+  }
+
+  public void setEvent(String event) {
+    this.event = event;
   }
 
   @Override

@@ -35,7 +35,7 @@ error msg:{
 "ack": 0,
 "msg": "Error. Please input valid parameters or check the format of parameters and qutation marks."
 }
-step1 : find dst_ip using netflow ip, event as keyword and devip=163.17.40.32(IPS)
+step1 : find dst_ip using netflow ip as srcip, event as keyword and devip=163.17.40.32(IPS)
 curl --location 'https://ncloud.tc.edu.tw/api/events/search' --header 'Content-Type:
 application/json'
 --data '{"stime":"2025-01-14 10:01:00", "etime":"2025-01-14 10:02:00","type":1, "devip":"
