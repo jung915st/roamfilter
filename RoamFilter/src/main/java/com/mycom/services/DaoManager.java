@@ -238,7 +238,7 @@ public class DaoManager {
         List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
-        String sql = "select * from lk_ip4_in where u_id = 895 ";
+        String sql = "select * from lk_ip4_in where u_id = 895 ORDER BY s_dt DESC limit 5";
         try {
             open();
             // Do something with the connection
