@@ -10,6 +10,7 @@ com/mycom/HomePage$1.class
 com/mycom/utils/utils.class
 com/mycom/services/wlanUserDataHandler.class
 com/mycom/services/ApiRequestHandler.class
+com/mycom/services/ApiRequestHandler$1.class
 com/mycom/DataPage$1.class
 com/mycom/DataPage.class
 com/mycom/process/RoamDataModel.class

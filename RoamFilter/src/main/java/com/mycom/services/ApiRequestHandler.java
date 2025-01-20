@@ -8,7 +8,15 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
+import java.security.cert.X509Certificate;
 import java.util.List;
+
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+
 import org.json.JSONObject;
 
 public class ApiRequestHandler {
@@ -53,6 +61,7 @@ public class ApiRequestHandler {
 
   public List<CsvModel> retrieveCsvData(String stime, String etime, String event,
       RoamDataModel roamData) throws Exception {
+    disableSSLVerification();
     // Step 1: Find dst_ip using netflow ip as srcip, event as keyword and devip=163.17.40.32(IPS)
     String step1RequestBody = new JSONObject()
         .put("stime", stime)
@@ -105,6 +114,33 @@ public class ApiRequestHandler {
       jsonObject.put("group_id", 0); // a fixed group_id value
     }
     return jsonObject.toString();
+  }
+
+  private void disableSSLVerification() {
+    try {
+      // Create a trust manager that does not validate certificate chains
+      TrustManager[] trustAllCerts = new TrustManager[]{
+          new X509TrustManager() {
+            public X509Certificate[] getAcceptedIssuers() {
+              return null;
+            }
+
+            public void checkClientTrusted(X509Certificate[] certs, String authType) {
+            }
+
+            public void checkServerTrusted(X509Certificate[] certs, String authType) {
+            }
+          }
+      };
+
+      // Install the all-trusting trust manager
+      SSLContext sc = SSLContext.getInstance("SSL");
+      sc.init(null, trustAllCerts, new SecureRandom());
+      HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
+      HttpsURLConnection.setDefaultHostnameVerifier((hostname, session) -> true);
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
   }
 
 }
