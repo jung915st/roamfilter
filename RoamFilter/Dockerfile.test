@@ -1,0 +1,26 @@
+# Use an official OpenJDK runtime as a parent image
+FROM eclipse-temurin:11-jdk
+
+# Set the working directory in the container
+WORKDIR /app
+
+# Copy the current directory contents into the container at /app
+COPY . .
+
+# Install Maven
+RUN apt-get update && \
+    apt-get install -y maven && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Build the application using Maven
+RUN mvn clean package -DskipTests dependency:copy-dependencies
+
+# Create directory for test classes
+RUN mkdir -p target/test-classes
+
+# Compile test classes separately
+RUN mvn test-compile -DskipTests
+
+# Run the TestMain class
+CMD ["java", "-cp", "target/classes:target/test-classes:target/dependency/*", "com.mycom.test.TestMain"]

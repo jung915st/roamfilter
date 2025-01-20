@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  roamfilter-test:
+    build:
+      context: ./
+      dockerfile: Dockerfile.test
+    ports:
+      - "8082:8080"
+    environment:
+      - JAVA_OPTS=-Xmx256m
