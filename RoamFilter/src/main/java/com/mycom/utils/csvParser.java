@@ -28,7 +28,7 @@ public class csvParser implements Serializable {
         csvModel.setSrcIntf(values[21]);
         csvModel.setSrcMac(values[26]);
         csvModel.setSrcHost(values[28]);
-        csvModel.setSrc_user(values[32]);
+        csvModel.setSrc_user(values[32]);//src_user is the eduroam username
         csvModel.setDst_user(values[33]);
         csvModel.setAgent(values[38]);
         csvModel.setLogTime(values[45]);

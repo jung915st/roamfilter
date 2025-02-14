@@ -3,21 +3,20 @@ package com.mycom;
 import com.mycom.process.CsvModel;
 import com.mycom.process.RoamDataModel;
 import com.mycom.services.ApiRequestHandler;
+import java.util.ArrayList;
 import java.util.List;
 
 public class TestMain {
 
   public static void main(String[] args) {
     try {
-      RoamDataModel roamData = new RoamDataModel();
+      List<RoamDataModel> roamData = RoamDataModel.getRoamDataByIP("120.109.249.102");
       //roamData.setWlan_user("wlan_user");
-      roamData.setIp_addr("120.109.249.102");
+
       ApiRequestHandler apiRequest = new ApiRequestHandler();
       List<CsvModel> csvData = apiRequest.retrieveCsvData(
           "2025-01-14 10:01:00",
-          "2025-01-14 10:02:00",
-          "Malware.Sinkhole",
-          roamData
+          "2025-01-14 10:02:00"
       );
       for (CsvModel csvModel : csvData) {
         System.out.println(csvModel.getSrc_user());

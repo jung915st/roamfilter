@@ -57,9 +57,9 @@ public class DataHandler {
     ApiRequestHandler requestHandler = new ApiRequestHandler();
     String stime = netflow.get(0).getS_dt();
     String etime = netflow.get(0).getE_dt();
-    String event = netflow.get(0).getLk_reason().replaceAll("\\[.*?\\]", "").trim();
+    //String event = netflow.get(0).getLk_reason().replaceAll("\\[.*?\\]", "").trim();
     ;
-    List<CsvModel> csvData = requestHandler.retrieveCsvData(stime, etime, event, netflow.get(0));
+    List<CsvModel> csvData = requestHandler.retrieveCsvData(stime, etime);
     return csvData;
   }
 
