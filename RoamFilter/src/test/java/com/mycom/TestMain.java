@@ -41,7 +41,7 @@ public class TestMain {
 
   private static void verifyDbProperties() {
     Properties properties = new Properties();
-    try (FileInputStream input = new FileInputStream("/app/db.properties")) {
+    try (FileInputStream input = new FileInputStream("/opt/settings/db.properties")) {
       properties.load(input);
       System.out.println("dbusername: " + properties.getProperty("dbusername"));
       System.out.println("dbpassword: " + properties.getProperty("dbpassword"));

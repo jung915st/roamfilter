@@ -82,6 +82,8 @@ public class ApiRequestHandler {
 
       String step1Response = sendPostRequest("https://ncloud.tc.edu.tw/api/events/search",
           step1RequestBody);
+      System.out.println("Step 1 request: " + step1RequestBody);
+      System.out.println("Step 1 response: " + step1Response);
       logger.error("Step 1 response: " + step1Response);
       csvParser parser = new csvParser();
       List<CsvModel> step1CsvData = parser.parseCsvResponse(step1Response);
