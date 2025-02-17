@@ -24,7 +24,7 @@ public class CsvModel implements Serializable {
   private String srcMac;
   private String status;
   private String srcHost;
-  private String src_user;
+  private String src_user;//blocked user name
   private String dst_user;
   private String application;
   private String agent;

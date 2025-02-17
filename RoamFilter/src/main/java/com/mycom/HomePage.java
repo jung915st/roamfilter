@@ -1,9 +1,10 @@
 package com.mycom;
 
 import static com.mycom.DataPage.createListView;
-
-import com.mycom.process.DataHandler;
+import com.mycom.process.CsvModel;
 import com.mycom.process.RoamDataModel;
+import com.mycom.process.DataHandler;
+
 import java.util.Collections;
 import java.util.List;
 import org.apache.wicket.Component;
@@ -42,6 +43,16 @@ public class HomePage extends BasePage {
 		dataForm = new StatelessForm<RoamDataModel>("dataForm");
 		dataForm.setOutputMarkupId(true);
 		dataForm.add(datalistview("datalist", dataModel));
+
+		DataHandler handler = new DataHandler();
+		List<CsvModel> csvModel = Collections.emptyList();
+		try {
+			csvModel = handler.getCsvData();
+		} catch (Exception e) {
+			logger.error("Error getting CSV data", e);
+		}
+		dataForm.add(csvlistview("csvlist", csvModel));
+
 		webMarkupContainer.add(dataForm);
 
 		add(webMarkupContainer.setEscapeModelStrings(false));
@@ -79,6 +90,29 @@ public class HomePage extends BasePage {
 		};
 
 
+	}
+
+	private static ListView<CsvModel> csvlistview(String markupid, List<CsvModel> data) {
+		return new ListView<CsvModel>(markupid, data) {
+			@Override
+			protected void populateItem(ListItem<CsvModel> listItem) {
+				CsvModel model = listItem.getModelObject();
+				Label src_user = new Label("src_user", model.getSrc_user());
+				//Label dst_user = new Label("dst_user", model.getDst_user());
+				Label src_ip = new Label("src_ip", model.getSrcIp());
+				Label dst_ip = new Label("dst_ip", model.getDstIp());
+				Label time = new Label("log_time", model.getLogTime());
+				Label event = new Label("event", model.getEvent());
+
+				listItem.add(src_user);
+				//listItem.add(dst_user);
+				listItem.add(src_ip);
+				listItem.add(dst_ip);
+				listItem.add(time);
+				listItem.add(event);
+
+			}
+		};
 	}
 
 }

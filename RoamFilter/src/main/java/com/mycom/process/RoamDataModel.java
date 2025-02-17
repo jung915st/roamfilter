@@ -16,6 +16,7 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
+import com.mycom.services.ApiRequestHandler;
 
 public class RoamDataModel implements Serializable {
 
@@ -195,6 +196,21 @@ public class RoamDataModel implements Serializable {
   public static List<RoamDataModel> getRoamDataByIP(String ip) {
     DaoManager dao = new DaoManager("db.properties");
     return dao.CheckDataByIP(ip);
+  }
+
+  public static List<CsvModel> getCsvData() throws Exception {
+    //DaoManager dao = new DaoManager("db.properties");
+    List<RoamDataModel> flowdata = DataHandler.getDataList();
+    List<CsvModel> csvData = new ArrayList<>();
+    ApiRequestHandler requestHandler = new ApiRequestHandler();
+    for (RoamDataModel roamData : flowdata) {
+      String stime = roamData.getS_dt();
+      String etime = roamData.getE_dt();
+      csvData = requestHandler.retrieveCsvData(stime, etime);
+    }
+
+
+    return csvData;
   }
 
 

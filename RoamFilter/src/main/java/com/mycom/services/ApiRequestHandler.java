@@ -20,6 +20,9 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 import org.json.JSONObject;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 
 public class ApiRequestHandler {
   private static final Logger logger = LoggerFactory.getLogger(ApiRequestHandler.class);
@@ -156,6 +159,13 @@ public class ApiRequestHandler {
     } catch (Exception e) {
       e.printStackTrace();
     }
+  }
+
+  public static String addSecondsToTime(String timeStr, int seconds) {
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    LocalDateTime dateTime = LocalDateTime.parse(timeStr, formatter);
+    LocalDateTime newDateTime = dateTime.plus(seconds, ChronoUnit.SECONDS);
+    return newDateTime.format(formatter);
   }
 
 }
