@@ -45,8 +45,9 @@ public class DaoManager {
         try {
 
             File propertiesFile = new File("/opt/settings/".concat(propfile));
+            //File propertiesFile = new File("/app/".concat(propfile));
             if (!propertiesFile.exists()) {
-                propertiesFile = new File(propfile);
+                //propertiesFile = new File(propfile);
                 logger.info("Properties file not found:" + propertiesFile.getAbsolutePath());
                 throw new ConfigurationException(
                     "Properties file not found:" + propertiesFile.getAbsolutePath());

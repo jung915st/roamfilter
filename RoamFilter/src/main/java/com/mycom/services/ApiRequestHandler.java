@@ -13,16 +13,16 @@ import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
-
 import org.json.JSONObject;
 
 public class ApiRequestHandler {
-
+  private static final Logger logger = LoggerFactory.getLogger(ApiRequestHandler.class);
   public String sendPostRequest(String urlString, String jsonInputString) throws Exception {
     URL url = new URL(urlString);
     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -82,12 +82,15 @@ public class ApiRequestHandler {
 
       String step1Response = sendPostRequest("https://ncloud.tc.edu.tw/api/events/search",
           step1RequestBody);
+      logger.error("Step 1 response: " + step1Response);
       csvParser parser = new csvParser();
       List<CsvModel> step1CsvData = parser.parseCsvResponse(step1Response);
-      if (step1CsvData.isEmpty()) {
+      if (step1CsvData.size() <=1 ) {
         throw new Exception("No data found in step 1 response for srcip" + srcip);
+
       }
-      String dstIp = step1CsvData.get(0).getDstIp();
+      List<CsvModel> rawData1 = step1CsvData.subList(1, step1CsvData.size());
+      String dstIp = rawData1.get(0).getDstIp();
 
       // Step 2: Parse dst_ip as dstip value and remove event keyword, change devip=163.17.38.95(vdom) to find src_user and src_ip
       String step2RequestBody = new JSONObject()
@@ -102,11 +105,11 @@ public class ApiRequestHandler {
       String step2Response = sendPostRequest("https://ncloud.tc.edu.tw/api/events/search",
           step2RequestBody);
       List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
-      if (step2CsvData.isEmpty()) {
+      if (step2CsvData.size() <= 1) {
         throw new Exception("No data found in step 2 response for dstip" + dstIp);
       }
-
-      allCsvData.addAll(step2CsvData);
+      List<CsvModel> rawData2 = step2CsvData.subList(1, step2CsvData.size());
+      allCsvData.addAll(rawData2);
     }
     return allCsvData;
   }

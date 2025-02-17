@@ -2,10 +2,16 @@
 FROM eclipse-temurin:11-jdk
 
 # Set the working directory in the container
-WORKDIR /app
+WORKDIR /opt
 
-# Copy the current directory contents into the container at /app
+# Copy the current directory contents into the container at /opt
+RUN mkdir -p /opt
+RUN mkdir -p /opt/settings
+RUN chmod -R 777 /opt
+COPY . /opt
 COPY . .
+COPY src/main/resources/db.properties /opt/settings/db.properties
+RUN chmod 777 /opt/settings/db.properties
 
 # Install Maven
 RUN apt-get update && \
