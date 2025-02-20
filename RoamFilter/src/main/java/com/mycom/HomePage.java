@@ -5,6 +5,8 @@ import com.mycom.process.CsvModel;
 import com.mycom.process.RoamDataModel;
 import com.mycom.process.DataHandler;
 
+import com.mycom.process.wlanUserData;
+import com.mycom.services.wlanUserDataHandler;
 import java.util.Collections;
 import java.util.List;
 import org.apache.wicket.Component;
@@ -52,6 +54,15 @@ public class HomePage extends BasePage {
 			logger.error("Error getting CSV data", e);
 		}
 		dataForm.add(csvlistview("csvlist", csvModel));
+
+		wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
+		List<wlanUserData> wlanUserData = Collections.emptyList();
+		try {
+			wlanUserData = Collections.singletonList(wlanHandler.handleWlanUserData(dataModel, csvModel));
+		} catch (Exception e) {
+			logger.error("Error getting WLAN User data", e);
+		}
+		dataForm.add(wlanlistview("wlanlist", wlanUserData));
 
 		webMarkupContainer.add(dataForm);
 
@@ -111,6 +122,27 @@ public class HomePage extends BasePage {
 				listItem.add(time);
 				listItem.add(event);
 
+			}
+		};
+	}
+
+	private static ListView<wlanUserData> wlanlistview(String markupid, List<wlanUserData> data) {
+		return new ListView<wlanUserData>(markupid, data) {
+			@Override
+			protected void populateItem(ListItem<wlanUserData> listItem) {
+				wlanUserData model = listItem.getModelObject();
+				Label wlanUser = new Label("wlanUser", model.getWlanUser());
+				Label srcUser = new Label("srcUser", model.getSrcUser());
+				Label dstUser = new Label("dstUser", model.getDstUser());
+				Label event = new Label("event", model.getEvent());
+				Label srcUserInfo = new Label("srcUserInfo", model.getSrcUserInfo());
+				Label dstUserInfo = new Label("dstUserInfo", model.getDstUserInfo());
+				listItem.add(wlanUser);
+				listItem.add(srcUser);
+				listItem.add(dstUser);
+				listItem.add(event);
+				listItem.add(srcUserInfo);
+				listItem.add(dstUserInfo);
 			}
 		};
 	}
