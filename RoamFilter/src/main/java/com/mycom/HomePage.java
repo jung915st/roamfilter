@@ -50,6 +50,10 @@ public class HomePage extends BasePage {
 		List<CsvModel> csvModel = Collections.emptyList();
 		try {
 			csvModel = handler.getCsvData();
+			if (csvModel.isEmpty()) {
+				logger.error("CSV data is empty");
+				csvModel = Collections.emptyList();
+			}
 		} catch (Exception e) {
 			logger.error("Error getting CSV data", e);
 		}

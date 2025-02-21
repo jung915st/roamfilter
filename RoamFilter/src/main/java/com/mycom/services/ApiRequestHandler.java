@@ -30,7 +30,7 @@ public class ApiRequestHandler {
     URL url = new URL(urlString);
     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
     connection.setRequestMethod("POST");
-    connection.setRequestProperty("Content-Type", "application/json; utf-8");
+    connection.setRequestProperty("Content-Type", "application/json");
     connection.setRequestProperty("Accept", "application/json");
     connection.setDoOutput(true);
 
@@ -40,7 +40,7 @@ public class ApiRequestHandler {
     }
 
     int responseCode = connection.getResponseCode();
-    if (responseCode != HttpURLConnection.HTTP_OK) {
+    if (responseCode == HttpURLConnection.HTTP_OK) {
       try (var br = new BufferedReader(
           new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
         StringBuilder response = new StringBuilder();
@@ -79,10 +79,10 @@ public class ApiRequestHandler {
           .put("type", 1)
           .put("devip", "163.17.40.32")
           .put("srcip", srcip)
-          .put("event", event)
+          .put("keyword", event)
           .put("group_id", 0)
           .toString();
-
+      logger.error("Step 1 request: " + step1RequestBody);
       String step1Response = sendPostRequest("https://ncloud.tc.edu.tw/api/events/search",
           step1RequestBody);
       System.out.println("Step 1 request: " + step1RequestBody);

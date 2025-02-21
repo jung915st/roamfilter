@@ -3,12 +3,17 @@ package com.mycom.process;
 import com.mycom.services.ApiRequestHandler;
 import com.mycom.services.DaoManager;
 import com.mycom.utils.csvParser;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import com.mycom.process.RoamDataModel;
 import com.mycom.process.CsvModel;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class DataHandler {
+  private static final Logger logger = LoggerFactory.getLogger(DataHandler.class);
 
   public DataHandler() {
 
@@ -43,7 +48,7 @@ public class DataHandler {
   public static List<CsvModel> getCsvData() throws Exception {
     DaoManager dao = new DaoManager("db.properties");
     List<RoamDataModel> data = dao.CheckData();
-    List<CsvModel> csvData = Collections.emptyList();
+    List<CsvModel> csvData = new ArrayList<>();
 
     ApiRequestHandler requestHandler = new ApiRequestHandler();
 /*    String jsonInputString = requestHandler.createJsonRequestBodyFromList(data);
@@ -53,9 +58,17 @@ public class DataHandler {
     List<CsvModel> csvData = parser.parseCsvResponse(response);*/
     for (RoamDataModel raw : data) {
       String stime = raw.getS_dt();
+      logger.error("stime: " + stime);
       String etime = requestHandler.addSecondsToTime(stime, 50);
       //String etime = raw.getE_dt();
-      csvData = requestHandler.retrieveCsvData(stime, etime);
+      logger.error("etime: " + etime);
+      if (!StringUtils.isEmpty(stime) && !StringUtils.isEmpty(etime)) {
+        csvData = requestHandler.retrieveCsvData(stime, etime);
+      } else {
+        logger.error("Error: stime or etime is empty");
+        csvData = Collections.emptyList();
+      }
+      //csvData = requestHandler.retrieveCsvData(stime, etime);
     }
     return csvData;
   }

@@ -6,19 +6,19 @@ public class CsvModel implements Serializable {
 
   private String time;
   private String device;
-  private int hitCount;
+  private String hitCount;
   private String event;
   private String severity;
   private String srcIp;
-  private int srcPort;
+  private String srcPort;
   private String dstIp;
   private int dstPort;
-  private String action;
-  private String session;
-  private String packet;
-  private String byteCount;
+  private int action;
+  private int session;
+  private int packet;
+  private int byteCount;
   private String srcNatIp;
-  private int srcNatPort;
+  private String srcNatPort;
   private String srcIntf;
   private int policyId;
   private String srcMac;
@@ -64,11 +64,11 @@ public class CsvModel implements Serializable {
     this.device = device;
   }
 
-  public int getHitCount() {
+  public String getHitCount() {
     return hitCount;
   }
 
-  public void setHitCount(int hitCount) {
+  public void setHitCount(String hitCount) {
     this.hitCount = hitCount;
   }
 
@@ -96,11 +96,11 @@ public class CsvModel implements Serializable {
     this.srcIp = srcIp;
   }
 
-  public int getSrcPort() {
+  public String getSrcPort() {
     return srcPort;
   }
 
-  public void setSrcPort(int srcPort) {
+  public void setSrcPort(String srcPort) {
     this.srcPort = srcPort;
   }
 
@@ -120,35 +120,35 @@ public class CsvModel implements Serializable {
     this.dstPort = dstPort;
   }
 
-  public String getAction() {
+  public int getAction() {
     return action;
   }
 
-  public void setAction(String action) {
+  public void setAction(int action) {
     this.action = action;
   }
 
-  public String getSession() {
+  public int getSession() {
     return session;
   }
 
-  public void setSession(String session) {
+  public void setSession(int session) {
     this.session = session;
   }
 
-  public String getPacket() {
+  public int getPacket() {
     return packet;
   }
 
-  public void setPacket(String packet) {
+  public void setPacket(int packet) {
     this.packet = packet;
   }
 
-  public String getByteCount() {
+  public int getByteCount() {
     return byteCount;
   }
 
-  public void setByteCount(String byteCount) {
+  public void setByteCount(int byteCount) {
     this.byteCount = byteCount;
   }
 
@@ -160,11 +160,11 @@ public class CsvModel implements Serializable {
     this.srcNatIp = srcNatIp;
   }
 
-  public int getSrcNatPort() {
+  public String getSrcNatPort() {
     return srcNatPort;
   }
 
-  public void setSrcNatPort(int srcNatPort) {
+  public void setSrcNatPort(String srcNatPort) {
     this.srcNatPort = srcNatPort;
   }
 
