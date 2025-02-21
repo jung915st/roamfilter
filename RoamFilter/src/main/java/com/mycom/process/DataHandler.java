@@ -63,13 +63,20 @@ public class DataHandler {
   public static List<CsvModel> getApiData() throws Exception {
     DaoManager dao = new DaoManager("db.properties");
     List<RoamDataModel> netflow = dao.CheckData();
+    List<CsvModel> apiData = Collections.emptyList();
     ApiRequestHandler requestHandler = new ApiRequestHandler();
-    String stime = netflow.get(0).getS_dt();
-    String etime = netflow.get(0).getE_dt();
+    //String stime = netflow.get(0).getS_dt();
+    //String etime = netflow.get(0).getE_dt();
     //String event = netflow.get(0).getLk_reason().replaceAll("\\[.*?\\]", "").trim();
-    ;
-    List<CsvModel> csvData = requestHandler.retrieveCsvData(stime, etime);
-    return csvData;
+
+    //List<CsvModel> csvData = requestHandler.retrieveCsvData(stime, etime);
+    for (RoamDataModel raw : netflow) {
+      String stime = raw.getS_dt();
+      String etime = requestHandler.addSecondsToTime(stime, 50);
+      //String etime = raw.getE_dt();
+      apiData = requestHandler.retrieveCsvData(stime, etime);
+    }
+    return apiData;
   }
 
 }
