@@ -29,50 +29,51 @@ public class HomePage extends BasePage {
 	private StatelessForm<RoamDataModel> dataForm;
 
 	public HomePage(final PageParameters parameters) {
-		super(parameters);
+    super(parameters);
 
-		webMarkupContainer = new WebMarkupContainer("container");
-		webMarkupContainer.setOutputMarkupId(true);
+    webMarkupContainer = new WebMarkupContainer("container");
+    webMarkupContainer.setOutputMarkupId(true);
 
-		// TODO Add your page's components here
-		//add(new Label("version", getApplication().getFrameworkSettings().getVersion()));
-		htmLabel = new Label("htmLabel");
-		webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
+    // TODO Add your page's components here
+    //add(new Label("version", getApplication().getFrameworkSettings().getVersion()));
+    htmLabel = new Label("htmLabel");
+    webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
 
-		//DataHandler data = new DataHandler();
-		List<RoamDataModel> dataModel = DataHandler.getDataList();
-		//webMarkupContainer.add(datalistview("datalist",dataModel));
-		dataForm = new StatelessForm<RoamDataModel>("dataForm");
-		dataForm.setOutputMarkupId(true);
-		dataForm.add(datalistview("datalist", dataModel));
+    //DataHandler data = new DataHandler();
+    List<RoamDataModel> dataModel = DataHandler.getDataList();
+    //webMarkupContainer.add(datalistview("datalist",dataModel));
+    dataForm = new StatelessForm<RoamDataModel>("dataForm");
+    dataForm.setOutputMarkupId(true);
+    dataForm.add(datalistview("datalist", dataModel));
 
-		DataHandler handler = new DataHandler();
-		List<CsvModel> csvModel = Collections.emptyList();
-		try {
-			csvModel = handler.getCsvData();
-			if (csvModel.isEmpty()) {
-				logger.error("CSV data is empty");
-				csvModel = Collections.emptyList();
-			}
-		} catch (Exception e) {
-			logger.error("Error getting CSV data", e);
-		}
-		dataForm.add(csvlistview("csvlist", csvModel));
+    DataHandler handler = new DataHandler();
+    //List<CsvModel> csvModel = Collections.emptyList();
+    List<CsvModel> csvModel = null;
+    try {
+      csvModel = handler.getCsvData();
+      if (csvModel.isEmpty()) {
+        logger.error("CSV data is empty");
+        csvModel = Collections.emptyList();
+      }
+    } catch (Exception e) {
+      logger.error("Error getting CSV data", e);
+    }
+    dataForm.add(csvlistview("csvlist", csvModel));
 
-		wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
-		List<wlanUserData> wlanUserData = Collections.emptyList();
-		try {
-			wlanUserData = Collections.singletonList(wlanHandler.handleWlanUserData(dataModel, csvModel));
-		} catch (Exception e) {
-			logger.error("Error getting WLAN User data", e);
-		}
-		dataForm.add(wlanlistview("wlanlist", wlanUserData));
+    wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
+    List<wlanUserData> wlanUserData = Collections.emptyList();
+    try {
+      wlanUserData = Collections.singletonList(wlanHandler.handleWlanUserData(dataModel, csvModel));
+    } catch (Exception e) {
+      logger.error("Error getting WLAN User data", e);
+    }
+    dataForm.add(wlanlistview("wlanlist", wlanUserData));
 
-		webMarkupContainer.add(dataForm);
+    webMarkupContainer.add(dataForm);
 
-		add(webMarkupContainer.setEscapeModelStrings(false));
+    add(webMarkupContainer.setEscapeModelStrings(false));
 
-	}
+  }
 
 	private static ListView<RoamDataModel> datalistview(String markupid, List<RoamDataModel> data) {
 		return new ListView<RoamDataModel>(markupid, data) {

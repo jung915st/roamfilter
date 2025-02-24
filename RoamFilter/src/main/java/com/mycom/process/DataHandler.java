@@ -14,6 +14,8 @@ import org.slf4j.LoggerFactory;
 
 public class DataHandler {
   private static final Logger logger = LoggerFactory.getLogger(DataHandler.class);
+  private static List<CsvModel> csvData;
+  public static ApiRequestHandler requestHandler;
 
   public DataHandler() {
 
@@ -48,9 +50,11 @@ public class DataHandler {
   public static List<CsvModel> getCsvData() throws Exception {
     DaoManager dao = new DaoManager("db.properties");
     List<RoamDataModel> data = dao.CheckData();
-    List<CsvModel> csvData = new ArrayList<>();
+    logger.error("data: " + data.toString());
+    //List<CsvModel> csvData = new ArrayList<>();
+    //logger.error("csvData: " + csvData.toString());
 
-    ApiRequestHandler requestHandler = new ApiRequestHandler();
+    //ApiRequestHandler requestHandler = new ApiRequestHandler();
 /*    String jsonInputString = requestHandler.createJsonRequestBodyFromList(data);
     String response = requestHandler.sendPostRequest("https://ncloud.tc.edu.tw/api/events/search",
         jsonInputString);
@@ -66,7 +70,7 @@ public class DataHandler {
         csvData = requestHandler.retrieveCsvData(stime, etime);
       } else {
         logger.error("Error: stime or etime is empty");
-        csvData = Collections.emptyList();
+        csvData = new ArrayList<>();
       }
       //csvData = requestHandler.retrieveCsvData(stime, etime);
     }
