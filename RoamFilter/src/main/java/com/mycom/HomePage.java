@@ -18,12 +18,13 @@ import org.slf4j.Logger;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import com.mycom.DataPage;
+import org.slf4j.LoggerFactory;
 import org.wicketstuff.annotation.mount.MountPath;
 
 @MountPath("/home")
 public class HomePage extends BasePage {
 	private static final long serialVersionUID = 1L;
-	private static final Logger logger = org.slf4j.LoggerFactory.getLogger(HomePage.class);
+	private static final Logger logger = LoggerFactory.getLogger(HomePage.class);
 	private Label htmLabel;
 	private WebMarkupContainer webMarkupContainer;
 	private StatelessForm<RoamDataModel> dataForm;
@@ -61,7 +62,7 @@ public class HomePage extends BasePage {
     dataForm.add(csvlistview("csvlist", csvModel));
 
     wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
-    List<wlanUserData> wlanUserData = Collections.emptyList();
+    List<wlanUserData> wlanUserData = null;
     try {
       wlanUserData = Collections.singletonList(wlanHandler.handleWlanUserData(dataModel, csvModel));
     } catch (Exception e) {

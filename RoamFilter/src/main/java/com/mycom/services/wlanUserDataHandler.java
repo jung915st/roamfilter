@@ -28,7 +28,7 @@ public class wlanUserDataHandler {
       } else {
         // Case 2: wlan_user is empty, lookup API response
         if (!csvDataList.isEmpty()) {
-          CsvModel csvData = csvDataList.get(0);
+          CsvModel csvData = csvDataList.get(1);
           if (csvData.getSrc_user() != null && !csvData.getSrc_user().isEmpty()) {
             String srcInfo = lookupUserInfo(csvData.getSrc_user());
             wlanuser.setSrcUser(csvData.getSrc_user());
