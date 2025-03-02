@@ -1,0 +1,331 @@
+2025-03-01 02:24:27,101 INFO  [org.jboss.as.repository] (DeploymentScanner-threads - 2) WFLYDR0001: Content added at location /opt/jboss/wildfly/standalone/data/content/86/cf37d9849425efbfc2ef3c9439043e1ebf120c/content
+2025-03-01 02:24:27,104 INFO  [org.jboss.as.connector.deployers.jdbc] (MSC service thread 1-7) WFLYJCA0019: Stopped Driver service with driver-name = RoamFilter-0.3.war_com.mysql.cj.jdbc.Driver_8_0
+2025-03-01 02:24:27,105 INFO  [org.wildfly.extension.undertow] (ServerService Thread Pool -- 119) WFLYUT0022: Unregistered web context: '/' from server 'default-server'
+2025-03-01 02:24:27,108 INFO  [org.apache.wicket.Application] (ServerService Thread Pool -- 119) [wicket.RoamFilter] destroy: Wicket extensions initializer
+2025-03-01 02:24:27,108 INFO  [org.apache.wicket.Application] (ServerService Thread Pool -- 119) [wicket.RoamFilter] destroy: Wicket core library initializer
+2025-03-01 02:24:27,147 INFO  [org.jboss.as.server.deployment] (MSC service thread 1-4) WFLYSRV0028: Stopped deployment RoamFilter-0.3.war (runtime-name: RoamFilter-0.3.war) in 43ms
+2025-03-01 02:24:27,148 INFO  [org.jboss.as.server.deployment] (MSC service thread 1-8) WFLYSRV0027: Starting deployment of "RoamFilter-0.3.war" (runtime-name: "RoamFilter-0.3.war")
+2025-03-01 02:24:29,072 INFO  [org.jboss.as.connector.deployers.jdbc] (MSC service thread 1-6) WFLYJCA0005: Deploying non-JDBC-compliant driver class com.mysql.cj.jdbc.Driver (version 8.0)
+2025-03-01 02:24:29,085 INFO  [org.jboss.as.connector.deployers.jdbc] (MSC service thread 1-4) WFLYJCA0018: Started Driver service with driver-name = RoamFilter-0.3.war_com.mysql.cj.jdbc.Driver_8_0
+2025-03-01 02:24:29,089 INFO  [io.undertow.websockets.jsr] (ServerService Thread Pool -- 119) UT026005: Adding programmatic server endpoint class org.apache.wicket.protocol.ws.javax.WicketEndpoint for path /wicket/websocket
+2025-03-01 02:24:29,091 INFO  [org.wildfly.extension.undertow] (ServerService Thread Pool -- 119) WFLYUT0021: Registered web context: '/' for server 'default-server'
+2025-03-01 02:24:29,101 INFO  [org.jboss.as.server] (DeploymentScanner-threads - 2) WFLYSRV0016: Replaced deployment "RoamFilter-0.3.war" with deployment "RoamFilter-0.3.war"
+2025-03-01 02:24:29,104 INFO  [org.jboss.as.repository] (DeploymentScanner-threads - 2) WFLYDR0002: Content removed from location /opt/jboss/wildfly/standalone/data/content/d4/22f0cf2390e1fdc9a46d32d2c2ef5563c56a5d/content
+2025-03-01 02:25:04,340 INFO  [org.apache.wicket.util.file.WebXmlFile] (default task-2) web.xml: url mapping found for filter with name wicket.RoamFilter: [/*]
+2025-03-01 02:25:04,384 INFO  [org.apache.wicket.Application] (default task-2) [wicket.RoamFilter] init: Wicket extensions initializer
+2025-03-01 02:25:04,391 INFO  [org.apache.wicket.Application] (default task-2) [wicket.RoamFilter] init: Wicket core library initializer
+2025-03-01 02:25:04,434 INFO  [org.apache.wicket.protocol.http.WebApplication] (default task-2) [wicket.RoamFilter] Started Wicket version 9.18.0 in DEPLOYMENT mode
+2025-03-01 02:25:04,520 INFO  [org.apache.commons.beanutils.FluentPropertyBeanIntrospector] (default task-2) Error when creating PropertyDescriptor for public final void org.apache.commons.configuration2.AbstractConfiguration.setProperty(java.lang.String,java.lang.Object)! Ignoring this property.
+2025-03-01 02:25:04,535 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-01 02:25:04,535 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-01 02:25:04,535 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-01 02:25:04,535 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-01 02:25:04,535 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-01 02:25:04,620 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-01 02:25:04,660 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-01 02:25:04,665 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-01 02:25:04,665 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-01 02:25:04,665 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-01 02:25:04,665 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-01 02:25:04,665 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-01 02:25:04,670 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-01 02:25:04,686 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-01 02:25:04,697 ERROR [com.mycom.process.DataHandler] (default task-2) data: [RoamData{lk_pid_id='63504', ip_addr='120.109.249.19', u_id='895', s_dt='2025-02-11 18:05:59', e_dt='2025-02-13 13:37:52', lk_reason='[IPS]Malware.Sinkhole', lk_state='0', flow='3', wlan_user='', l_dt='0000-00-00 00:00:00', log=[profile=, "Main-IPS"
+crlevel=, "high"
+date=, 2025-02-11
+hostname=, "mo.freeindoapp.com"
+policyid=, 210
+subtype=, "ips"
+url=, "/detail/getOfferListNew?enc=1"
+pri=, 185
+proto=, 6
+dstip=, 34.227.7.138
+dstintfrole=, "undefined"
+ref=, "http://www.fortinet.com/ids/VID46581"
+srccountry=, "Taiwan"
+eventtype=, "signature"
+service=, "HTTP"
+poluuid=, "e0ce3e9c-4924-51ed-e48b-ec5ed3f7fe9e"
+level=, "alert"
+type=, "utm"
+tz=, "+0800"
+attack=, "Malware.Sinkhole"
+time=, 18:05:59
+craction=, 8192
+dstport=, 80
+eventtime=, 1739268359765297726
+direction=, "outgoing"
+incidentserialno=, 242892335
+severity=, "high"
+policytype=, "policy"
+crscore=, 30
+msg=, "backdoor:, Malware.Sinkhole"
+dstintf=, "port13"
+attackid=, 46581
+srcip=, 120.109.249.19
+devname=, "FortiGate-3401E-IPS"
+devid=, "FG34E1TB22900147"
+dstcountry=, "United
+srcintfrole=, "undefined"
+action=, "dropped"
+vd=, "IPS-VDOM"
+srcport=, 46356
+sessionid=, 807314654
+srcintf=, "port14"
+logid=, "0419016384"
+]}, RoamData{lk_pid_id='63480', ip_addr='120.109.249.102', u_id='895', s_dt='2025-01-14 10:01:45', e_dt='2025-01-15 08:30:24', lk_reason='[IPS]Malware.Sinkhole', lk_state='0', flow='3', wlan_user='', l_dt='0000-00-00 00:00:00', log=[profile=, "Main-IPS"
+crlevel=, "high"
+date=, 2025-01-14
+hostname=, "mo.freeindoapp.com"
+policyid=, 66
+subtype=, "ips"
+url=, "/detail/getOfferListNew?enc=1"
+pri=, 185
+proto=, 6
+dstip=, 34.227.7.138
+dstintfrole=, "undefined"
+ref=, "http://www.fortinet.com/ids/VID46581"
+srccountry=, "Taiwan"
+eventtype=, "signature"
+service=, "HTTP"
+poluuid=, "c0ed0e98-412f-51ed-c434-d8ed2670e418"
+level=, "alert"
+type=, "utm"
+tz=, "+0800"
+attack=, "Malware.Sinkhole"
+time=, 10:01:47
+craction=, 8192
+dstport=, 80
+eventtime=, 1736820107380173275
+direction=, "outgoing"
+incidentserialno=, 241033715
+severity=, "high"
+policytype=, "policy"
+crscore=, 30
+msg=, "backdoor:, Malware.Sinkhole"
+dstintf=, "port19"
+attackid=, 46581
+srcip=, 120.109.249.102
+devname=, "FortiGate-3401E-IPS"
+devid=, "FG34E1TB22900147"
+dstcountry=, "United
+srcintfrole=, "undefined"
+action=, "dropped"
+vd=, "IPS-VDOM"
+srcport=, 48042
+sessionid=, 4146103358
+srcintf=, "port20"
+logid=, "0419016384"
+]}, RoamData{lk_pid_id='63466', ip_addr='120.109.250.123', u_id='895', s_dt='2025-01-07 17:03:04', e_dt='2025-01-13 08:54:28', lk_reason='[IPS]Malware.Sinkhole', lk_state='0', flow='3', wlan_user='', l_dt='0000-00-00 00:00:00', log=[profile=, "Main-IPS"
+crlevel=, "high"
+date=, 2025-01-07
+hostname=, "sakyi.clickdealer2.info"
+policyid=, 148
+subtype=, "ips"
+url=, "/project/justin/admin.php/ServicesEngine/DataService"
+pri=, 185
+proto=, 6
+dstip=, 18.246.231.120
+dstintfrole=, "undefined"
+ref=, "http://www.fortinet.com/ids/VID46581"
+srccountry=, "Taiwan"
+eventtype=, "signature"
+service=, "HTTP"
+poluuid=, "e30746ce-412f-51ed-d560-4f49bdd7b1c4"
+level=, "alert"
+type=, "utm"
+tz=, "+0800"
+attack=, "Malware.Sinkhole"
+time=, 17:03:04
+craction=, 8192
+dstport=, 80
+eventtime=, 1736240584416319334
+direction=, "outgoing"
+incidentserialno=, 240771676
+severity=, "high"
+policytype=, "policy"
+crscore=, 30
+msg=, "backdoor:, Malware.Sinkhole"
+dstintf=, "port15"
+attackid=, 46581
+srcip=, 120.109.250.123
+devname=, "FortiGate-3401E-IPS"
+devid=, "FG34E1TB22900147"
+dstcountry=, "United
+srcintfrole=, "undefined"
+action=, "dropped"
+vd=, "IPS-VDOM"
+srcport=, 58048
+sessionid=, 1534336954
+srcintf=, "port16"
+logid=, "0419016384"
+]}, RoamData{lk_pid_id='63458', ip_addr='120.109.249.131', u_id='895', s_dt='2025-01-01 15:53:05', e_dt='2025-01-06 14:14:12', lk_reason='[IPS]Malware.Sinkhole', lk_state='0', flow='5', wlan_user='', l_dt='0000-00-00 00:00:00', log=[profile=, "Main-IPS"
+crlevel=, "high"
+date=, 2025-01-01
+hostname=, "sakyi.clickdealer2.info"
+policyid=, 66
+subtype=, "ips"
+url=, "/project/justin/admin.php/ServicesEngine/DataService"
+pri=, 185
+proto=, 6
+dstip=, 18.246.231.120
+dstintfrole=, "undefined"
+ref=, "http://www.fortinet.com/ids/VID46581"
+srccountry=, "Taiwan"
+eventtype=, "signature"
+service=, "HTTP"
+poluuid=, "c0ed0e98-412f-51ed-c434-d8ed2670e418"
+level=, "alert"
+type=, "utm"
+tz=, "+0800"
+attack=, "Malware.Sinkhole"
+time=, 15:53:06
+craction=, 8192
+dstport=, 80
+eventtime=, 1735717986454726550
+direction=, "outgoing"
+incidentserialno=, 240538831
+severity=, "high"
+policytype=, "policy"
+crscore=, 30
+msg=, "backdoor:, Malware.Sinkhole"
+dstintf=, "port19"
+attackid=, 46581
+srcip=, 120.109.249.131
+devname=, "FortiGate-3401E-IPS"
+devid=, "FG34E1TB22900147"
+dstcountry=, "United
+srcintfrole=, "undefined"
+action=, "dropped"
+vd=, "IPS-VDOM"
+srcport=, 50351
+sessionid=, 4026233966
+srcintf=, "port20"
+logid=, "0419016384"
+]}, RoamData{lk_pid_id='63449', ip_addr='120.109.248.63', u_id='895', s_dt='2024-12-26 16:28:47', e_dt='2024-12-27 09:31:19', lk_reason='[IPS]Malware.Sinkhole', lk_state='0', flow='1', wlan_user='', l_dt='0000-00-00 00:00:00', log=[profile=, "Main-IPS"
+crlevel=, "high"
+date=, 2024-12-26
+hostname=, "mobilesystemservice.com"
+policyid=, 66
+subtype=, "ips"
+url=, "/api_endpoint"
+pri=, 185
+proto=, 6
+dstip=, 34.211.97.45
+dstintfrole=, "undefined"
+ref=, "http://www.fortinet.com/ids/VID46581"
+srccountry=, "Taiwan"
+eventtype=, "signature"
+service=, "HTTP"
+poluuid=, "c0ed0e98-412f-51ed-c434-d8ed2670e418"
+level=, "alert"
+type=, "utm"
+tz=, "+0800"
+attack=, "Malware.Sinkhole"
+time=, 16:28:48
+craction=, 8192
+dstport=, 80
+eventtime=, 1735201728146171024
+direction=, "outgoing"
+incidentserialno=, 240304110
+severity=, "high"
+policytype=, "policy"
+crscore=, 30
+msg=, "backdoor:, Malware.Sinkhole"
+dstintf=, "port19"
+attackid=, 46581
+srcip=, 120.109.248.63
+devname=, "FortiGate-3401E-IPS"
+devid=, "FG34E1TB22900147"
+dstcountry=, "United
+srcintfrole=, "undefined"
+action=, "dropped"
+vd=, "IPS-VDOM"
+srcport=, 45023
+sessionid=, 2687444118
+srcintf=, "port20"
+logid=, "0419016384"
+]}]
+2025-03-01 02:25:04,697 ERROR [com.mycom.process.DataHandler] (default task-2) stime: 2025-02-11 18:05:59
+2025-03-01 02:25:04,698 ERROR [com.mycom.process.DataHandler] (default task-2) etime: 2025-02-11 18:06:49
+2025-03-01 02:25:04,700 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-01 02:25:04,700 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-01 02:25:04,700 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-01 02:25:04,700 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-01 02:25:04,701 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-01 02:25:04,706 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-01 02:25:04,721 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-01 02:25:04,724 ERROR [com.mycom.services.ApiRequestHandler] (default task-2) Step 1 request: {"srcip":"120.109.249.19","group_id":0,"etime":"2025-02-11 18:06:49","stime":"2025-02-11 18:05:59","type":1,"devip":"163.17.40.32","keyword":"Malware.Sinkhole"}
+2025-03-01 02:25:15,103 INFO  [stdout] (default task-2) Step 1 request: {"srcip":"120.109.249.19","group_id":0,"etime":"2025-02-11 18:06:49","stime":"2025-02-11 18:05:59","type":1,"devip":"163.17.40.32","keyword":"Malware.Sinkhole"}
+2025-03-01 02:25:15,104 INFO  [stdout] (default task-2) Step 1 response: time,device,hit_count,event_type,event,severity,protocol,src_ip,src_loc,src_port,dst_ip,dst_loc,dst_port,action,session,packet,byte,src_nat_ip,dst_nat_ip,src_nat_port,dst_nat_port,src_intf,dst_intf,policy_id,session_id,auth_user,src_mac,dst_mac,status,src_host,dst_host,path,argument,src_user,dst_user,application,ap_ssid,ap_station,mail_from,mail_to,agent,category,vlan,response_time,src_as,dst_as,mpls_label,log_time,counter1,counter2,counter3,url,device_name,http_method,rule_id,src_zone,dst_zone,response_code,rssi,risk,ext1,ext2,ext3,ext4,ext5,ext6,ext7,ext8,ext9,ext10,ext11,ext12,ext13,ext14,ext15,ext16,ext17,ext18,ext19,ext20,src_segment_id,dst_segment_id,reputation_category,reputation_score"2025-02-11 18:06:14","FortiGate-3401E-IPS","1","ips","attack=Malware.Sinkhole, hostname=mo.freeindoapp.com attackid=46581. backdoor: Malware.Sinkhole","High","TCP","120.109.249.19","TW","46382","34.227.7.138","US","80","2","1","0","0","","","0","0","port10","port9","294","807547552","","","","dropped;high","","mo.freeindoapp.com","/detail/getOfferListNew","enc=1","","","HTTP","","","","","","ips ; signature","0","0","0","0","0","2025-02-11 18:06:14","0","0","0","mo.freeindoapp.com/detail/getOfferListNew?enc=1","FortiGate-3401E-IPS","","","undefined","undefined","","","30","vd=IPS-VDOM","level=alert","direction=outgoing","","attack=Malware.Sinkhole","eventtime=1739268374888541326","","attackid=46581","craction=8192","","","policytype=policy","","","","ref=http://www.fortinet.com/ids/VID46581","crscore=30","","","","1","3000016","","0""2025-02-11 18:06:26","FortiGate-3401E-IPS","1","ips","attack=Malware.Sinkhole, hostname=mo.freeindoapp.com attackid=46581. backdoor: Malware.Sinkhole","High","TCP","120.109.249.19","TW","46396","34.227.7.138","US","80","2","1","0","0","","","0","0","port14","port13","210","807741367","","","","dropped;high","","mo.freeindoapp.com","/detail/getOfferListNew","enc=1","","","HTTP","","","","","","ips ; signature","0","0","0","0","0","2025-02-11 18:06:27","0","0","0","mo.freeindoapp.com/detail/getOfferListNew?enc=1","FortiGate-3401E-IPS","","","undefined","undefined","","","30","vd=IPS-VDOM","level=alert","direction=outgoing","","attack=Malware.Sinkhole","eventtime=1739268387488737619","","attackid=46581","craction=8192","","","policytype=policy","","","","ref=http://www.fortinet.com/ids/VID46581","crscore=30","","","","1","3000016","","0""2025-02-11 18:05:59","FortiGate-3401E-IPS","1","ips","attack=Malware.Sinkhole, hostname=mo.freeindoapp.com attackid=46581. backdoor: Malware.Sinkhole","High","TCP","120.109.249.19","TW","46356","34.227.7.138","US","80","2","1","0","0","","","0","0","port14","port13","210","807314654","","","","dropped;high","","mo.freeindoapp.com","/detail/getOfferListNew","enc=1","","","HTTP","","","","","","ips ; signature","0","0","0","0","0","2025-02-11 18:05:59","0","0","0","mo.freeindoapp.com/detail/getOfferListNew?enc=1","FortiGate-3401E-IPS","","","undefined","undefined","","","30","vd=IPS-VDOM","level=alert","direction=outgoing","","attack=Malware.Sinkhole","eventtime=1739268359765297726","","attackid=46581","craction=8192","","","policytype=policy","","","","ref=http://www.fortinet.com/ids/VID46581","crscore=30","","","","1","3000016","","0"
+2025-03-01 02:25:15,104 ERROR [com.mycom.services.ApiRequestHandler] (default task-2) Step 1 response: time,device,hit_count,event_type,event,severity,protocol,src_ip,src_loc,src_port,dst_ip,dst_loc,dst_port,action,session,packet,byte,src_nat_ip,dst_nat_ip,src_nat_port,dst_nat_port,src_intf,dst_intf,policy_id,session_id,auth_user,src_mac,dst_mac,status,src_host,dst_host,path,argument,src_user,dst_user,application,ap_ssid,ap_station,mail_from,mail_to,agent,category,vlan,response_time,src_as,dst_as,mpls_label,log_time,counter1,counter2,counter3,url,device_name,http_method,rule_id,src_zone,dst_zone,response_code,rssi,risk,ext1,ext2,ext3,ext4,ext5,ext6,ext7,ext8,ext9,ext10,ext11,ext12,ext13,ext14,ext15,ext16,ext17,ext18,ext19,ext20,src_segment_id,dst_segment_id,reputation_category,reputation_score"2025-02-11 18:06:14","FortiGate-3401E-IPS","1","ips","attack=Malware.Sinkhole, hostname=mo.freeindoapp.com attackid=46581. backdoor: Malware.Sinkhole","High","TCP","120.109.249.19","TW","46382","34.227.7.138","US","80","2","1","0","0","","","0","0","port10","port9","294","807547552","","","","dropped;high","","mo.freeindoapp.com","/detail/getOfferListNew","enc=1","","","HTTP","","","","","","ips ; signature","0","0","0","0","0","2025-02-11 18:06:14","0","0","0","mo.freeindoapp.com/detail/getOfferListNew?enc=1","FortiGate-3401E-IPS","","","undefined","undefined","","","30","vd=IPS-VDOM","level=alert","direction=outgoing","","attack=Malware.Sinkhole","eventtime=1739268374888541326","","attackid=46581","craction=8192","","","policytype=policy","","","","ref=http://www.fortinet.com/ids/VID46581","crscore=30","","","","1","3000016","","0""2025-02-11 18:06:26","FortiGate-3401E-IPS","1","ips","attack=Malware.Sinkhole, hostname=mo.freeindoapp.com attackid=46581. backdoor: Malware.Sinkhole","High","TCP","120.109.249.19","TW","46396","34.227.7.138","US","80","2","1","0","0","","","0","0","port14","port13","210","807741367","","","","dropped;high","","mo.freeindoapp.com","/detail/getOfferListNew","enc=1","","","HTTP","","","","","","ips ; signature","0","0","0","0","0","2025-02-11 18:06:27","0","0","0","mo.freeindoapp.com/detail/getOfferListNew?enc=1","FortiGate-3401E-IPS","","","undefined","undefined","","","30","vd=IPS-VDOM","level=alert","direction=outgoing","","attack=Malware.Sinkhole","eventtime=1739268387488737619","","attackid=46581","craction=8192","","","policytype=policy","","","","ref=http://www.fortinet.com/ids/VID46581","crscore=30","","","","1","3000016","","0""2025-02-11 18:05:59","FortiGate-3401E-IPS","1","ips","attack=Malware.Sinkhole, hostname=mo.freeindoapp.com attackid=46581. backdoor: Malware.Sinkhole","High","TCP","120.109.249.19","TW","46356","34.227.7.138","US","80","2","1","0","0","","","0","0","port14","port13","210","807314654","","","","dropped;high","","mo.freeindoapp.com","/detail/getOfferListNew","enc=1","","","HTTP","","","","","","ips ; signature","0","0","0","0","0","2025-02-11 18:05:59","0","0","0","mo.freeindoapp.com/detail/getOfferListNew?enc=1","FortiGate-3401E-IPS","","","undefined","undefined","","","30","vd=IPS-VDOM","level=alert","direction=outgoing","","attack=Malware.Sinkhole","eventtime=1739268359765297726","","attackid=46581","craction=8192","","","policytype=policy","","","","ref=http://www.fortinet.com/ids/VID46581","crscore=30","","","","1","3000016","","0"
+2025-03-01 02:25:15,115 ERROR [com.mycom.HomePage] (default task-2) Error getting CSV data: java.lang.NullPointerException
+	at deployment.RoamFilter-0.3.war//com.mycom.services.ApiRequestHandler.retrieveCsvData(ApiRequestHandler.java:93)
+	at deployment.RoamFilter-0.3.war//com.mycom.process.DataHandler.getCsvData(DataHandler.java:57)
+	at deployment.RoamFilter-0.3.war//com.mycom.HomePage.<init>(HomePage.java:49)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:490)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.session.DefaultPageFactory.newPage(DefaultPageFactory.java:171)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.session.DefaultPageFactory.newPage(DefaultPageFactory.java:76)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.DefaultMapperContext.newPageInstance(DefaultMapperContext.java:90)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.core.request.handler.PageProvider$Provision.getPage(PageProvider.java:369)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.core.request.handler.PageProvider.getPageInstance(PageProvider.java:170)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.handler.render.PageRenderer.getPage(PageRenderer.java:78)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.handler.render.WebPageRenderer.respond(WebPageRenderer.java:231)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.core.request.handler.RenderPageRequestHandler.respond(RenderPageRequestHandler.java:202)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.cycle.RequestCycle$HandlerExecutor.respond(RequestCycle.java:910)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.RequestHandlerExecutor.execute(RequestHandlerExecutor.java:63)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.cycle.RequestCycle.execute(RequestCycle.java:294)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.cycle.RequestCycle.processRequest(RequestCycle.java:255)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.protocol.http.WicketFilter.processRequestCycle(WicketFilter.java:277)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.protocol.http.WicketFilter.processRequest(WicketFilter.java:208)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.protocol.http.WicketFilter.doFilter(WicketFilter.java:307)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.FilterHandler.handleRequest(FilterHandler.java:84)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.ServletSecurityRoleHandler.handleRequest(ServletSecurityRoleHandler.java:62)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletChain$1.handleRequest(ServletChain.java:68)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletDispatchingHandler.handleRequest(ServletDispatchingHandler.java:36)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.security.SecurityContextAssociationHandler.handleRequest(SecurityContextAssociationHandler.java:78)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.RedirectDirHandler.handleRequest(RedirectDirHandler.java:68)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.SSLInformationAssociationHandler.handleRequest(SSLInformationAssociationHandler.java:117)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.ServletAuthenticationCallHandler.handleRequest(ServletAuthenticationCallHandler.java:57)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.AbstractConfidentialityHandler.handleRequest(AbstractConfidentialityHandler.java:46)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.ServletConfidentialityConstraintHandler.handleRequest(ServletConfidentialityConstraintHandler.java:64)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.AuthenticationMechanismsHandler.handleRequest(AuthenticationMechanismsHandler.java:60)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.CachedAuthenticatedSessionHandler.handleRequest(CachedAuthenticatedSessionHandler.java:77)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.NotificationReceiverHandler.handleRequest(NotificationReceiverHandler.java:50)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.AbstractSecurityContextAssociationHandler.handleRequest(AbstractSecurityContextAssociationHandler.java:43)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.security.jacc.JACCContextIdHandler.handleRequest(JACCContextIdHandler.java:61)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.GlobalRequestControllerHandler.handleRequest(GlobalRequestControllerHandler.java:68)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.SendErrorPageHandler.handleRequest(SendErrorPageHandler.java:52)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.handleFirstRequest(ServletInitialHandler.java:269)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.access$100(ServletInitialHandler.java:78)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler$2.call(ServletInitialHandler.java:133)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler$2.call(ServletInitialHandler.java:130)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.core.ServletRequestContextThreadSetupAction$1.call(ServletRequestContextThreadSetupAction.java:48)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.core.ContextClassLoaderSetupAction$1.call(ContextClassLoaderSetupAction.java:43)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.security.SecurityContextThreadSetupAction.lambda$create$0(SecurityContextThreadSetupAction.java:105)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.dispatchRequest(ServletInitialHandler.java:249)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.access$000(ServletInitialHandler.java:78)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler$1.handleRequest(ServletInitialHandler.java:99)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.Connectors.executeRootHandler(Connectors.java:387)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.HttpServerExchange$1.run(HttpServerExchange.java:841)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+	at org.jboss.xnio@3.8.4.Final//org.xnio.XnioWorker$WorkerThreadFactory$1$1.run(XnioWorker.java:1280)
+	at java.base/java.lang.Thread.run(Thread.java:834)
+

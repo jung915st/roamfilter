@@ -14,11 +14,12 @@ import org.slf4j.LoggerFactory;
 
 public class DataHandler {
   private static final Logger logger = LoggerFactory.getLogger(DataHandler.class);
-  private static List<CsvModel> csvData;
-  public static ApiRequestHandler requestHandler;
+  private List<CsvModel> csvData;
+  private ApiRequestHandler requestHandler;
 
   public DataHandler() {
-
+    this.csvData = new ArrayList<>();
+    this.requestHandler = new ApiRequestHandler();
   }
 
   public static List<RoamDataModel> getRoamDataByUID(String id) {
@@ -47,53 +48,69 @@ public class DataHandler {
     return dao.CheckData();
   }
 
-  public static List<CsvModel> getCsvData() throws Exception {
+  public List<CsvModel> getCsvData() throws Exception {
     DaoManager dao = new DaoManager("db.properties");
     List<RoamDataModel> data = dao.CheckData();
-    logger.error("data: " + data.toString());
-    //List<CsvModel> csvData = new ArrayList<>();
-    //logger.error("csvData: " + csvData.toString());
+    logger.debug("Processing data entries: {}", data.size());
+    
+    if (data.isEmpty()) {
+      logger.warn("No data found in database");
+      return Collections.emptyList();
+    }
 
-    //ApiRequestHandler requestHandler = new ApiRequestHandler();
-/*    String jsonInputString = requestHandler.createJsonRequestBodyFromList(data);
-    String response = requestHandler.sendPostRequest("https://ncloud.tc.edu.tw/api/events/search",
-        jsonInputString);
-    csvParser parser = new csvParser();
-    List<CsvModel> csvData = parser.parseCsvResponse(response);*/
+    List<CsvModel> allCsvData = new ArrayList<>();
     for (RoamDataModel raw : data) {
       String stime = raw.getS_dt();
-      logger.error("stime: " + stime);
-      String etime = requestHandler.addSecondsToTime(stime, 50);
-      //String etime = raw.getE_dt();
-      logger.error("etime: " + etime);
-      if (!StringUtils.isEmpty(stime) && !StringUtils.isEmpty(etime)) {
-        csvData = requestHandler.retrieveCsvData(stime, etime);
-      } else {
-        logger.error("Error: stime or etime is empty");
-        csvData = new ArrayList<>();
+      String etime = null;
+      
+      if (StringUtils.isEmpty(stime)) {
+        logger.warn("Skipping record with empty start time: {}", raw.getLk_pid_id());
+        continue;
       }
-      //csvData = requestHandler.retrieveCsvData(stime, etime);
+      
+      try {
+        etime = requestHandler.addSecondsToTime(stime, 50);
+        List<CsvModel> recordData = requestHandler.retrieveCsvData(stime, etime);
+        if (recordData != null && !recordData.isEmpty()) {
+          allCsvData.addAll(recordData);
+        }
+      } catch (Exception e) {
+        logger.error("Error processing record {}: {}", raw.getLk_pid_id(), e.getMessage());
+      }
     }
-    return csvData;
+    
+    this.csvData = allCsvData;
+    return allCsvData;
   }
 
-  public static List<CsvModel> getApiData() throws Exception {
+  public List<CsvModel> getApiData() throws Exception {
     DaoManager dao = new DaoManager("db.properties");
     List<RoamDataModel> netflow = dao.CheckData();
-    List<CsvModel> apiData = Collections.emptyList();
-    ApiRequestHandler requestHandler = new ApiRequestHandler();
-    //String stime = netflow.get(0).getS_dt();
-    //String etime = netflow.get(0).getE_dt();
-    //String event = netflow.get(0).getLk_reason().replaceAll("\\[.*?\\]", "").trim();
+    
+    if (netflow.isEmpty()) {
+      logger.warn("No netflow data found");
+      return Collections.emptyList();
+    }
 
-    //List<CsvModel> csvData = requestHandler.retrieveCsvData(stime, etime);
+    List<CsvModel> allApiData = new ArrayList<>();
     for (RoamDataModel raw : netflow) {
       String stime = raw.getS_dt();
-      String etime = requestHandler.addSecondsToTime(stime, 50);
-      //String etime = raw.getE_dt();
-      apiData = requestHandler.retrieveCsvData(stime, etime);
+      if (StringUtils.isEmpty(stime)) {
+        logger.warn("Skipping record with empty start time: {}", raw.getLk_pid_id());
+        continue;
+      }
+      
+      try {
+        String etime = requestHandler.addSecondsToTime(stime, 50);
+        List<CsvModel> apiData = requestHandler.retrieveCsvData(stime, etime);
+        if (apiData != null && !apiData.isEmpty()) {
+          allApiData.addAll(apiData);
+        }
+      } catch (Exception e) {
+        logger.error("Error retrieving API data for record {}: {}", raw.getLk_pid_id(), e.getMessage());
+      }
     }
-    return apiData;
+    
+    return allApiData;
   }
-
 }
