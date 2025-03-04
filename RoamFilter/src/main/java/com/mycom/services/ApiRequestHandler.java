@@ -33,6 +33,7 @@ public class ApiRequestHandler {
   private static final String API_BASE_URL = "https://ncloud.tc.edu.tw/api/events/search";
   private static final String IPS_DEVIP = "163.17.40.32";
   private static final String VDOM_DEVIP = "163.17.38.95";
+  private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
   
   static {
     // Initialize SSL trust all certificates once for the entire application
@@ -75,12 +76,16 @@ public class ApiRequestHandler {
   }
 
   public String sendPostRequest(String urlString, String jsonInputString) throws Exception {
+    if (StringUtils.isEmpty(urlString) || StringUtils.isEmpty(jsonInputString)) {
+      throw new IllegalArgumentException("URL and JSON input string cannot be empty");
+    }
+
     URL url = new URL(urlString);
     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
     
     connection.setRequestMethod("POST");
     connection.setRequestProperty("Content-Type", "application/json");
-    connection.setRequestProperty("Accept", "application/json");
+    connection.setRequestProperty("Accept", "text/csv");
     connection.setDoOutput(true);
     connection.setConnectTimeout(30000);
     connection.setReadTimeout(30000);
@@ -97,7 +102,7 @@ public class ApiRequestHandler {
         StringBuilder response = new StringBuilder();
         String responseLine;
         while ((responseLine = br.readLine()) != null) {
-          response.append(responseLine.trim());
+          response.append(responseLine).append("\n");
         }
         return response.toString();
       }
@@ -157,19 +162,30 @@ public class ApiRequestHandler {
             .put("srcip", srcip)
             .put("keyword", event)
             .put("group_id", 0);
-
+        
+        logger.debug("Step 1 request for IP {}: {}", srcip, step1Request);
         String step1Response = sendPostRequest(API_BASE_URL, step1Request.toString());
-        List<CsvModel> step1CsvData = parser.parseCsvResponse(step1Response);
-
-        if (step1CsvData.size() <= 1) {
-            logger.debug("No data found in step 1 for srcip: {}", srcip);
-            continue;
+        
+        if (StringUtils.isEmpty(step1Response)) {
+          logger.warn("Empty response received for step 1 request");
+          continue;
         }
 
-        String dstIp = step1CsvData.get(1).getDstIp();
-        if (StringUtils.isEmpty(dstIp)) {
-            logger.warn("Empty destination IP found for srcip: {}", srcip);
-            continue;
+        List<CsvModel> step1CsvData = parser.parseCsvResponse(step1Response);
+        if (step1CsvData.isEmpty()) {
+          logger.debug("No data found in step 1 for srcip: {}", srcip);
+          continue;
+        }
+
+        // Get the first record after header
+        Optional<String> dstIp = step1CsvData.stream()
+            .map(CsvModel::getDstIp)
+            .filter(StringUtils::isNotEmpty)
+            .findFirst();
+
+        if (dstIp.isEmpty()) {
+          logger.warn("No valid destination IP found for srcip: {}", srcip);
+          continue;
         }
 
         // Step 2: Use dst_ip to find WLAN user information
@@ -178,31 +194,48 @@ public class ApiRequestHandler {
             .put("etime", etime)
             .put("type", 1)
             .put("devip", VDOM_DEVIP)
-            .put("dstip", dstIp)
+            .put("dstip", dstIp.get())
             .put("group_id", 0);
 
+        logger.debug("Step 2 request for dstIP {}: {}", dstIp.get(), step2Request);
         String step2Response = sendPostRequest(API_BASE_URL, step2Request.toString());
-        List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
 
-        if (step2CsvData.size() > 1) {
-            allCsvData.addAll(step2CsvData.subList(1, step2CsvData.size()));
+        if (StringUtils.isEmpty(step2Response)) {
+          logger.warn("Empty response received for step 2 request");
+          continue;
+        }
+
+        List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
+        if (!step2CsvData.isEmpty()) {
+          allCsvData.addAll(step2CsvData);
         }
       } catch (Exception e) {
-        logger.error("Error processing netflow record: {}", e.getMessage());
+        logger.error("Error processing netflow record: {}", e.getMessage(), e);
       }
     }
+
+    if (allCsvData.isEmpty()) {
+      logger.warn("No CSV data collected from any netflow records");
+    } else {
+      logger.info("Successfully collected {} CSV records", allCsvData.size());
+    }
+
     return allCsvData;
   }
 
   public static String addSecondsToTime(String timeStr, int seconds) {
     try {
-      DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-      LocalDateTime dateTime = LocalDateTime.parse(timeStr, formatter);
+      if (StringUtils.isEmpty(timeStr)) {
+        logger.error("Empty time string provided");
+        return null;
+      }
+
+      LocalDateTime dateTime = LocalDateTime.parse(timeStr, DATE_FORMATTER);
       LocalDateTime newDateTime = dateTime.plus(seconds, ChronoUnit.SECONDS);
-      return newDateTime.format(formatter);
+      return newDateTime.format(DATE_FORMATTER);
     } catch (Exception e) {
-      logger.error("Error adding seconds to time {}: {}", timeStr, e.getMessage());
-      return timeStr;
+      logger.error("Error adding {} seconds to time {}: {}", seconds, timeStr, e.getMessage());
+      return null;
     }
   }
 }

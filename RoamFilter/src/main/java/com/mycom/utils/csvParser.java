@@ -1,44 +1,85 @@
 package com.mycom.utils;
 
 import com.mycom.process.CsvModel;
-import com.opencsv.CSVReader;
-import java.io.Serializable;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-public class csvParser implements Serializable {
+public class csvParser {
+    private static final Logger logger = LoggerFactory.getLogger(csvParser.class);
 
-  public List<CsvModel> parseCsvResponse(String response) throws Exception {
-    List<CsvModel> csvecords = new ArrayList<>();
-    try (CSVReader csvReader = new CSVReader(new StringReader(response))) {
-      String[] values = null;
-      while ((values = csvReader.readNext()) != null) {
-        CsvModel csvModel = new CsvModel();
-        csvModel.setTime(values[0]);
-        csvModel.setDevice(values[1]);
-        csvModel.setHitCount(values[2]);
-        csvModel.setEvent(values[5]);
-        csvModel.setSeverity(values[6]);
-        csvModel.setSrcIp(values[7]);
-        csvModel.setSrcPort(values[9]);
-        csvModel.setDstIp(values[10]);
-        csvModel.setSrcNatIp(values[17]);
-        csvModel.setSrcNatPort(values[19]);
-        csvModel.setSrcIntf(values[21]);
-        csvModel.setSrcMac(values[26]);
-        csvModel.setSrcHost(values[28]);
-        csvModel.setSrc_user(values[32]);//src_user is the eduroam username
-        csvModel.setDst_user(values[33]);
-        csvModel.setAgent(values[38]);
-        csvModel.setLogTime(values[45]);
-        csvModel.setDeviceName(values[50]);
-        csvecords.add(csvModel);
-      }
-    } catch (Exception e) {
-      throw new Exception("Error parsing CSV response: " + e.getMessage());
+    public List<CsvModel> parseCsvResponse(String csvResponse) {
+        List<CsvModel> csvModels = new ArrayList<>();
+        if (csvResponse == null || csvResponse.trim().isEmpty()) {
+            logger.warn("Empty CSV response received");
+            return csvModels;
+        }
+
+        try (CSVParser parser = CSVParser.parse(new StringReader(csvResponse),
+                CSVFormat.DEFAULT.withFirstRecordAsHeader().withTrim())) {
+
+            for (CSVRecord record : parser) {
+                try {
+                    CsvModel model = new CsvModel();
+                    model.setTime(getValueOrEmpty(record, "time"));
+                    model.setDevice(getValueOrEmpty(record, "device"));
+                    model.setHitCount(getValueOrEmpty(record, "hit_count"));
+                    model.setEvent(getValueOrEmpty(record, "event"));
+                    model.setSeverity(getValueOrEmpty(record, "severity"));
+                    model.setSrcIp(getValueOrEmpty(record, "src_ip"));
+                    model.setSrcPort(getValueOrEmpty(record, "src_port"));
+                    model.setDstIp(getValueOrEmpty(record, "dst_ip"));
+                    model.setDstPort(parseIntSafely(record, "dst_port"));
+                    model.setAction(parseIntSafely(record, "action"));
+                    model.setSession(parseIntSafely(record, "session"));
+                    model.setPacket(parseIntSafely(record, "packet"));
+                    model.setByteCount(parseIntSafely(record, "byte"));
+                    model.setSrcNatIp(getValueOrEmpty(record, "src_nat_ip"));
+                    model.setSrcNatPort(getValueOrEmpty(record, "src_nat_port"));
+                    model.setSrcIntf(getValueOrEmpty(record, "src_intf"));
+                    model.setPolicyId(parseIntSafely(record, "policy_id"));
+                    model.setSrcMac(getValueOrEmpty(record, "src_mac"));
+                    model.setStatus(getValueOrEmpty(record, "status"));
+                    model.setSrcHost(getValueOrEmpty(record, "src_host"));
+                    model.setSrc_user(getValueOrEmpty(record, "src_user"));
+                    model.setDst_user(getValueOrEmpty(record, "dst_user"));
+                    model.setApplication(getValueOrEmpty(record, "application"));
+                    model.setAgent(getValueOrEmpty(record, "agent"));
+                    model.setLogTime(getValueOrEmpty(record, "log_time"));
+                    model.setCounter1(getValueOrEmpty(record, "counter1"));
+                    model.setDeviceName(getValueOrEmpty(record, "device_name"));
+                    
+                    csvModels.add(model);
+                } catch (Exception e) {
+                    logger.error("Error parsing CSV record: {}", e.getMessage());
+                }
+            }
+        } catch (Exception e) {
+            logger.error("Error parsing CSV response: {}", e.getMessage());
+        }
+        
+        return csvModels;
     }
-    return null;
-  }
 
+    private String getValueOrEmpty(CSVRecord record, String column) {
+        try {
+            return record.get(column);
+        } catch (IllegalArgumentException e) {
+            return "";
+        }
+    }
+
+    private int parseIntSafely(CSVRecord record, String column) {
+        try {
+            String value = getValueOrEmpty(record, column);
+            return value.isEmpty() ? 0 : Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
 }
