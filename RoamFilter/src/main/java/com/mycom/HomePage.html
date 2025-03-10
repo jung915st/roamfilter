@@ -2,6 +2,8 @@
 <html xmlns:wicket="http://wicket.apache.org">
 <head>
   <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
   <title>Apache Wicket Quickstart</title>
   <link href='https://fonts.googleapis.com/css?family=Yanone+Kaffeesatz:regular,bold'
         rel='stylesheet' type='text/css'/>
@@ -65,31 +67,83 @@
     <div class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2" style="margin-top:30px;">
       <form class="form-horizontal" role="form" wicket:id="dataForm">
         <div class="input-group" style="margin-bottom: 10px">
-          <label>roamdata</label>
-          <div wicket:id="datalist">
-            <div>
-              <span wicket:id="uid"></span>
-              <span wicket:id="unitname"></span>
-              <span wicket:id="ip"></span>
-              <span wicket:id="sdt"></span>
-              <span wicket:id="edt"></span>
-              <span wicket:id="lk_reason"></span>
-              <span wicket:id="lk_state"></span>
-              <span wicket:id="flow"></span>
-              <span wicket:id="wlan_user"></span>
-              <span wicket:id="log"></span>
-
+          <label>netflow-data</label>
+          <div wicket:id="datalist" class="data-container">
+            <div class="data-row">
+              <div class="data-field">
+                <span class="data-label">單位ID:</span>
+                <span wicket:id="uid" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">單位名稱:</span>
+                <span wicket:id="unitname" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">IP位址:</span>
+                <span wicket:id="ip" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">開始時間:</span>
+                <span wicket:id="sdt" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">原因:</span>
+                <span wicket:id="lk_reason" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">連線使用者名稱:</span>
+                <span wicket:id="wlan_user" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">syslog記錄:</span>
+                <span wicket:id="log" class="data-value"></span>
+              </div>
             </div>
           </div>
           <label>ncloud-csvdata</label>
-          <div wicket:id="csvlist">
-            <div>
-              <span wicket:id="src_user"></span>
-              <span wicket:id="src_ip"></span>
-              <span wicket:id="dst_ip"></span>
-              <span wicket:id="log_time"></span>
-              <span wicket:id="event"></span>
-
+          <div wicket:id="csvlist" class="data-container">
+            <div class="csv-row">
+              <div class="data-field">
+                <span class="data-label">來源使用者:</span>
+                <span wicket:id="src_user" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">來源IP:</span>
+                <span wicket:id="src_ip" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">目標IP:</span>
+                <span wicket:id="dst_ip" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">記錄時間:</span>
+                <span wicket:id="log_time" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">事件原因:</span>
+                <span wicket:id="event" class="data-value"></span>
+              </div>
+            </div>
+          </div>
+          <label>wlan-user-data</label>
+          <div wicket:id="wlanlist" class="wlan-user-info">
+            <div class="user-row">
+              <div class="user-info">
+                <span class="label">Source User:</span>
+                <span wicket:id="srcUser" class="value"></span>
+                <div wicket:id="srcUserInfo" class="user-detail"></div>
+              </div>
+              <!--
+              <div class="user-info">
+                <span class="label">Destination User:</span>
+                <span wicket:id="dstUser" class="value"></span>
+                <div wicket:id="dstUserInfo" class="user-detail"></div>
+              </div>
+              -->
+              <div class="user-info event-info">
+                <span class="label">Events (Latest First):</span>
+                <span wicket:id="event" class="value"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -111,6 +165,153 @@
 
     <span wicket:id="htmLabel"></span>
   </div>
+
+  <style>
+    /* General styling */
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background-color: #f5f5f5;
+    }
+    
+    form {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin: 20px 0;
+    }
+    
+    /* Section styling */
+    .section-header {
+      display: block;
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #2c3e50;
+      margin: 25px 0 15px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #3498db;
+    }
+    
+    /* Data container styling */
+    .data-container {
+      margin: 10px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background-color: #fff;
+    }
+    
+    .data-row {
+      display: flex;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #eee;
+    }
+    
+    .data-field {
+      margin: 8px 15px 8px 0;
+      min-width: 200px;
+      flex: 1 0 200px;
+    }
+    
+    .data-label {
+      font-weight: bold;
+      color: #555;
+      display: inline-block;
+      min-width: 80px;
+    }
+    
+    .data-value {
+      color: #000;
+      word-break: break-word;
+    }
+    
+    /* CSV row styling */
+    .csv-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      align-items: center;
+    }
+    
+    /* WLAN user info styling */
+    .wlan-user-info {
+      margin: 10px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background-color: #fff;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    }
+    
+    .user-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .user-info:last-child {
+      border-bottom: none;
+    }
+    
+    .user-info .label {
+      font-weight: bold;
+      color: #2c3e50;
+      font-size: 1.05em;
+    }
+    
+    .user-info .value {
+      color: #333;
+      margin-left: 16px;
+      font-weight: 500;
+    }
+    
+    .user-info .user-detail {
+      color: #666;
+      margin-left: 16px;
+      padding: 4px 0;
+      background-color: #f9f9f9;
+      padding: 8px;
+      border-radius: 4px;
+    }
+    
+    /* Event list styles */
+    .event-list {
+      margin: 10px 0 0 16px;
+      padding-left: 20px;
+      list-style-type: none;
+    }
+    
+    .event-list li {
+      padding: 8px 4px;
+      color: #333;
+      font-size: 0.95em;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .event-list li:last-child {
+      border-bottom: none;
+    }
+    
+    .event-info {
+      background-color: #f8f8f8;
+      border-radius: 4px;
+      border-left: 3px solid #3498db;
+    }
+  </style>
 
 </wicket:extend>
 

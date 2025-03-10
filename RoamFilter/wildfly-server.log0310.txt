@@ -1,0 +1,68 @@
+2025-03-10 02:46:48,160 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-10 02:46:48,161 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-10 02:46:48,161 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-10 02:46:48,161 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-10 02:46:48,161 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-10 02:46:48,172 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-10 02:46:48,190 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-10 02:46:48,191 INFO  [com.mycom.HomePage] (default task-2) Retrieved 5 roam data records
+2025-03-10 02:46:48,192 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-10 02:46:48,192 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-10 02:46:48,192 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-10 02:46:48,192 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-10 02:46:48,193 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-10 02:46:48,199 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-10 02:46:48,213 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-10 02:46:48,214 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-10 02:46:48,214 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-10 02:46:48,214 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-10 02:46:48,214 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-10 02:46:48,214 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-10 02:46:48,219 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-10 02:46:48,237 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-10 02:46:50,069 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 5 CSV records
+2025-03-10 02:46:50,071 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-10 02:46:50,072 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-10 02:46:50,072 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-10 02:46:50,072 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-10 02:46:50,072 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-10 02:46:50,080 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-10 02:46:50,100 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-10 02:46:51,555 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 2 CSV records
+2025-03-10 02:46:51,557 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-10 02:46:51,557 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-10 02:46:51,557 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-10 02:46:51,557 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-10 02:46:51,557 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-10 02:46:51,565 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-10 02:46:51,584 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-10 02:46:53,027 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-10 02:46:53,029 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-10 02:46:53,029 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-10 02:46:53,029 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-10 02:46:53,029 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-10 02:46:53,029 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-10 02:46:53,037 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-10 02:46:53,055 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-10 02:47:01,382 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-10 02:47:01,384 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-10 02:47:01,384 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-10 02:47:01,384 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-10 02:47:01,384 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-10 02:47:01,385 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-10 02:47:01,392 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-10 02:47:01,410 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-10 02:47:06,543 WARN  [com.mycom.services.ApiRequestHandler] (default task-2) No CSV data collected from any netflow records
+2025-03-10 02:47:06,543 INFO  [com.mycom.HomePage] (default task-2) Retrieved 13 CSV records
+2025-03-10 02:47:06,543 INFO  [com.mycom.HomePage] (default task-2) Starting wlan user data processing
+2025-03-10 02:47:06,543 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Starting handleWlanUserData processing
+2025-03-10 02:47:06,543 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) No wlan_user found, checking CSV data
+2025-03-10 02:47:06,544 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processing src_user: samalaskai
+2025-03-10 02:47:06,544 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Making API call to lookup user info for username: samalaskai
+2025-03-10 02:47:06,544 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sending request to API with body: {"action":"getUserAccount","username":"samalaskai"}
+2025-03-10 02:47:06,606 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processed API response for samalaskai: {"boe_unit_id":"","truename":"楊鎮宇","edu_no":"193625","username":"samalaskai"}
+2025-03-10 02:47:06,606 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Completed handleWlanUserData processing
+2025-03-10 02:47:06,607 INFO  [com.mycom.HomePage] (default task-2) Successfully processed wlan user data
+2025-03-10 02:47:06,613 INFO  [com.mycom.utils.utils] (default task-2) Looking up school info for ID: 193625
+2025-03-10 02:47:06,804 INFO  [com.mycom.utils.utils] (default task-2) Successfully parsed school info for 1 schools
+2025-03-10 02:47:06,805 INFO  [com.mycom.HomePage] (default task-2) Parsed src user info: 楊鎮宇, school: 市立協和國小 ([19]臺中市)

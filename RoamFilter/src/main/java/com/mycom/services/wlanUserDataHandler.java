@@ -8,82 +8,212 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class wlanUserDataHandler {
+  private static final Logger logger = LoggerFactory.getLogger(wlanUserDataHandler.class);
 
-  public wlanUserData handleWlanUserData(List<RoamDataModel> roamDataList,
+  public List<wlanUserData> handleWlanUserData(List<RoamDataModel> roamDataList,
       List<CsvModel> csvDataList) throws Exception {
-    wlanUserData wlanuser = new wlanUserData();
+    logger.info("Starting handleWlanUserData processing");
+    logger.debug("Input data - roamDataList size: {}, csvDataList size: {}", 
+        roamDataList != null ? roamDataList.size() : 0,
+        csvDataList != null ? csvDataList.size() : 0);
 
-    if (!roamDataList.isEmpty()) {
-      RoamDataModel roamData = roamDataList.get(0);
-      if (roamData.getWlan_user() != null && !roamData.getWlan_user().isEmpty()) {
-        // Case 1: wlan_user is present
-        String userInfo = lookupUserInfo(roamData.getWlan_user());
-        wlanuser.setWlanUser(roamData.getWlan_user());
-        wlanuser.setWlanUserInfo(userInfo);
-      } else {
-        // Case 2: wlan_user is empty, lookup API response
-        if (!csvDataList.isEmpty()) {
-          CsvModel csvData = csvDataList.get(0);
-          if (csvData.getSrc_user() != null && !csvData.getSrc_user().isEmpty()) {
-            String srcInfo = lookupUserInfo(csvData.getSrc_user());
-            wlanuser.setSrcUser(csvData.getSrc_user());
-            wlanuser.setSrcUserInfo(srcInfo);
+    List<wlanUserData> wlanUsers = new ArrayList<>();
+    
+    // Maps to track user information
+    Map<String, String> userInfoMap = new HashMap<>();     // username -> userInfo JSON
+    Map<String, wlanUserData> userDataMap = new HashMap<>(); // username -> wlanUserData object
+
+    // First process any wlan_users from roamDataList
+    if (roamDataList != null && !roamDataList.isEmpty()) {
+      for (RoamDataModel roamData : roamDataList) {
+        if (roamData.getWlan_user() != null && !roamData.getWlan_user().isEmpty()) {
+          String username = roamData.getWlan_user();
+          logger.info("Processing wlan_user: {}", username);
+          
+          // Only lookup API info if not already processed
+          if (!userInfoMap.containsKey(username)) {
+            try {
+              String userInfo = lookupUserInfo(username);
+              userInfoMap.put(username, userInfo);
+            } catch (Exception e) {
+              logger.error("Error looking up info for wlan_user {}: {}", username, e.getMessage());
+              userInfoMap.put(username, ""); // Store empty on error
+            }
           }
-          if (csvData.getDst_user() != null && !csvData.getDst_user().isEmpty()) {
-            String dstInfo = lookupUserInfo(csvData.getDst_user());
-            wlanuser.setDstUser(csvData.getDst_user());
-            wlanuser.setDstUserInfo(dstInfo);
+          
+          // Get or create wlanUserData for this user
+          wlanUserData userData = userDataMap.computeIfAbsent(username, k -> {
+            wlanUserData newData = new wlanUserData();
+            newData.setWlanUser(username);
+            newData.setWlanUserInfo(userInfoMap.get(username));
+            return newData;
+          });
+          
+          // Add event with timestamp if it exists
+          String event = roamData.getLk_reason() != null ? roamData.getLk_reason() : "";
+          String timestamp = roamData.getS_dt() != null ? roamData.getS_dt() : "";
+          
+          if (!event.isEmpty()) {
+            userData.addEventWithTime(event, timestamp);
+            logger.debug("Added event for {}: {} at {}", username, event, timestamp);
           }
-          //wlanuser.setSrcUser(csvData.getSrc_user());
-          //wlanuser.setDstUser(csvData.getDst_user());
         }
       }
     }
 
-    return wlanuser;
+    // Process all users from csvDataList
+    if (csvDataList != null && !csvDataList.isEmpty()) {
+      for (CsvModel csvData : csvDataList) {
+        // Process source user
+        if (csvData.getSrc_user() != null && !csvData.getSrc_user().isEmpty()) {
+          String srcUser = csvData.getSrc_user();
+          
+          // Only lookup API info if not already processed
+          if (!userInfoMap.containsKey(srcUser)) {
+            logger.info("Processing src_user from CSV: {}", srcUser);
+            try {
+              String srcInfo = lookupUserInfo(srcUser);
+              userInfoMap.put(srcUser, srcInfo);
+            } catch (Exception e) {
+              logger.error("Error looking up info for src_user {}: {}", srcUser, e.getMessage());
+              userInfoMap.put(srcUser, ""); // Store empty on error
+            }
+          }
+          
+          // Get or create wlanUserData for this user
+          wlanUserData userData = userDataMap.computeIfAbsent(srcUser, k -> {
+            wlanUserData newData = new wlanUserData();
+            newData.setSrcUser(srcUser);
+            newData.setSrcUserInfo(userInfoMap.get(srcUser));
+            return newData;
+          });
+          
+          // Add event with timestamp if it exists
+          String event = csvData.getEvent() != null ? csvData.getEvent() : "";
+          String timestamp = csvData.getLogTime() != null ? csvData.getLogTime() : "";
+          
+          if (!event.isEmpty()) {
+            userData.addEventWithTime(event, timestamp);
+            logger.debug("Added event for {}: {} at {}", srcUser, event, timestamp);
+          }
+        }
+        
+        // Process destination user
+        if (csvData.getDst_user() != null && !csvData.getDst_user().isEmpty()) {
+          String dstUser = csvData.getDst_user();
+          
+          // Only lookup API info if not already processed
+          if (!userInfoMap.containsKey(dstUser)) {
+            logger.info("Processing dst_user from CSV: {}", dstUser);
+            try {
+              String dstInfo = lookupUserInfo(dstUser);
+              userInfoMap.put(dstUser, dstInfo);
+            } catch (Exception e) {
+              logger.error("Error looking up info for dst_user {}: {}", dstUser, e.getMessage());
+              userInfoMap.put(dstUser, ""); // Store empty on error
+            }
+          }
+          
+          // Get or create wlanUserData for this user
+          wlanUserData userData = userDataMap.computeIfAbsent(dstUser, k -> {
+            wlanUserData newData = new wlanUserData();
+            newData.setDstUser(dstUser);
+            newData.setDstUserInfo(userInfoMap.get(dstUser));
+            return newData;
+          });
+          
+          // Add event with timestamp if it exists
+          String event = csvData.getEvent() != null ? csvData.getEvent() : "";
+          String timestamp = csvData.getLogTime() != null ? csvData.getLogTime() : "";
+          
+          if (!event.isEmpty()) {
+            userData.addEventWithTime(event, timestamp);
+            logger.debug("Added event for {}: {} at {}", dstUser, event, timestamp);
+          }
+        }
+      }
+    }
+
+    // Create list from the user map values
+    wlanUsers.addAll(userDataMap.values());
+
+    logger.info("Completed handleWlanUserData processing. Total users processed: {}", wlanUsers.size());
+    return wlanUsers;
   }
 
   private String lookupUserInfo(String username) throws Exception {
+    logger.info("Making API call to lookup user info for username: {}", username);
     String apiUrl = "https://service-api.tc.edu.tw/misc-func";
-    URL url = new URL(apiUrl);
-    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+    
+    try {
+      URL url = new URL(apiUrl);
+      HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
-    // Set basic auth
-    String auth = "tc_info:aOL^^KLPP";
-    String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
-    connection.setRequestProperty("Authorization", "Basic " + encodedAuth);
+      // Set basic auth
+      String auth = "tc_info:aOL^^KLPP";
+      String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+      connection.setRequestProperty("Authorization", "Basic " + encodedAuth);
 
-    // Set request properties
-    connection.setRequestMethod("POST");
-    connection.setRequestProperty("Content-Type", "application/json; utf-8");
-    connection.setRequestProperty("Accept", "application/json");
-    connection.setDoOutput(true);
+      // Set request properties
+      connection.setRequestMethod("POST");
+      connection.setRequestProperty("Content-Type", "application/json; utf-8");
+      connection.setRequestProperty("Accept", "application/json");
+      connection.setDoOutput(true);
 
-    // Create request body
-    JSONObject requestBody = new JSONObject()
-        .put("action", "getUserAccount")
-        .put("username", username);
+      // Create request body
+      JSONObject requestBody = new JSONObject()
+          .put("action", "getUserAccount")
+          .put("username", username);
 
-    // Send request
-    try (var os = connection.getOutputStream()) {
-      byte[] input = requestBody.toString().getBytes(StandardCharsets.UTF_8);
-      os.write(input, 0, input.length);
-    }
+      logger.info("Sending request to API with body: {}", requestBody);
 
-    // Read response
-    try( BufferedReader br = new BufferedReader(new InputStreamReader(
-        connection.getInputStream(), StandardCharsets.UTF_8))) {
-      StringBuilder response = new StringBuilder();
-      String responseLine;
-      while ((responseLine = br.readLine()) != null) {
-        response.append(responseLine.trim());
+      // Send request
+      try (var os = connection.getOutputStream()) {
+        byte[] input = requestBody.toString().getBytes(StandardCharsets.UTF_8);
+        os.write(input, 0, input.length);
       }
-      return response.toString();
+
+      // Read response
+      try (BufferedReader br = new BufferedReader(new InputStreamReader(
+          connection.getInputStream(), StandardCharsets.UTF_8))) {
+        StringBuilder response = new StringBuilder();
+        String responseLine;
+        while ((responseLine = br.readLine()) != null) {
+          response.append(responseLine.trim());
+        }
+        String responseStr = response.toString();
+        
+        // Parse JSON and handle Unicode characters
+        JSONObject jsonResponse = new JSONObject(responseStr);
+        String truename = jsonResponse.optString("truename", "");
+        String edu_no = jsonResponse.optString("edu_no", "");
+        String boe_unit_id = jsonResponse.optString("boe_unit_id", "");
+        
+        // Create a formatted response with decoded Unicode
+        JSONObject formattedResponse = new JSONObject()
+            .put("username", username)
+            .put("truename", truename)  // JSONObject automatically handles Unicode encoding
+            .put("edu_no", edu_no)
+            .put("boe_unit_id", boe_unit_id);
+            
+        logger.info("Processed API response for {}: {}", username, formattedResponse.toString());
+        return formattedResponse.toString();
+      }
+    } catch (Exception e) {
+      logger.error("Error looking up user info for {}: {}", username, e.getMessage(), e);
+      throw e;
     }
   }
 }
