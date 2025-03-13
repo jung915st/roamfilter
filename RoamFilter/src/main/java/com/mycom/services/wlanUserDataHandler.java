@@ -1,8 +1,5 @@
 package com.mycom.services;
 
-import com.mycom.process.CsvModel;
-import com.mycom.process.RoamDataModel;
-import com.mycom.process.wlanUserData;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -11,16 +8,33 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.mycom.process.CsvModel;
+import com.mycom.process.RoamDataModel;
+import com.mycom.process.wlanUserData;
+
 public class wlanUserDataHandler {
   private static final Logger logger = LoggerFactory.getLogger(wlanUserDataHandler.class);
+  private final EmailService emailService;
+  private boolean sendEmailNotifications = false;
+
+  public wlanUserDataHandler() {
+    // Initialize email service with default config
+    this.emailService = new EmailService("email.properties");
+    this.sendEmailNotifications = true;
+  }
+
+  public wlanUserDataHandler(String emailConfigFile, boolean enableEmails) {
+    // Initialize email service with custom config
+    this.emailService = new EmailService(emailConfigFile);
+    this.sendEmailNotifications = enableEmails;
+  }
 
   public List<wlanUserData> handleWlanUserData(List<RoamDataModel> roamDataList,
       List<CsvModel> csvDataList) throws Exception {
@@ -149,8 +163,63 @@ public class wlanUserDataHandler {
     // Create list from the user map values
     wlanUsers.addAll(userDataMap.values());
 
+    // Send email notifications if enabled
+    if (sendEmailNotifications && !wlanUsers.isEmpty()) {
+      sendEmailNotifications(wlanUsers);
+    }
+
     logger.info("Completed handleWlanUserData processing. Total users processed: {}", wlanUsers.size());
     return wlanUsers;
+  }
+
+  /**
+   * Send email notifications to all users in the list
+   * @param wlanUsers List of users to notify
+   */
+  private void sendEmailNotifications(List<wlanUserData> wlanUsers) {
+    try {
+      int sentCount = emailService.sendBatchNotifications(wlanUsers);
+      logger.info("Sent {} email notifications out of {} users", sentCount, wlanUsers.size());
+    } catch (Exception e) {
+      logger.error("Error sending email notifications: {}", e.getMessage(), e);
+    }
+  }
+
+  /**
+   * Send email notification to a specific user
+   * @param userData User data to use for notification
+   * @return true if the email was sent successfully
+   */
+  public boolean sendEmailNotification(wlanUserData userData) {
+    if (!sendEmailNotifications || userData == null) {
+      return false;
+    }
+    
+    try {
+      return emailService.sendNotificationEmail(userData);
+    } catch (Exception e) {
+      logger.error("Error sending email notification: {}", e.getMessage(), e);
+      return false;
+    }
+  }
+
+  /**
+   * Extract username suitable for email from wlanUserData
+   * @param userData The user data
+   * @return Extracted username for email
+   */
+  public String extractEmailUsername(wlanUserData userData) {
+    if (userData == null) {
+      return "";
+    }
+    
+    // Try src_user first, then wlan_user if available
+    String username = userData.getSrcUser();
+    if (username == null || username.isEmpty()) {
+      username = userData.getWlanUser();
+    }
+    
+    return emailService.extractUsername(username);
   }
 
   private String lookupUserInfo(String username) throws Exception {

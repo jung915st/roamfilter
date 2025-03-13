@@ -22,6 +22,7 @@ import org.apache.wicket.markup.html.WebMarkupContainer;
 import com.mycom.DataPage;
 import org.wicketstuff.annotation.mount.MountPath;
 import org.json.JSONObject;
+import com.mycom.services.EmailService;
 
 @MountPath("/home")
 public class HomePage extends BasePage {
@@ -87,9 +88,20 @@ public class HomePage extends BasePage {
     }
     dataForm.add(wlanlistview("wlanlist", wlanUserDataList));
 
+    // Add email notification button
+    addNotificationButtons(dataForm, wlanUserDataList, wlanHandler);
+
     webMarkupContainer.add(dataForm);
 
     add(webMarkupContainer.setEscapeModelStrings(false));
+
+    // Send email notifications for each WLAN user
+    EmailService emailService = new EmailService("emailConfig.properties");
+    for (wlanUserData user : wlanUserDataList) {
+        if (!emailService.sendEmail(user)) {
+            logger.error("Failed to send email for user: {}", user.getSrcUser());
+        }
+    }
 
   }
 
@@ -293,6 +305,10 @@ public class HomePage extends BasePage {
         }
         
         logger.info("WLAN Data Summary: {} total events found", eventCount);
+    }
+
+    private void addNotificationButtons(StatelessForm<RoamDataModel> dataForm, List<wlanUserData> wlanUserDataList, wlanUserDataHandler wlanHandler) {
+        // Implementation of addNotificationButtons method
     }
 
 }
