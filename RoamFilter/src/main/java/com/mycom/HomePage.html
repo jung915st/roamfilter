@@ -67,6 +67,55 @@
     <div class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2" style="margin-top:30px;">
       <form class="form-horizontal" role="form" wicket:id="dataForm">
         <div class="input-group" style="margin-bottom: 10px">
+
+          <label>wlan-user-data</label>
+          <div wicket:id="wlanlist" class="wlan-user-info">
+            <div class="user-row">
+              <div class="user-info">
+                <span class="label">Source User:</span>
+                <span wicket:id="srcUser" class="value"></span>
+                <div wicket:id="srcUserInfo" class="user-detail"></div>
+              </div>
+              <!--
+              <div class="user-info">
+                <span class="label">Destination User:</span>
+                <span wicket:id="dstUser" class="value"></span>
+                <div wicket:id="dstUserInfo" class="user-detail"></div>
+              </div>
+              -->
+              <div class="user-info event-info">
+                <span class="label">Events (Latest First):</span>
+                <span wicket:id="event" class="value"></span>
+              </div>
+            </div>
+          </div>
+
+          <label>ncloud-csvdata</label>
+          <div wicket:id="csvlist" class="data-container">
+            <div class="csv-row">
+              <div class="data-field">
+                <span class="data-label">來源使用者:</span>
+                <span wicket:id="src_user" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">來源IP:</span>
+                <span wicket:id="src_ip" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">目標IP:</span>
+                <span wicket:id="dst_ip" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">記錄時間:</span>
+                <span wicket:id="log_time" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">事件原因:</span>
+                <span wicket:id="event" class="data-value"></span>
+              </div>
+            </div>
+          </div>
+
           <label>netflow-data</label>
           <div wicket:id="datalist" class="data-container">
             <div class="data-row">
@@ -100,52 +149,7 @@
               </div>
             </div>
           </div>
-          <label>ncloud-csvdata</label>
-          <div wicket:id="csvlist" class="data-container">
-            <div class="csv-row">
-              <div class="data-field">
-                <span class="data-label">來源使用者:</span>
-                <span wicket:id="src_user" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">來源IP:</span>
-                <span wicket:id="src_ip" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">目標IP:</span>
-                <span wicket:id="dst_ip" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">記錄時間:</span>
-                <span wicket:id="log_time" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">事件原因:</span>
-                <span wicket:id="event" class="data-value"></span>
-              </div>
-            </div>
-          </div>
-          <label>wlan-user-data</label>
-          <div wicket:id="wlanlist" class="wlan-user-info">
-            <div class="user-row">
-              <div class="user-info">
-                <span class="label">Source User:</span>
-                <span wicket:id="srcUser" class="value"></span>
-                <div wicket:id="srcUserInfo" class="user-detail"></div>
-              </div>
-              <!--
-              <div class="user-info">
-                <span class="label">Destination User:</span>
-                <span wicket:id="dstUser" class="value"></span>
-                <div wicket:id="dstUserInfo" class="user-detail"></div>
-              </div>
-              -->
-              <div class="user-info event-info">
-                <span class="label">Events (Latest First):</span>
-                <span wicket:id="event" class="value"></span>
-              </div>
-            </div>
-          </div>
+
         </div>
       </form>
     </div>
