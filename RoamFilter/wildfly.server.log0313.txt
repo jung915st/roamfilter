@@ -1,0 +1,323 @@
+2025-03-13 08:15:46,916 INFO  [org.jboss.as.repository] (DeploymentScanner-threads - 2) WFLYDR0001: Content added at location /opt/jboss/wildfly/standalone/data/content/e7/d5c294bd377aad7b98fa5c68983b80dab472e6/content
+2025-03-13 08:15:46,922 INFO  [org.jboss.as.connector.deployers.jdbc] (MSC service thread 1-8) WFLYJCA0019: Stopped Driver service with driver-name = RoamFilter-0.3.war_com.mysql.cj.jdbc.Driver_8_0
+2025-03-13 08:15:46,923 INFO  [org.wildfly.extension.undertow] (ServerService Thread Pool -- 153) WFLYUT0022: Unregistered web context: '/' from server 'default-server'
+2025-03-13 08:15:46,927 INFO  [org.apache.wicket.Application] (ServerService Thread Pool -- 153) [wicket.RoamFilter] destroy: Wicket core library initializer
+2025-03-13 08:15:46,927 INFO  [org.apache.wicket.Application] (ServerService Thread Pool -- 153) [wicket.RoamFilter] destroy: Wicket extensions initializer
+2025-03-13 08:15:46,969 INFO  [org.jboss.as.server.deployment] (MSC service thread 1-2) WFLYSRV0028: Stopped deployment RoamFilter-0.3.war (runtime-name: RoamFilter-0.3.war) in 48ms
+2025-03-13 08:15:46,970 INFO  [org.jboss.as.server.deployment] (MSC service thread 1-7) WFLYSRV0027: Starting deployment of "RoamFilter-0.3.war" (runtime-name: "RoamFilter-0.3.war")
+2025-03-13 08:15:48,965 INFO  [org.jboss.as.connector.deployers.jdbc] (MSC service thread 1-2) WFLYJCA0005: Deploying non-JDBC-compliant driver class com.mysql.cj.jdbc.Driver (version 8.0)
+2025-03-13 08:15:48,971 INFO  [org.jboss.as.connector.deployers.jdbc] (MSC service thread 1-6) WFLYJCA0018: Started Driver service with driver-name = RoamFilter-0.3.war_com.mysql.cj.jdbc.Driver_8_0
+2025-03-13 08:15:48,976 INFO  [io.undertow.websockets.jsr] (ServerService Thread Pool -- 158) UT026005: Adding programmatic server endpoint class org.apache.wicket.protocol.ws.javax.WicketEndpoint for path /wicket/websocket
+2025-03-13 08:15:48,978 INFO  [org.wildfly.extension.undertow] (ServerService Thread Pool -- 158) WFLYUT0021: Registered web context: '/' for server 'default-server'
+2025-03-13 08:15:48,991 INFO  [org.jboss.as.server] (DeploymentScanner-threads - 2) WFLYSRV0016: Replaced deployment "RoamFilter-0.3.war" with deployment "RoamFilter-0.3.war"
+2025-03-13 08:15:48,994 INFO  [org.jboss.as.repository] (DeploymentScanner-threads - 2) WFLYDR0002: Content removed from location /opt/jboss/wildfly/standalone/data/content/7d/e15ca66ee10c6d69040be175acd8231e2a0668/content
+2025-03-13 08:16:20,884 INFO  [org.apache.wicket.util.file.WebXmlFile] (default task-2) web.xml: url mapping found for filter with name wicket.RoamFilter: [/*]
+2025-03-13 08:16:20,931 INFO  [org.apache.wicket.Application] (default task-2) [wicket.RoamFilter] init: Wicket core library initializer
+2025-03-13 08:16:20,931 INFO  [org.apache.wicket.Application] (default task-2) [wicket.RoamFilter] init: Wicket extensions initializer
+2025-03-13 08:16:20,983 INFO  [org.apache.wicket.protocol.http.WebApplication] (default task-2) [wicket.RoamFilter] Started Wicket version 9.18.0 in DEPLOYMENT mode
+2025-03-13 08:16:21,062 INFO  [org.apache.commons.beanutils.FluentPropertyBeanIntrospector] (default task-2) Error when creating PropertyDescriptor for public final void org.apache.commons.configuration2.AbstractConfiguration.setProperty(java.lang.String,java.lang.Object)! Ignoring this property.
+2025-03-13 08:16:21,076 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:21,076 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:21,076 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:21,076 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:21,076 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:21,158 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:21,185 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:21,185 INFO  [com.mycom.HomePage] (default task-2) Retrieved 5 roam data records
+2025-03-13 08:16:21,189 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) SSL verification disabled for internal LAN usage
+2025-03-13 08:16:21,190 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:21,190 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:21,190 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:21,191 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:21,191 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:21,195 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:21,205 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:21,206 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:21,206 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:21,206 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:21,206 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:21,206 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:21,211 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:21,220 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:23,640 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-13 08:16:23,642 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:23,642 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:23,642 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:23,643 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:23,643 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:23,649 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:23,660 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:25,402 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 5 CSV records
+2025-03-13 08:16:25,405 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:25,405 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:25,405 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:25,405 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:25,405 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:25,412 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:25,423 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:28,860 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 2 CSV records
+2025-03-13 08:16:28,862 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:28,862 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:28,863 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:28,863 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:28,863 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:28,869 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:28,880 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:30,585 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-13 08:16:30,587 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:30,587 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:30,588 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:30,588 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:30,588 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:30,595 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:30,605 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:39,337 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-13 08:16:39,337 INFO  [com.mycom.HomePage] (default task-2) Retrieved 16 CSV records
+2025-03-13 08:16:39,345 WARN  [com.mycom.utils.EmailConfig] (default task-2) Email configuration file not found: email.properties
+2025-03-13 08:16:39,345 INFO  [com.mycom.utils.EmailConfig] (default task-2) Using default email configuration
+2025-03-13 08:16:39,346 INFO  [com.mycom.HomePage] (default task-2) Starting wlan user data processing
+2025-03-13 08:16:39,346 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Starting handleWlanUserData processing
+2025-03-13 08:16:39,346 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processing src_user from CSV: king
+2025-03-13 08:16:39,346 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Making API call to lookup user info for username: king
+2025-03-13 08:16:39,346 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sending request to API with body: {"action":"getUserAccount","username":"king"}
+2025-03-13 08:16:39,419 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processed API response for king: {"boe_unit_id":"","truename":"王耀鴻","edu_no":"064752","username":"king"}
+2025-03-13 08:16:39,421 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processing src_user from CSV: samalaskai
+2025-03-13 08:16:39,421 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Making API call to lookup user info for username: samalaskai
+2025-03-13 08:16:39,422 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sending request to API with body: {"action":"getUserAccount","username":"samalaskai"}
+2025-03-13 08:16:39,463 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processed API response for samalaskai: {"boe_unit_id":"","truename":"楊鎮宇","edu_no":"193625","username":"samalaskai"}
+2025-03-13 08:16:39,475 ERROR [org.apache.wicket.DefaultExceptionMapper] (default task-2) Unexpected error occurred: org.apache.wicket.WicketRuntimeException: Can't instantiate page using constructor 'public com.mycom.HomePage(org.apache.wicket.request.mapper.parameter.PageParameters)' and argument ''. An exception has been thrown during construction!
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.session.DefaultPageFactory.newPage(DefaultPageFactory.java:194)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.session.DefaultPageFactory.newPage(DefaultPageFactory.java:76)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.DefaultMapperContext.newPageInstance(DefaultMapperContext.java:90)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.core.request.handler.PageProvider$Provision.getPage(PageProvider.java:369)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.core.request.handler.PageProvider.getPageInstance(PageProvider.java:170)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.handler.render.PageRenderer.getPage(PageRenderer.java:78)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.handler.render.WebPageRenderer.respond(WebPageRenderer.java:231)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.core.request.handler.RenderPageRequestHandler.respond(RenderPageRequestHandler.java:202)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.cycle.RequestCycle$HandlerExecutor.respond(RequestCycle.java:910)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.RequestHandlerExecutor.execute(RequestHandlerExecutor.java:63)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.cycle.RequestCycle.execute(RequestCycle.java:294)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.cycle.RequestCycle.processRequest(RequestCycle.java:255)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.protocol.http.WicketFilter.processRequestCycle(WicketFilter.java:277)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.protocol.http.WicketFilter.processRequest(WicketFilter.java:208)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.protocol.http.WicketFilter.doFilter(WicketFilter.java:307)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.FilterHandler.handleRequest(FilterHandler.java:84)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.ServletSecurityRoleHandler.handleRequest(ServletSecurityRoleHandler.java:62)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletChain$1.handleRequest(ServletChain.java:68)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletDispatchingHandler.handleRequest(ServletDispatchingHandler.java:36)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.security.SecurityContextAssociationHandler.handleRequest(SecurityContextAssociationHandler.java:78)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.RedirectDirHandler.handleRequest(RedirectDirHandler.java:68)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.SSLInformationAssociationHandler.handleRequest(SSLInformationAssociationHandler.java:117)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.ServletAuthenticationCallHandler.handleRequest(ServletAuthenticationCallHandler.java:57)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.AbstractConfidentialityHandler.handleRequest(AbstractConfidentialityHandler.java:46)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.ServletConfidentialityConstraintHandler.handleRequest(ServletConfidentialityConstraintHandler.java:64)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.AuthenticationMechanismsHandler.handleRequest(AuthenticationMechanismsHandler.java:60)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.CachedAuthenticatedSessionHandler.handleRequest(CachedAuthenticatedSessionHandler.java:77)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.NotificationReceiverHandler.handleRequest(NotificationReceiverHandler.java:50)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.AbstractSecurityContextAssociationHandler.handleRequest(AbstractSecurityContextAssociationHandler.java:43)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.security.jacc.JACCContextIdHandler.handleRequest(JACCContextIdHandler.java:61)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.GlobalRequestControllerHandler.handleRequest(GlobalRequestControllerHandler.java:68)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.SendErrorPageHandler.handleRequest(SendErrorPageHandler.java:52)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.handleFirstRequest(ServletInitialHandler.java:269)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.access$100(ServletInitialHandler.java:78)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler$2.call(ServletInitialHandler.java:133)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler$2.call(ServletInitialHandler.java:130)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.core.ServletRequestContextThreadSetupAction$1.call(ServletRequestContextThreadSetupAction.java:48)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.core.ContextClassLoaderSetupAction$1.call(ContextClassLoaderSetupAction.java:43)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.security.SecurityContextThreadSetupAction.lambda$create$0(SecurityContextThreadSetupAction.java:105)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.dispatchRequest(ServletInitialHandler.java:249)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.access$000(ServletInitialHandler.java:78)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler$1.handleRequest(ServletInitialHandler.java:99)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.Connectors.executeRootHandler(Connectors.java:387)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.HttpServerExchange$1.run(HttpServerExchange.java:841)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+	at org.jboss.xnio@3.8.4.Final//org.xnio.XnioWorker$WorkerThreadFactory$1$1.run(XnioWorker.java:1280)
+	at java.base/java.lang.Thread.run(Thread.java:834)
+Caused by: java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:490)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.session.DefaultPageFactory.newPage(DefaultPageFactory.java:171)
+	... 60 more
+Caused by: java.util.ServiceConfigurationError: jakarta.mail.Provider: com.sun.mail.imap.IMAPProvider not a subtype
+	at java.base/java.util.ServiceLoader.fail(ServiceLoader.java:588)
+	at java.base/java.util.ServiceLoader$LazyClassPathLookupIterator.hasNextService(ServiceLoader.java:1236)
+	at java.base/java.util.ServiceLoader$LazyClassPathLookupIterator.hasNext(ServiceLoader.java:1264)
+	at java.base/java.util.ServiceLoader$2.hasNext(ServiceLoader.java:1299)
+	at java.base/java.util.ServiceLoader$3.hasNext(ServiceLoader.java:1384)
+	at deployment.RoamFilter-0.3.war//jakarta.mail.Session.loadProviders(Session.java:964)
+	at deployment.RoamFilter-0.3.war//jakarta.mail.Session.<init>(Session.java:254)
+	at deployment.RoamFilter-0.3.war//jakarta.mail.Session.getInstance(Session.java:281)
+	at deployment.RoamFilter-0.3.war//com.mycom.services.EmailService.sendEmail(EmailService.java:47)
+	at deployment.RoamFilter-0.3.war//com.mycom.services.wlanUserDataHandler.sendEmailNotifications(wlanUserDataHandler.java:183)
+	at deployment.RoamFilter-0.3.war//com.mycom.services.wlanUserDataHandler.handleWlanUserData(wlanUserDataHandler.java:168)
+	at deployment.RoamFilter-0.3.war//com.mycom.HomePage.<init>(HomePage.java:74)
+	... 65 more
+
+2025-03-13 08:16:46,309 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:46,310 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:46,310 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:46,310 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:46,310 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:46,317 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:46,327 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:46,327 INFO  [com.mycom.HomePage] (default task-2) Retrieved 5 roam data records
+2025-03-13 08:16:46,329 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:46,329 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:46,329 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:46,329 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:46,329 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:46,334 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:46,344 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:46,345 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:46,345 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:46,345 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:46,345 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:46,345 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:46,349 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:46,359 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:47,765 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-13 08:16:47,767 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:47,767 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:47,767 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:47,767 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:47,767 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:47,774 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:47,786 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:49,077 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 5 CSV records
+2025-03-13 08:16:49,079 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:49,079 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:49,080 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:49,080 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:49,080 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:49,087 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:49,096 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:50,381 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 2 CSV records
+2025-03-13 08:16:50,383 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:50,383 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:50,383 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:50,383 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:50,383 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:50,390 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:50,400 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:51,775 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-13 08:16:51,777 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-13 08:16:51,777 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-13 08:16:51,777 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-13 08:16:51,777 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-13 08:16:51,777 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-13 08:16:51,784 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-13 08:16:51,794 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-13 08:16:59,952 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-13 08:16:59,952 INFO  [com.mycom.HomePage] (default task-2) Retrieved 16 CSV records
+2025-03-13 08:16:59,952 WARN  [com.mycom.utils.EmailConfig] (default task-2) Email configuration file not found: email.properties
+2025-03-13 08:16:59,952 INFO  [com.mycom.utils.EmailConfig] (default task-2) Using default email configuration
+2025-03-13 08:16:59,952 INFO  [com.mycom.HomePage] (default task-2) Starting wlan user data processing
+2025-03-13 08:16:59,952 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Starting handleWlanUserData processing
+2025-03-13 08:16:59,952 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processing src_user from CSV: king
+2025-03-13 08:16:59,952 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Making API call to lookup user info for username: king
+2025-03-13 08:16:59,953 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sending request to API with body: {"action":"getUserAccount","username":"king"}
+2025-03-13 08:17:00,021 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processed API response for king: {"boe_unit_id":"","truename":"王耀鴻","edu_no":"064752","username":"king"}
+2025-03-13 08:17:00,021 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processing src_user from CSV: samalaskai
+2025-03-13 08:17:00,021 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Making API call to lookup user info for username: samalaskai
+2025-03-13 08:17:00,021 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sending request to API with body: {"action":"getUserAccount","username":"samalaskai"}
+2025-03-13 08:17:00,058 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processed API response for samalaskai: {"boe_unit_id":"","truename":"楊鎮宇","edu_no":"193625","username":"samalaskai"}
+2025-03-13 08:17:00,061 ERROR [org.apache.wicket.DefaultExceptionMapper] (default task-2) Unexpected error occurred: org.apache.wicket.WicketRuntimeException: Can't instantiate page using constructor 'public com.mycom.HomePage(org.apache.wicket.request.mapper.parameter.PageParameters)' and argument ''. An exception has been thrown during construction!
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.session.DefaultPageFactory.newPage(DefaultPageFactory.java:194)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.session.DefaultPageFactory.newPage(DefaultPageFactory.java:76)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.DefaultMapperContext.newPageInstance(DefaultMapperContext.java:90)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.core.request.handler.PageProvider$Provision.getPage(PageProvider.java:369)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.core.request.handler.PageProvider.getPageInstance(PageProvider.java:170)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.handler.render.PageRenderer.getPage(PageRenderer.java:78)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.handler.render.WebPageRenderer.respond(WebPageRenderer.java:231)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.core.request.handler.RenderPageRequestHandler.respond(RenderPageRequestHandler.java:202)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.cycle.RequestCycle$HandlerExecutor.respond(RequestCycle.java:910)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.RequestHandlerExecutor.execute(RequestHandlerExecutor.java:63)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.cycle.RequestCycle.execute(RequestCycle.java:294)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.request.cycle.RequestCycle.processRequest(RequestCycle.java:255)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.protocol.http.WicketFilter.processRequestCycle(WicketFilter.java:277)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.protocol.http.WicketFilter.processRequest(WicketFilter.java:208)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.protocol.http.WicketFilter.doFilter(WicketFilter.java:307)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.FilterHandler.handleRequest(FilterHandler.java:84)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.ServletSecurityRoleHandler.handleRequest(ServletSecurityRoleHandler.java:62)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletChain$1.handleRequest(ServletChain.java:68)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletDispatchingHandler.handleRequest(ServletDispatchingHandler.java:36)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.security.SecurityContextAssociationHandler.handleRequest(SecurityContextAssociationHandler.java:78)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.RedirectDirHandler.handleRequest(RedirectDirHandler.java:68)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.SSLInformationAssociationHandler.handleRequest(SSLInformationAssociationHandler.java:117)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.ServletAuthenticationCallHandler.handleRequest(ServletAuthenticationCallHandler.java:57)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.AbstractConfidentialityHandler.handleRequest(AbstractConfidentialityHandler.java:46)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.ServletConfidentialityConstraintHandler.handleRequest(ServletConfidentialityConstraintHandler.java:64)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.AuthenticationMechanismsHandler.handleRequest(AuthenticationMechanismsHandler.java:60)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.security.CachedAuthenticatedSessionHandler.handleRequest(CachedAuthenticatedSessionHandler.java:77)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.NotificationReceiverHandler.handleRequest(NotificationReceiverHandler.java:50)
+	at io.undertow.core@2.2.8.Final//io.undertow.security.handlers.AbstractSecurityContextAssociationHandler.handleRequest(AbstractSecurityContextAssociationHandler.java:43)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.security.jacc.JACCContextIdHandler.handleRequest(JACCContextIdHandler.java:61)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.GlobalRequestControllerHandler.handleRequest(GlobalRequestControllerHandler.java:68)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.SendErrorPageHandler.handleRequest(SendErrorPageHandler.java:52)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.handleFirstRequest(ServletInitialHandler.java:269)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.access$100(ServletInitialHandler.java:78)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler$2.call(ServletInitialHandler.java:133)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler$2.call(ServletInitialHandler.java:130)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.core.ServletRequestContextThreadSetupAction$1.call(ServletRequestContextThreadSetupAction.java:48)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.core.ContextClassLoaderSetupAction$1.call(ContextClassLoaderSetupAction.java:43)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.security.SecurityContextThreadSetupAction.lambda$create$0(SecurityContextThreadSetupAction.java:105)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at org.wildfly.extension.undertow@24.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1535)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.dispatchRequest(ServletInitialHandler.java:249)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler.access$000(ServletInitialHandler.java:78)
+	at io.undertow.servlet@2.2.8.Final//io.undertow.servlet.handlers.ServletInitialHandler$1.handleRequest(ServletInitialHandler.java:99)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.Connectors.executeRootHandler(Connectors.java:387)
+	at io.undertow.core@2.2.8.Final//io.undertow.server.HttpServerExchange$1.run(HttpServerExchange.java:841)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1990)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)
+	at org.jboss.threads@2.4.0.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)
+	at org.jboss.xnio@3.8.4.Final//org.xnio.XnioWorker$WorkerThreadFactory$1$1.run(XnioWorker.java:1280)
+	at java.base/java.lang.Thread.run(Thread.java:834)
+Caused by: java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:490)
+	at deployment.RoamFilter-0.3.war//org.apache.wicket.session.DefaultPageFactory.newPage(DefaultPageFactory.java:171)
+	... 60 more
+Caused by: java.util.ServiceConfigurationError: jakarta.mail.Provider: com.sun.mail.imap.IMAPProvider not a subtype
+	at java.base/java.util.ServiceLoader.fail(ServiceLoader.java:588)
+	at java.base/java.util.ServiceLoader$LazyClassPathLookupIterator.hasNextService(ServiceLoader.java:1236)
+	at java.base/java.util.ServiceLoader$LazyClassPathLookupIterator.hasNext(ServiceLoader.java:1264)
+	at java.base/java.util.ServiceLoader$2.hasNext(ServiceLoader.java:1299)
+	at java.base/java.util.ServiceLoader$3.hasNext(ServiceLoader.java:1384)
+	at deployment.RoamFilter-0.3.war//jakarta.mail.Session.loadProviders(Session.java:964)
+	at deployment.RoamFilter-0.3.war//jakarta.mail.Session.<init>(Session.java:254)
+	at deployment.RoamFilter-0.3.war//jakarta.mail.Session.getInstance(Session.java:281)
+	at deployment.RoamFilter-0.3.war//com.mycom.services.EmailService.sendEmail(EmailService.java:47)
+	at deployment.RoamFilter-0.3.war//com.mycom.services.wlanUserDataHandler.sendEmailNotifications(wlanUserDataHandler.java:183)
+	at deployment.RoamFilter-0.3.war//com.mycom.services.wlanUserDataHandler.handleWlanUserData(wlanUserDataHandler.java:168)
+	at deployment.RoamFilter-0.3.war//com.mycom.HomePage.<init>(HomePage.java:74)
+	... 65 more
+

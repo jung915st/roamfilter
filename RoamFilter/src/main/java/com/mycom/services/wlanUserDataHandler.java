@@ -178,7 +178,12 @@ public class wlanUserDataHandler {
    */
   private void sendEmailNotifications(List<wlanUserData> wlanUsers) {
     try {
-      int sentCount = emailService.sendBatchNotifications(wlanUsers);
+      int sentCount = 0;
+      for (wlanUserData user : wlanUsers) {
+        if (emailService.sendEmail(user)) {
+          sentCount++;
+        }
+      }
       logger.info("Sent {} email notifications out of {} users", sentCount, wlanUsers.size());
     } catch (Exception e) {
       logger.error("Error sending email notifications: {}", e.getMessage(), e);
@@ -196,7 +201,7 @@ public class wlanUserDataHandler {
     }
     
     try {
-      return emailService.sendNotificationEmail(userData);
+      return emailService.sendEmail(userData);
     } catch (Exception e) {
       logger.error("Error sending email notification: {}", e.getMessage(), e);
       return false;
@@ -219,7 +224,8 @@ public class wlanUserDataHandler {
       username = userData.getWlanUser();
     }
     
-    return emailService.extractUsername(username);
+    // Just return the username - email construction is now handled by wlanUserData.getEmailAddress()
+    return username;
   }
 
   private String lookupUserInfo(String username) throws Exception {
@@ -284,5 +290,17 @@ public class wlanUserDataHandler {
       logger.error("Error looking up user info for {}: {}", username, e.getMessage(), e);
       throw e;
     }
+  }
+
+  /**
+   * Get email address from username
+   * @param username The username
+   * @return Full email address
+   */
+  private String getEmailAddress(String username) {
+    if (username == null || username.isEmpty()) {
+      return "";
+    }
+    return username + "@localhost";
   }
 }
