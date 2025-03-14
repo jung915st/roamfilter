@@ -67,7 +67,6 @@
     <div class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2" style="margin-top:30px;">
       <form class="form-horizontal" role="form" wicket:id="dataForm">
         <div class="input-group" style="margin-bottom: 10px">
-
           <label>wlan-user-data</label>
           <div wicket:id="wlanlist" class="wlan-user-info">
             <div class="user-row">
@@ -76,7 +75,13 @@
                 <span wicket:id="srcUser" class="value"></span>
                 <div wicket:id="srcUserInfo" class="user-detail"></div>
               </div>
-
+              <!--
+              <div class="user-info">
+                <span class="label">Destination User:</span>
+                <span wicket:id="dstUser" class="value"></span>
+                <div wicket:id="dstUserInfo" class="user-detail"></div>
+              </div>
+              -->
               <div class="user-info event-info">
                 <span class="label">Events (Latest First):</span>
                 <span wicket:id="event" class="value"></span>

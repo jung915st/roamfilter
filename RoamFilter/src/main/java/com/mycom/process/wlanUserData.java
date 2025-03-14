@@ -99,18 +99,18 @@ public class wlanUserData implements Serializable {
   
   public void addEventWithTime(String event, String timestamp) {
     if (event != null && !event.isEmpty()) {
-      this.eventTimeMap.put(event, timestamp != null ? timestamp : "");
+      // Create a unique key for the event to prevent duplicates
+      String eventKey = timestamp + "_" + event;
       
-      // Update earliest timestamp for sorting
-      updateEarliestTimestamp(timestamp);
-    }
-  }
-  
-  private void updateEarliestTimestamp(String timestamp) {
-    if (timestamp != null && !timestamp.isEmpty()) {
-      if (earliestTimestamp == null || earliestTimestamp.isEmpty() || 
-          compareTimestamps(timestamp, earliestTimestamp) < 0) {
-        earliestTimestamp = timestamp;
+      // Always add the event with its timestamp
+      this.eventTimeMap.put(eventKey, timestamp != null ? timestamp : "");
+      
+      // Update latest timestamp for sorting only
+      if (timestamp != null && !timestamp.isEmpty()) {
+        if (earliestTimestamp == null || earliestTimestamp.isEmpty() || 
+            compareTimestamps(timestamp, earliestTimestamp) > 0) {
+          earliestTimestamp = timestamp;
+        }
       }
     }
   }
@@ -175,16 +175,28 @@ public class wlanUserData implements Serializable {
   public List<String> getFormattedEventTimeList() {
     List<String> formattedList = new ArrayList<>();
     
-    // Use TreeMap to sort by timestamp (latest first) if available
-    Map<String, String> sortedEvents = new TreeMap<>(getEventComparator());
+    // Create a list of entries to sort
+    List<Map.Entry<String, String>> entries = new ArrayList<>(eventTimeMap.entrySet());
     
-    // Add all entries to the sorted map
-    sortedEvents.putAll(eventTimeMap);
+    // Sort entries by timestamp in reverse chronological order (latest first)
+    entries.sort((e1, e2) -> {
+      String t1 = e1.getValue();
+      String t2 = e2.getValue();
+      
+      if (t1 == null || t2 == null || t1.isEmpty() || t2.isEmpty()) {
+        return 0;
+      }
+      
+      return compareTimestamps(t2, t1); // Reverse order for latest first
+    });
     
     // Create formatted list from sorted entries
-    for (Map.Entry<String, String> entry : sortedEvents.entrySet()) {
-      String event = entry.getKey();
+    for (Map.Entry<String, String> entry : entries) {
+      String eventKey = entry.getKey();
       String time = entry.getValue();
+      
+      // Extract the actual event from the key (remove timestamp prefix)
+      String event = eventKey.substring(eventKey.indexOf('_') + 1);
       
       if (!time.isEmpty()) {
         formattedList.add(time + ": " + event);
@@ -192,6 +204,7 @@ public class wlanUserData implements Serializable {
         formattedList.add(event);
       }
     }
+    
     return formattedList;
   }
   
@@ -199,7 +212,7 @@ public class wlanUserData implements Serializable {
    * Compare two timestamp strings in the format "yyyy-MM-dd HH:mm:ss"
    * @return negative if ts1 < ts2, positive if ts1 > ts2, 0 if equal
    */
-  private static int compareTimestamps(String ts1, String ts2) {
+  public static int compareTimestamps(String ts1, String ts2) {
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     try {
       LocalDateTime dt1 = LocalDateTime.parse(ts1, formatter);

@@ -119,8 +119,35 @@ public class wlanUserDataHandler {
           String timestamp = csvData.getLogTime() != null ? csvData.getLogTime() : "";
           
           if (!event.isEmpty()) {
-            userData.addEventWithTime(event, timestamp);
-            logger.debug("Added event for {}: {} at {}", srcUser, event, timestamp);
+            // Create a detailed event description
+            StringBuilder detailedEvent = new StringBuilder();
+            
+            // Add source IP if available
+            if (csvData.getSrcIp() != null && !csvData.getSrcIp().isEmpty()) {
+              detailedEvent.append("Source IP: ").append(csvData.getSrcIp()).append(" ");
+            }
+            
+            // Add destination IP if available
+            if (csvData.getDstIp() != null && !csvData.getDstIp().isEmpty()) {
+              detailedEvent.append("Destination IP: ").append(csvData.getDstIp()).append(" ");
+            }
+            
+            // Add the original event
+            detailedEvent.append(event);
+            
+            // Always add the event regardless of timestamp comparison
+            userData.addEventWithTime(detailedEvent.toString(), timestamp);
+            logger.info("Added event for user {}: {} at {}", srcUser, detailedEvent.toString(), timestamp);
+            
+            // Update latest timestamp for sorting purposes
+            if (userData.getEarliestTimestamp() == null || 
+                userData.getEarliestTimestamp().isEmpty() ||
+                wlanUserData.compareTimestamps(timestamp, userData.getEarliestTimestamp()) > 0) {
+              userData.setEarliestTimestamp(timestamp);
+              logger.debug("Updated latest timestamp for user {} to {}", srcUser, timestamp);
+            }
+          } else {
+            logger.debug("Skipping empty event for user {} at time {}", srcUser, timestamp);
           }
         }
         
