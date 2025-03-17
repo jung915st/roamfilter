@@ -326,7 +326,7 @@ public class wlanUserDataHandler {
    */
   private String getEmailAddress(String username) {
     if (username == null || username.isEmpty()) {
-      return "";
+      return "root@localhost";
     }
     return username + "@localhost";
   }

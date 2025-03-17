@@ -22,7 +22,7 @@ import org.apache.wicket.markup.html.WebMarkupContainer;
 import com.mycom.DataPage;
 import org.wicketstuff.annotation.mount.MountPath;
 import org.json.JSONObject;
-import com.mycom.services.EmailService;
+// import com.mycom.services.EmailService; // Disabled: Email functionality temporarily removed
 
 @MountPath("/home")
 public class HomePage extends BasePage {
@@ -89,20 +89,59 @@ public class HomePage extends BasePage {
     dataForm.add(wlanlistview("wlanlist", wlanUserDataList));
 
     // Add email notification button
-    addNotificationButtons(dataForm, wlanUserDataList, wlanHandler);
+    // DISABLED: Email functionality temporarily disabled
+    // addNotificationButtons(dataForm, wlanUserDataList, wlanHandler);
 
     webMarkupContainer.add(dataForm);
 
     add(webMarkupContainer.setEscapeModelStrings(false));
 
-    // Send email notifications for each WLAN user
-    EmailService emailService = new EmailService("emailConfig.properties");
-    for (wlanUserData user : wlanUserDataList) {
-        if (!emailService.sendEmail(user)) {
-            logger.error("Failed to send email for user: {}", user.getSrcUser());
+    /* 
+    // Email notifications are completely optional and should never crash the page
+    // DISABLED: Email functionality temporarily disabled
+    try {
+      logger.info("Checking for email notifications availability");
+      if (wlanUserDataList != null && !wlanUserDataList.isEmpty()) {
+        try {
+          // Try to load Jakarta Mail classes as a test
+          Class.forName("jakarta.mail.Session");
+          Class.forName("jakarta.mail.Transport");
+            
+          // If we got here, try to initialize the EmailService
+          EmailService emailService = new EmailService("emailConfig.properties");
+          logger.info("Email service created, sending notifications if configured");
+            
+          for (wlanUserData user : wlanUserDataList) {
+            try {
+              boolean sent = emailService.sendEmail(user);
+              if (sent) {
+                logger.info("Notification sent for user: {}", user.getSrcUser());
+              } else {
+                logger.warn("Failed to send notification for user: {}", user.getSrcUser());
+              }
+            } catch (Throwable ex) {
+              // Catch absolutely any exception/error to avoid crashing the page
+              logger.error("Error during notification: {}", ex.getMessage());
+            }
+          }
+        } catch (ClassNotFoundException | NoClassDefFoundError e) {
+          // This is expected if Jakarta Mail is not available, so just log at info level
+          logger.info("Email functionality not available - Jakarta Mail classes not found");
+        } catch (Throwable ex) {
+          // Any other error is unexpected but still shouldn't crash the page
+          logger.error("Unexpected error in email system: {}", ex.getMessage());
         }
+      } else {
+        logger.info("No user data to send notifications for");
+      }
+    } catch (Throwable t) {
+      // Absolutely ensure no exception propagates from here
+      logger.error("Critical error in notification system: {}", t.getMessage());
     }
+    */
 
+    // Log that email functionality is disabled
+    logger.info("Email functionality is temporarily disabled");
   }
 
 	private static ListView<RoamDataModel> datalistview(String markupid, List<RoamDataModel> data) {
@@ -198,7 +237,7 @@ public class HomePage extends BasePage {
 					String srcUserInfoText = "";
 					String dstUserInfoText = "";
 					
-					// Handle source user info
+					// Handle source user info with improved error handling
 					if (model.getSrcUser() != null && !model.getSrcUser().isEmpty()) {
 						if (model.getSrcUserInfo() != null && !model.getSrcUserInfo().isEmpty()) {
 							try {
@@ -206,31 +245,40 @@ public class HomePage extends BasePage {
 								String srcTruename = srcInfo.optString("truename", "");
 								String srcEduNo = srcInfo.optString("edu_no", "");
 								
-								// Get school info for source user
-								if (!srcEduNo.isEmpty()) {
-									List<eduoid> srcSchools = utils.initSchoolInfo(srcEduNo);
-									if (!srcSchools.isEmpty()) {
-										eduoid school = srcSchools.get(0);
-										String srcSchoolInfo = String.format("%s (%s)", 
-											school.getSchoolname(), 
-											school.getCounty());
-										srcUserInfoText = String.format("%s - %s", srcTruename, srcSchoolInfo);
-									} else {
-										srcUserInfoText = String.format("%s - (No school information available)", srcTruename);
-									}
+								if (srcTruename.isEmpty()) {
+									// If truename is empty, show error message
+									srcUserInfoText = String.format("Error processing user info for: %s", model.getSrcUser());
+									logger.warn("Empty truename received for user {}", model.getSrcUser());
 								} else {
-									srcUserInfoText = srcTruename;
+									// Get school info for source user
+									if (!srcEduNo.isEmpty()) {
+										List<eduoid> srcSchools = utils.initSchoolInfo(srcEduNo);
+										if (!srcSchools.isEmpty()) {
+											eduoid school = srcSchools.get(0);
+											String srcSchoolInfo = String.format("%s (%s)", 
+												school.getSchoolname(), 
+												school.getCounty());
+											srcUserInfoText = String.format("%s - %s", srcTruename, srcSchoolInfo);
+										} else {
+											srcUserInfoText = String.format("%s - (No school information available)", srcTruename);
+										}
+									} else {
+										srcUserInfoText = srcTruename;
+									}
 								}
 								
-								logger.info("Processed source user info for {}: {}", model.getSrcUser(), srcUserInfoText);
+								logger.info("Processed source user info for: {}: {}", model.getSrcUser(), srcUserInfoText);
 							} catch (Exception e) {
-								logger.error("Error processing source user info for {}: {}", model.getSrcUser(), e.getMessage());
-								srcUserInfoText = String.format("Error processing user info for %s", model.getSrcUser());
+								logger.error("Error processing source user info for: {}// {}", model.getSrcUser(), e.getMessage());
+								srcUserInfoText = String.format("Error processing user info for: %s", model.getSrcUser());
 							}
 						} else {
 							srcUserInfoText = String.format("No user info found for %s", model.getSrcUser());
 							logger.info("No user info available for source user: {}", model.getSrcUser());
 						}
+					} else {
+						srcUserInfoText = "No source user specified";
+						logger.info("No source user specified in the model");
 					}
 					
 					// Handle destination user info
@@ -307,8 +355,18 @@ public class HomePage extends BasePage {
         logger.info("WLAN Data Summary: {} total events found", eventCount);
     }
 
+    /*
+     * DISABLED: Email functionality temporarily disabled
+     *
     private void addNotificationButtons(StatelessForm<RoamDataModel> dataForm, List<wlanUserData> wlanUserDataList, wlanUserDataHandler wlanHandler) {
         // Implementation of addNotificationButtons method
+    }
+    */
+    
+    // Placeholder for the disabled addNotificationButtons method
+    private void addNotificationButtons(StatelessForm<RoamDataModel> dataForm, List<wlanUserData> wlanUserDataList, wlanUserDataHandler wlanHandler) {
+        // Method temporarily disabled - email functionality removed
+        logger.info("Email notification buttons disabled");
     }
 
 }
