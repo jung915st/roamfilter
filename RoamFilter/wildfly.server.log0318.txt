@@ -1,0 +1,238 @@
+2025-03-18 01:17:08,964 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:17:08,964 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:17:08,964 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:17:08,964 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:17:08,964 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:17:08,971 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:17:08,985 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:17:08,985 INFO  [com.mycom.HomePage] (default task-2) Retrieved 5 roam data records
+2025-03-18 01:17:08,989 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:17:08,990 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:17:08,990 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:17:08,990 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:17:08,991 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:17:09,002 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:17:09,014 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:17:09,016 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:17:09,016 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:17:09,016 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:17:09,016 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:17:09,017 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:17:09,023 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:17:09,034 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:17:11,705 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-18 01:17:11,707 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:17:11,707 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:17:11,707 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:17:11,707 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:17:11,707 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:17:11,714 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:17:11,725 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:17:12,968 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-18 01:17:12,969 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:17:12,969 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:17:12,969 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:17:12,969 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:17:12,969 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:17:12,973 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:17:12,983 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:17:14,289 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 5 CSV records
+2025-03-18 01:17:14,290 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:17:14,290 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:17:14,290 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:17:14,290 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:17:14,290 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:17:14,296 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:17:14,309 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:17:15,597 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 2 CSV records
+2025-03-18 01:17:15,599 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:17:15,599 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:17:15,599 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:17:15,599 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:17:15,599 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:17:15,605 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:17:15,616 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:17:18,900 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-18 01:17:18,900 INFO  [com.mycom.HomePage] (default task-2) Retrieved 16 CSV records
+2025-03-18 01:17:18,900 INFO  [com.mycom.services.EmailService] (default task-2) Initializing EmailService with config file: email.properties
+2025-03-18 01:17:18,900 WARN  [com.mycom.utils.EmailConfig] (default task-2) Email configuration file not found: email.properties
+2025-03-18 01:17:18,900 INFO  [com.mycom.utils.EmailConfig] (default task-2) Using default email configuration
+2025-03-18 01:17:18,900 INFO  [com.mycom.services.EmailService] (default task-2) Email configuration valid with SMTP server localhost:25
+2025-03-18 01:17:18,900 INFO  [com.mycom.services.EmailService] (default task-2) Email service initialized, configured: true
+2025-03-18 01:17:18,900 INFO  [com.mycom.HomePage] (default task-2) Starting wlan user data processing
+2025-03-18 01:17:18,900 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Starting handleWlanUserData processing
+2025-03-18 01:17:18,900 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processing src_user from CSV: king
+2025-03-18 01:17:18,900 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Making API call to lookup user info for username: king
+2025-03-18 01:17:18,901 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sending request to API with body: {"action":"getUserAccount","username":"king"}
+2025-03-18 01:17:18,980 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processed API response for king: {"boe_unit_id":"","truename":"","edu_no":"","username":"king"}
+2025-03-18 01:17:18,980 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-03-13 09:51:44
+2025-03-18 01:17:18,981 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-03-13 09:51:56
+2025-03-18 01:17:18,981 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-03-13 09:51:31
+2025-03-18 01:17:18,981 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processing src_user from CSV: samalaskai
+2025-03-18 01:17:18,981 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Making API call to lookup user info for username: samalaskai
+2025-03-18 01:17:18,981 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sending request to API with body: {"action":"getUserAccount","username":"samalaskai"}
+2025-03-18 01:17:19,018 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processed API response for samalaskai: {"boe_unit_id":"","truename":"楊鎮宇","edu_no":"193625","username":"samalaskai"}
+2025-03-18 01:17:19,019 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user samalaskai: Source IP: 10.255.129.59 Destination IP: 156.59.68.2 hostname=156.59.68.2. Web.Client: HTTP.BROWSER at 2025-03-06 13:35:00
+2025-03-18 01:17:19,019 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user samalaskai: Source IP: 10.255.129.59 Destination IP: 156.59.68.2 hostname=156.59.68.2. Video/Audio: HTTP.Video at 2025-03-06 13:35:00
+2025-03-18 01:17:19,019 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.151.44 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-03-05 10:43:01
+2025-03-18 01:17:19,019 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.151.44 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-03-05 10:43:14
+2025-03-18 01:17:19,019 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-02-11 18:06:14
+2025-03-18 01:17:19,019 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-02-11 18:05:59
+2025-03-18 01:17:19,019 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-02-11 18:06:27
+2025-03-18 01:17:19,020 INFO  [com.mycom.services.EmailService] (default task-2) SIMULATED EMAIL TO: root@localhost | SUBJECT: Incident Report for User: king
+2025-03-18 01:17:19,020 INFO  [com.mycom.services.EmailService] (default task-2) EMAIL CONTENT:
+User Information:
+Username: king
+WLAN User: null
+
+Incident Events:
+2025-03-13 09:51:56: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-03-13 09:51:44: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-03-13 09:51:31: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-03-05 10:43:14: Source IP: 10.255.151.44 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-03-05 10:43:01: Source IP: 10.255.151.44 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-02-11 18:06:27: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-02-11 18:06:14: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-02-11 18:05:59: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+
+2025-03-18 01:17:19,020 INFO  [com.mycom.services.EmailService] (default task-2) SIMULATED EMAIL TO: root@localhost | SUBJECT: Incident Report for User: samalaskai
+2025-03-18 01:17:19,020 INFO  [com.mycom.services.EmailService] (default task-2) EMAIL CONTENT:
+User Information:
+Username: samalaskai
+WLAN User: null
+
+Incident Events:
+2025-03-06 13:35:00: Source IP: 10.255.129.59 Destination IP: 156.59.68.2 hostname=156.59.68.2. Web.Client: HTTP.BROWSER
+2025-03-06 13:35:00: Source IP: 10.255.129.59 Destination IP: 156.59.68.2 hostname=156.59.68.2. Video/Audio: HTTP.Video
+
+2025-03-18 01:17:19,020 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sent 2 email notifications out of 2 users
+2025-03-18 01:17:19,020 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Completed handleWlanUserData processing. Total users processed: 2
+2025-03-18 01:17:19,020 INFO  [com.mycom.HomePage] (default task-2) Sorting 2 wlan user records by timestamp (latest first)
+2025-03-18 01:17:19,020 INFO  [com.mycom.HomePage] (default task-2) Successfully processed wlan user data: 2 records
+2025-03-18 01:17:19,020 INFO  [com.mycom.HomePage] (default task-2) WLAN Data Summary: 2 users found
+2025-03-18 01:17:19,020 INFO  [com.mycom.HomePage] (default task-2) WLAN Data Summary: 10 total events found
+2025-03-18 01:17:19,020 INFO  [com.mycom.HomePage] (default task-2) Email functionality is temporarily disabled
+2025-03-18 01:17:19,028 WARN  [com.mycom.HomePage] (default task-2) Empty truename received for user king
+2025-03-18 01:17:19,028 INFO  [com.mycom.HomePage] (default task-2) Processed source user info for: king: Error processing user info for: king
+2025-03-18 01:17:19,028 INFO  [com.mycom.utils.utils] (default task-2) Looking up school info for ID: 193625
+2025-03-18 01:17:19,077 INFO  [com.mycom.utils.utils] (default task-2) Successfully parsed school info for 1 schools
+2025-03-18 01:17:19,078 INFO  [com.mycom.HomePage] (default task-2) Processed source user info for: samalaskai: 楊鎮宇 - 市立協和國小 ([19]臺中市)
+2025-03-18 01:25:55,135 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:25:55,135 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:25:55,135 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:25:55,135 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:25:55,135 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:25:55,146 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:25:55,157 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:25:55,157 INFO  [com.mycom.HomePage] (default task-2) Retrieved 5 roam data records
+2025-03-18 01:25:55,159 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:25:55,159 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:25:55,160 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:25:55,160 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:25:55,160 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:25:55,167 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:25:55,177 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:25:55,178 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:25:55,178 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:25:55,178 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:25:55,178 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:25:55,178 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:25:55,183 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:25:55,193 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:25:58,000 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-18 01:25:58,002 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:25:58,002 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:25:58,002 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:25:58,002 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:25:58,003 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:25:58,009 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:25:58,019 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:25:59,635 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-18 01:25:59,637 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:25:59,638 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:25:59,638 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:25:59,638 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:25:59,638 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:25:59,646 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:25:59,657 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:26:01,386 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 5 CSV records
+2025-03-18 01:26:01,387 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:26:01,388 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:26:01,388 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:26:01,388 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:26:01,388 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:26:01,395 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:26:01,404 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:26:03,945 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 2 CSV records
+2025-03-18 01:26:03,947 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : usejndi - false
+2025-03-18 01:26:03,947 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbusername - tc_net2
+2025-03-18 01:26:03,947 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : dbpassword - nMOUc]4[MH_hMuJr
+2025-03-18 01:26:03,947 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : connectionstring - jdbc:mysql://140.128.53.69/tcweb_net?useSSL=false
+2025-03-18 01:26:03,947 INFO  [com.mycom.services.DaoManager] (default task-2) DB Properties : jndiurl - 
+2025-03-18 01:26:03,953 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection opened
+2025-03-18 01:26:03,966 INFO  [com.mycom.services.DaoManager] (default task-2) DB Connection closed
+2025-03-18 01:26:07,392 INFO  [com.mycom.services.ApiRequestHandler] (default task-2) Successfully collected 3 CSV records
+2025-03-18 01:26:07,392 INFO  [com.mycom.HomePage] (default task-2) Retrieved 16 CSV records
+2025-03-18 01:26:07,392 INFO  [com.mycom.services.EmailService] (default task-2) Initializing EmailService with config file: email.properties
+2025-03-18 01:26:07,392 WARN  [com.mycom.utils.EmailConfig] (default task-2) Email configuration file not found: email.properties
+2025-03-18 01:26:07,393 INFO  [com.mycom.utils.EmailConfig] (default task-2) Using default email configuration
+2025-03-18 01:26:07,393 INFO  [com.mycom.services.EmailService] (default task-2) Email configuration valid with SMTP server localhost:25
+2025-03-18 01:26:07,393 INFO  [com.mycom.services.EmailService] (default task-2) Email service initialized, configured: true
+2025-03-18 01:26:07,393 INFO  [com.mycom.HomePage] (default task-2) Starting wlan user data processing
+2025-03-18 01:26:07,393 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Starting handleWlanUserData processing
+2025-03-18 01:26:07,393 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processing src_user from CSV: king
+2025-03-18 01:26:07,393 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Making API call to lookup user info for username: king
+2025-03-18 01:26:07,393 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sending request to API with body: {"action":"getUserAccount","username":"king"}
+2025-03-18 01:26:07,456 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processed API response for king: {"boe_unit_id":"","truename":"","edu_no":"","username":"king"}
+2025-03-18 01:26:07,456 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-03-13 09:51:44
+2025-03-18 01:26:07,456 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-03-13 09:51:56
+2025-03-18 01:26:07,456 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-03-13 09:51:31
+2025-03-18 01:26:07,456 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processing src_user from CSV: samalaskai
+2025-03-18 01:26:07,456 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Making API call to lookup user info for username: samalaskai
+2025-03-18 01:26:07,457 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sending request to API with body: {"action":"getUserAccount","username":"samalaskai"}
+2025-03-18 01:26:07,493 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Processed API response for samalaskai: {"boe_unit_id":"","truename":"楊鎮宇","edu_no":"193625","username":"samalaskai"}
+2025-03-18 01:26:07,493 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user samalaskai: Source IP: 10.255.129.59 Destination IP: 156.59.68.2 hostname=156.59.68.2. Web.Client: HTTP.BROWSER at 2025-03-06 13:35:00
+2025-03-18 01:26:07,493 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user samalaskai: Source IP: 10.255.129.59 Destination IP: 156.59.68.2 hostname=156.59.68.2. Video/Audio: HTTP.Video at 2025-03-06 13:35:00
+2025-03-18 01:26:07,493 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.151.44 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-03-05 10:43:01
+2025-03-18 01:26:07,494 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.151.44 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-03-05 10:43:14
+2025-03-18 01:26:07,494 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-02-11 18:06:14
+2025-03-18 01:26:07,494 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-02-11 18:05:59
+2025-03-18 01:26:07,494 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Added event for user king: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER at 2025-02-11 18:06:27
+2025-03-18 01:26:07,494 INFO  [com.mycom.services.EmailService] (default task-2) SIMULATED EMAIL TO: root@localhost | SUBJECT: Incident Report for User: king
+2025-03-18 01:26:07,494 INFO  [com.mycom.services.EmailService] (default task-2) EMAIL CONTENT:
+User Information:
+Username: king
+WLAN User: null
+
+Incident Events:
+2025-03-13 09:51:56: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-03-13 09:51:44: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-03-13 09:51:31: Source IP: 10.255.151.25 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-03-05 10:43:14: Source IP: 10.255.151.44 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-03-05 10:43:01: Source IP: 10.255.151.44 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-02-11 18:06:27: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-02-11 18:06:14: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+2025-02-11 18:05:59: Source IP: 10.255.152.124 Destination IP: 34.227.7.138 hostname=mo.freeindoapp.com. Web.Client: HTTP.BROWSER
+
+2025-03-18 01:26:07,495 INFO  [com.mycom.services.EmailService] (default task-2) SIMULATED EMAIL TO: root@localhost | SUBJECT: Incident Report for User: samalaskai
+2025-03-18 01:26:07,495 INFO  [com.mycom.services.EmailService] (default task-2) EMAIL CONTENT:
+User Information:
+Username: samalaskai
+WLAN User: null
+
+Incident Events:
+2025-03-06 13:35:00: Source IP: 10.255.129.59 Destination IP: 156.59.68.2 hostname=156.59.68.2. Web.Client: HTTP.BROWSER
+2025-03-06 13:35:00: Source IP: 10.255.129.59 Destination IP: 156.59.68.2 hostname=156.59.68.2. Video/Audio: HTTP.Video
+
+2025-03-18 01:26:07,495 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Sent 2 email notifications out of 2 users
+2025-03-18 01:26:07,495 INFO  [com.mycom.services.wlanUserDataHandler] (default task-2) Completed handleWlanUserData processing. Total users processed: 2
+2025-03-18 01:26:07,495 INFO  [com.mycom.HomePage] (default task-2) Sorting 2 wlan user records by timestamp (latest first)
+2025-03-18 01:26:07,495 INFO  [com.mycom.HomePage] (default task-2) Successfully processed wlan user data: 2 records
+2025-03-18 01:26:07,495 INFO  [com.mycom.HomePage] (default task-2) WLAN Data Summary: 2 users found
+2025-03-18 01:26:07,495 INFO  [com.mycom.HomePage] (default task-2) WLAN Data Summary: 10 total events found
+2025-03-18 01:26:07,496 INFO  [com.mycom.HomePage] (default task-2) Email functionality is temporarily disabled
+2025-03-18 01:26:07,500 WARN  [com.mycom.HomePage] (default task-2) Empty truename received for user king
+2025-03-18 01:26:07,500 INFO  [com.mycom.HomePage] (default task-2) Processed source user info for: king: Error processing user info for: king
+2025-03-18 01:26:07,501 INFO  [com.mycom.utils.utils] (default task-2) Looking up school info for ID: 193625
+2025-03-18 01:26:07,553 INFO  [com.mycom.utils.utils] (default task-2) Successfully parsed school info for 1 schools
+2025-03-18 01:26:07,554 INFO  [com.mycom.HomePage] (default task-2) Processed source user info for: samalaskai: 楊鎮宇 - 市立協和國小 ([19]臺中市)
