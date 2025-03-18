@@ -1,28 +1,48 @@
 package com.mycom.utils;
 
-import com.mycom.process.CsvModel;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.mycom.process.CsvModel;
 
 public class csvParser {
     private static final Logger logger = LoggerFactory.getLogger(csvParser.class);
 
     public List<CsvModel> parseCsvResponse(String csvResponse) {
         List<CsvModel> csvModels = new ArrayList<>();
-        if (csvResponse == null || csvResponse.trim().isEmpty()) {
+        
+        if (StringUtils.isEmpty(csvResponse)) {
             logger.warn("Empty CSV response received");
             return csvModels;
         }
+        
+        // Trim the response and check if it's really empty
+        String trimmedResponse = csvResponse.trim();
+        if (trimmedResponse.isEmpty()) {
+            logger.warn("CSV response contains only whitespace");
+            return csvModels;
+        }
+        
+        // Check if we have valid CSV with headers
+        if (!trimmedResponse.contains(",")) {
+            logger.warn("CSV response doesn't contain comma separators: {}", 
+                    trimmedResponse.length() > 50 ? trimmedResponse.substring(0, 50) + "..." : trimmedResponse);
+            return csvModels;
+        }
 
-        try (CSVParser parser = CSVParser.parse(new StringReader(csvResponse),
+        try (CSVParser parser = CSVParser.parse(new StringReader(trimmedResponse),
                 CSVFormat.DEFAULT.withFirstRecordAsHeader().withTrim())) {
 
+            logger.debug("CSV headers found: {}", parser.getHeaderMap().keySet());
+            
             for (CSVRecord record : parser) {
                 try {
                     CsvModel model = new CsvModel();
@@ -54,13 +74,28 @@ public class csvParser {
                     model.setCounter1(getValueOrEmpty(record, "counter1"));
                     model.setDeviceName(getValueOrEmpty(record, "device_name"));
                     
+                    // Log the model for debugging if it has IP addresses
+                    if (StringUtils.isNotEmpty(model.getSrcIp()) || StringUtils.isNotEmpty(model.getDstIp())) {
+                        logger.debug("Parsed CSV record: src_ip={}, dst_ip={}, src_user={}, time={}", 
+                            model.getSrcIp(), model.getDstIp(), model.getSrc_user(), model.getLogTime());
+                    }
+                    
                     csvModels.add(model);
                 } catch (Exception e) {
                     logger.error("Error parsing CSV record: {}", e.getMessage());
                 }
             }
+            
+            logger.info("Successfully parsed {} CSV records", csvModels.size());
         } catch (Exception e) {
             logger.error("Error parsing CSV response: {}", e.getMessage());
+            
+            // Try to log part of the response for debugging
+            if (trimmedResponse.length() > 200) {
+                logger.debug("First 200 chars of CSV response: {}", trimmedResponse.substring(0, 200));
+            } else {
+                logger.debug("Full CSV response: {}", trimmedResponse);
+            }
         }
         
         return csvModels;
@@ -68,8 +103,10 @@ public class csvParser {
 
     private String getValueOrEmpty(CSVRecord record, String column) {
         try {
-            return record.get(column);
+            String value = record.get(column);
+            return value != null ? value.trim() : "";
         } catch (IllegalArgumentException e) {
+            // Column doesn't exist in this record
             return "";
         }
     }
@@ -79,6 +116,8 @@ public class csvParser {
             String value = getValueOrEmpty(record, column);
             return value.isEmpty() ? 0 : Integer.parseInt(value);
         } catch (NumberFormatException e) {
+            // Value couldn't be parsed as int
+            logger.debug("Could not parse value for column '{}' as integer", column);
             return 0;
         }
     }

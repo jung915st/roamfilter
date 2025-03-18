@@ -87,8 +87,8 @@ public class ApiRequestHandler {
     connection.setRequestProperty("Content-Type", "application/json");
     connection.setRequestProperty("Accept", "text/csv");
     connection.setDoOutput(true);
-    connection.setConnectTimeout(30000);
-    connection.setReadTimeout(30000);
+    connection.setConnectTimeout(60000); // Increased timeout to 60 seconds
+    connection.setReadTimeout(60000);    // Increased timeout to 60 seconds
 
     try (var os = connection.getOutputStream()) {
       byte[] input = jsonInputString.getBytes(StandardCharsets.UTF_8);
@@ -144,14 +144,27 @@ public class ApiRequestHandler {
     for (RoamDataModel netflow : netflowList) {
       try {
         String srcip = netflow.getIp_addr();
-        String event = Optional.ofNullable(netflow.getLk_reason())
-            .map(reason -> reason.replaceAll("\\[.*?\\]", "").trim())
-            .orElse("");
+        // Extract the event type from the lk_reason, removing the [IPS] prefix if present
+        String lkReason = netflow.getLk_reason();
+        String event = "";
+        
+        if (StringUtils.isNotEmpty(lkReason)) {
+            // Handle patterns like "[IPS]Malware.Sinkhole"
+            if (lkReason.contains("[IPS]")) {
+                event = lkReason.replace("[IPS]", "").trim();
+                logger.debug("Extracted event '{}' from lk_reason '{}'", event, lkReason);
+            } else {
+                event = lkReason.trim();
+            }
+        }
 
         if (StringUtils.isEmpty(srcip)) {
           logger.warn("Skipping record with empty source IP");
           continue;
         }
+
+        logger.info("Processing netflow record: IP={}, event={}, stime={}, etime={}", 
+                    srcip, event, stime, etime);
 
         // Step 1: Find dst_ip using netflow ip as srcip
         JSONObject step1Request = new JSONObject()
@@ -159,16 +172,32 @@ public class ApiRequestHandler {
             .put("etime", etime)
             .put("type", 1)
             .put("devip", IPS_DEVIP)
-            .put("srcip", srcip)
-            .put("keyword", event)
-            .put("group_id", 0);
+            .put("srcip", srcip);
+            
+        // Only add keyword if event is not empty
+        if (StringUtils.isNotEmpty(event)) {
+            step1Request.put("keyword", event);
+        }
+        step1Request.put("group_id", 0);
         
         logger.debug("Step 1 request for IP {}: {}", srcip, step1Request);
         String step1Response = sendPostRequest(API_BASE_URL, step1Request.toString());
         
         if (StringUtils.isEmpty(step1Response)) {
-          logger.warn("Empty response received for step 1 request");
-          continue;
+          logger.warn("Empty response received for step 1 request for IP: {}", srcip);
+          // Try without keyword if we got an empty response and had a keyword
+          if (StringUtils.isNotEmpty(event)) {
+              logger.info("Retrying step 1 without keyword for IP: {}", srcip);
+              step1Request.remove("keyword");
+              step1Response = sendPostRequest(API_BASE_URL, step1Request.toString());
+              
+              if (StringUtils.isEmpty(step1Response)) {
+                  logger.warn("Empty response received on retry for IP: {}", srcip);
+                  continue;
+              }
+          } else {
+              continue;
+          }
         }
 
         List<CsvModel> step1CsvData = parser.parseCsvResponse(step1Response);
@@ -177,37 +206,39 @@ public class ApiRequestHandler {
           continue;
         }
 
-        // Get the first record after header
-        Optional<String> dstIp = step1CsvData.stream()
-            .map(CsvModel::getDstIp)
-            .filter(StringUtils::isNotEmpty)
-            .findFirst();
+        logger.info("Found {} records in step 1 for srcip: {}", step1CsvData.size(), srcip);
+        
+        // Process all destination IPs from step 1, not just the first one
+        for (CsvModel csvModel : step1CsvData) {
+            String dstIp = csvModel.getDstIp();
+            
+            if (StringUtils.isEmpty(dstIp)) {
+                logger.debug("Skipping record with empty dstIP in step 1 results");
+                continue;
+            }
+            
+            // Step 2: Use dst_ip to find WLAN user information
+            JSONObject step2Request = new JSONObject()
+                .put("stime", stime)
+                .put("etime", etime)
+                .put("type", 1)
+                .put("devip", VDOM_DEVIP)
+                .put("dstip", dstIp)
+                .put("group_id", 0);
 
-        if (dstIp.isEmpty()) {
-          logger.warn("No valid destination IP found for srcip: {}", srcip);
-          continue;
-        }
+            logger.debug("Step 2 request for dstIP {}: {}", dstIp, step2Request);
+            String step2Response = sendPostRequest(API_BASE_URL, step2Request.toString());
 
-        // Step 2: Use dst_ip to find WLAN user information
-        JSONObject step2Request = new JSONObject()
-            .put("stime", stime)
-            .put("etime", etime)
-            .put("type", 1)
-            .put("devip", VDOM_DEVIP)
-            .put("dstip", dstIp.get())
-            .put("group_id", 0);
+            if (StringUtils.isEmpty(step2Response)) {
+              logger.warn("Empty response received for step 2 request for dstIP: {}", dstIp);
+              continue;
+            }
 
-        logger.debug("Step 2 request for dstIP {}: {}", dstIp.get(), step2Request);
-        String step2Response = sendPostRequest(API_BASE_URL, step2Request.toString());
-
-        if (StringUtils.isEmpty(step2Response)) {
-          logger.warn("Empty response received for step 2 request");
-          continue;
-        }
-
-        List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
-        if (!step2CsvData.isEmpty()) {
-          allCsvData.addAll(step2CsvData);
+            List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
+            if (!step2CsvData.isEmpty()) {
+              logger.info("Found {} records in step 2 for dstIP: {}", step2CsvData.size(), dstIp);
+              allCsvData.addAll(step2CsvData);
+            }
         }
       } catch (Exception e) {
         logger.error("Error processing netflow record: {}", e.getMessage(), e);

@@ -44,29 +44,48 @@ public class HomePage extends BasePage {
     htmLabel = new Label("htmLabel");
     webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
 
-    //DataHandler data = new DataHandler();
+    // Fetch roam data from database
     List<RoamDataModel> dataModel = DataHandler.getDataList();
     logger.info("Retrieved {} roam data records", dataModel.size());
+    
+    // Log IP addresses in roam data for debugging
+    for (RoamDataModel model : dataModel) {
+      logger.debug("Roam data record: IP={}, time={}, reason={}", 
+          model.getIp_addr(), model.getS_dt(), model.getLk_reason());
+    }
     
     dataForm = new StatelessForm<RoamDataModel>("dataForm");
     dataForm.setOutputMarkupId(true);
     dataForm.add(datalistview("datalist", dataModel));
 
+    // Get CSV data from the API
     DataHandler handler = new DataHandler();
     List<CsvModel> csvModel = null;
     try {
+      logger.info("Starting CSV data retrieval process");
       csvModel = handler.getCsvData();
-      if (csvModel.isEmpty()) {
+      if (csvModel == null || csvModel.isEmpty()) {
         logger.error("CSV data is empty");
         csvModel = Collections.emptyList();
       } else {
         logger.info("Retrieved {} CSV records", csvModel.size());
+        
+        // Log the first few CSV records for debugging
+        int recordsToLog = Math.min(csvModel.size(), 5);
+        for (int i = 0; i < recordsToLog; i++) {
+          CsvModel record = csvModel.get(i);
+          logger.debug("CSV record {}: src_user={}, src_ip={}, dst_ip={}, time={}, event={}", 
+              i+1, record.getSrc_user(), record.getSrcIp(), record.getDstIp(), 
+              record.getLogTime(), record.getEvent());
+        }
       }
     } catch (Exception e) {
       logger.error("Error getting CSV data", e);
+      csvModel = Collections.emptyList();
     }
     dataForm.add(csvlistview("csvlist", csvModel));
 
+    // Process WLAN user data
     wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
     List<wlanUserData> wlanUserDataList = Collections.emptyList();
     try {
@@ -77,6 +96,14 @@ public class HomePage extends BasePage {
       if (!wlanUserDataList.isEmpty()) {
         logger.info("Sorting {} wlan user records by timestamp (latest first)", wlanUserDataList.size());
         Collections.sort(wlanUserDataList, wlanUserData.getTimestampComparator());
+        
+        // Log the first few WLAN user records for debugging
+        int recordsToLog = Math.min(wlanUserDataList.size(), 5);
+        for (int i = 0; i < recordsToLog; i++) {
+          wlanUserData user = wlanUserDataList.get(i);
+          logger.debug("WLAN user {}: srcUser={}, latest timestamp={}, event count={}", 
+              i+1, user.getSrcUser(), user.getEarliestTimestamp(), user.getEventTimeMap().size());
+        }
       }
       
       logger.info("Successfully processed wlan user data: {} records", wlanUserDataList.size());
@@ -161,7 +188,7 @@ public class HomePage extends BasePage {
 				Label flow = new Label("flow", model.getFlow());
 				Label wlan_user = new Label("wlan_user", model.getWlan_user());
 				Label ldt = new Label("l_dt", model.getL_dt());
-				Label log = new Label("log", model.getLog().toString());
+				Label log = new Label("log", model.getLog() != null ? model.getLog().toString() : "");
 				listItem.add(uid);
 				listItem.add(unitname);
 				listItem.add(ip);
@@ -185,21 +212,29 @@ public class HomePage extends BasePage {
 			@Override
 			protected void populateItem(ListItem<CsvModel> listItem) {
 				CsvModel model = listItem.getModelObject();
-				logger.trace("Populating CSV data item for src_user: {}", model.getSrc_user());
-				Label src_user = new Label("src_user", model.getSrc_user());
-				//Label dst_user = new Label("dst_user", model.getDst_user());
-				Label src_ip = new Label("src_ip", model.getSrcIp());
-				Label dst_ip = new Label("dst_ip", model.getDstIp());
-				Label time = new Label("log_time", model.getLogTime());
-				Label event = new Label("event", model.getEvent());
+				
+				// Create safe display values, using empty string for nulls
+				String srcUser = model.getSrc_user() != null ? model.getSrc_user() : "";
+				String srcIp = model.getSrcIp() != null ? model.getSrcIp() : "";
+				String dstIp = model.getDstIp() != null ? model.getDstIp() : "";
+				String logTime = model.getLogTime() != null ? model.getLogTime() : "";
+				String event = model.getEvent() != null ? model.getEvent() : "";
+				
+				logger.trace("Populating CSV data item: src_user={}, src_ip={}, dst_ip={}, time={}", 
+				    srcUser, srcIp, dstIp, logTime);
+				
+				// Create and add labels
+				Label src_user = new Label("src_user", srcUser);
+				Label src_ip = new Label("src_ip", srcIp);
+				Label dst_ip = new Label("dst_ip", dstIp);
+				Label time = new Label("log_time", logTime);
+				Label eventLabel = new Label("event", event);
 
 				listItem.add(src_user);
-				//listItem.add(dst_user);
 				listItem.add(src_ip);
 				listItem.add(dst_ip);
 				listItem.add(time);
-				listItem.add(event);
-
+				listItem.add(eventLabel);
 			}
 		};
 	}
@@ -327,7 +362,7 @@ public class HomePage extends BasePage {
 					listItem.add(srcUserInfo);
 					//listItem.add(dstUserInfo);
 					
-					logger.debug("Rendered user info - src: {}, dst: {}", srcUserInfoText, dstUserInfoText);
+					logger.debug("Rendered user info - src: {}", srcUserInfoText);
 				} catch (Exception e) {
 					logger.error("Error in wlanlistview: {}", e.getMessage(), e);
 					listItem.add(new Label("srcUserInfo", "Error processing user information"));
@@ -345,14 +380,31 @@ public class HomePage extends BasePage {
      * Simple logging method to capture basic wlan user statistics
      */
     private void logWlanData(List<wlanUserData> users) {
+        if (users == null || users.isEmpty()) {
+            logger.warn("WLAN Data Summary: No users found");
+            return;
+        }
+        
         logger.info("WLAN Data Summary: {} users found", users.size());
         
         int eventCount = 0;
-        for (wlanUserData user : users) {
+        StringBuilder userSummary = new StringBuilder("WLAN Users: ");
+        for (int i = 0; i < Math.min(users.size(), 5); i++) {
+            wlanUserData user = users.get(i);
             eventCount += user.getEventTimeMap().size();
+            userSummary.append(user.getSrcUser() != null ? user.getSrcUser() : "[null]")
+                      .append("(").append(user.getEventTimeMap().size()).append(" events)");
+            if (i < Math.min(users.size(), 5) - 1) {
+                userSummary.append(", ");
+            }
+        }
+        
+        if (users.size() > 5) {
+            userSummary.append(", and ").append(users.size() - 5).append(" more");
         }
         
         logger.info("WLAN Data Summary: {} total events found", eventCount);
+        logger.info(userSummary.toString());
     }
 
     /*

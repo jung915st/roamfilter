@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,12 +49,33 @@ public class wlanUserDataHandler {
     // Maps to track user information
     Map<String, String> userInfoMap = new HashMap<>();     // username -> userInfo JSON
     Map<String, wlanUserData> userDataMap = new HashMap<>(); // username -> wlanUserData object
+    // Map to track IP addresses and usernames
+    Map<String, String> ipToUsernameMap = new HashMap<>(); // IP -> username
 
-    // First process any wlan_users from roamDataList
+    // First process any wlan_users from roamDataList and map IPs to usernames if available
     if (roamDataList != null && !roamDataList.isEmpty()) {
+      logger.info("Processing {} roam data records for user information", roamDataList.size());
+      
       for (RoamDataModel roamData : roamDataList) {
-        if (roamData.getWlan_user() != null && !roamData.getWlan_user().isEmpty()) {
-          String username = roamData.getWlan_user();
+        String ipAddr = roamData.getIp_addr();
+        String username = roamData.getWlan_user();
+        String timestamp = roamData.getS_dt();
+        String reason = roamData.getLk_reason();
+        
+        logger.debug("Processing roam data record: IP={}, user={}, time={}, reason={}", 
+            ipAddr, username, timestamp, reason);
+        
+        // Map IP to username for later use with CSV data
+        if (StringUtils.isNotEmpty(ipAddr)) {
+          // Convert internal IP format (120.109.x.y) to the format used in CSV (10.255.x.y)
+          String mappedIp = mapInternalToExternalIP(ipAddr);
+          if (StringUtils.isNotEmpty(username)) {
+            ipToUsernameMap.put(mappedIp, username);
+            logger.debug("Mapped IP {} to username {}", mappedIp, username);
+          }
+        }
+        
+        if (StringUtils.isNotEmpty(username)) {
           logger.info("Processing wlan_user: {}", username);
           
           // Only lookup API info if not already processed
@@ -76,24 +98,46 @@ public class wlanUserDataHandler {
           });
           
           // Add event with timestamp if it exists
-          String event = roamData.getLk_reason() != null ? roamData.getLk_reason() : "";
-          String timestamp = roamData.getS_dt() != null ? roamData.getS_dt() : "";
+          String event = reason != null ? reason : "";
           
-          if (!event.isEmpty()) {
+          if (!event.isEmpty() && StringUtils.isNotEmpty(timestamp)) {
             userData.addEventWithTime(event, timestamp);
             logger.debug("Added event for {}: {} at {}", username, event, timestamp);
+            
+            // Update latest timestamp for sorting purposes
+            if (userData.getEarliestTimestamp() == null || 
+                userData.getEarliestTimestamp().isEmpty() ||
+                wlanUserData.compareTimestamps(timestamp, userData.getEarliestTimestamp()) > 0) {
+              userData.setEarliestTimestamp(timestamp);
+              logger.debug("Updated timestamp for user {} to {}", username, timestamp);
+            }
           }
         }
       }
     }
 
-    // Process all users from csvDataList
+    // Process all records from csvDataList
     if (csvDataList != null && !csvDataList.isEmpty()) {
+      logger.info("Processing {} CSV records", csvDataList.size());
+      
       for (CsvModel csvData : csvDataList) {
+        // Process source user/IP
+        String srcIp = csvData.getSrcIp();
+        String srcUser = csvData.getSrc_user();
+        String logTime = csvData.getLogTime();
+        String event = csvData.getEvent();
+        
+        logger.debug("Processing CSV record: src_user={}, src_ip={}, dst_ip={}, time={}", 
+            srcUser, srcIp, csvData.getDstIp(), logTime);
+        
+        // If we have an IP but no username, check our IP to username map
+        if (StringUtils.isEmpty(srcUser) && StringUtils.isNotEmpty(srcIp) && ipToUsernameMap.containsKey(srcIp)) {
+          srcUser = ipToUsernameMap.get(srcIp);
+          logger.info("Found username {} for IP {} from IP mapping", srcUser, srcIp);
+        }
+        
         // Process source user
-        if (csvData.getSrc_user() != null && !csvData.getSrc_user().isEmpty()) {
-          String srcUser = csvData.getSrc_user();
-          
+        if (StringUtils.isNotEmpty(srcUser)) {
           // Only lookup API info if not already processed
           if (!userInfoMap.containsKey(srcUser)) {
             logger.info("Processing src_user from CSV: {}", srcUser);
@@ -106,53 +150,82 @@ public class wlanUserDataHandler {
             }
           }
           
+          // Make final copies of variables for use in lambda
+          final String finalSrcUser = srcUser;
+          
           // Get or create wlanUserData for this user
-          wlanUserData userData = userDataMap.computeIfAbsent(srcUser, k -> {
+          wlanUserData userData = userDataMap.computeIfAbsent(finalSrcUser, k -> {
             wlanUserData newData = new wlanUserData();
-            newData.setSrcUser(srcUser);
-            newData.setSrcUserInfo(userInfoMap.get(srcUser));
+            newData.setSrcUser(finalSrcUser);
+            newData.setSrcUserInfo(userInfoMap.get(finalSrcUser));
             return newData;
           });
           
-          // Add event with timestamp if it exists
-          String event = csvData.getEvent() != null ? csvData.getEvent() : "";
-          String timestamp = csvData.getLogTime() != null ? csvData.getLogTime() : "";
-          
-          if (!event.isEmpty()) {
+          // Add event with timestamp if available
+          if (StringUtils.isNotEmpty(event) && StringUtils.isNotEmpty(logTime)) {
             // Create a detailed event description
             StringBuilder detailedEvent = new StringBuilder();
             
             // Add source IP if available
-            if (csvData.getSrcIp() != null && !csvData.getSrcIp().isEmpty()) {
-              detailedEvent.append("Source IP: ").append(csvData.getSrcIp()).append(" ");
+            if (StringUtils.isNotEmpty(srcIp)) {
+              detailedEvent.append("Source IP: ").append(srcIp).append(" ");
             }
             
             // Add destination IP if available
-            if (csvData.getDstIp() != null && !csvData.getDstIp().isEmpty()) {
+            if (StringUtils.isNotEmpty(csvData.getDstIp())) {
               detailedEvent.append("Destination IP: ").append(csvData.getDstIp()).append(" ");
             }
             
             // Add the original event
             detailedEvent.append(event);
             
-            // Always add the event regardless of timestamp comparison
-            userData.addEventWithTime(detailedEvent.toString(), timestamp);
-            logger.info("Added event for user {}: {} at {}", srcUser, detailedEvent.toString(), timestamp);
+            // Add the event with timestamp
+            userData.addEventWithTime(detailedEvent.toString(), logTime);
+            logger.info("Added event for user {}: {} at {}", srcUser, detailedEvent.toString(), logTime);
             
             // Update latest timestamp for sorting purposes
             if (userData.getEarliestTimestamp() == null || 
                 userData.getEarliestTimestamp().isEmpty() ||
-                wlanUserData.compareTimestamps(timestamp, userData.getEarliestTimestamp()) > 0) {
-              userData.setEarliestTimestamp(timestamp);
-              logger.debug("Updated latest timestamp for user {} to {}", srcUser, timestamp);
+                wlanUserData.compareTimestamps(logTime, userData.getEarliestTimestamp()) > 0) {
+              userData.setEarliestTimestamp(logTime);
+              logger.debug("Updated timestamp for user {} to {}", srcUser, logTime);
             }
           } else {
-            logger.debug("Skipping empty event for user {} at time {}", srcUser, timestamp);
+            logger.debug("Skipping empty event or missing timestamp for user {}", srcUser);
+          }
+        } else if (StringUtils.isNotEmpty(srcIp)) {
+          // If we don't have a username but have a source IP, create a placeholder entry
+          String placeholderId = "ip-" + srcIp;
+          wlanUserData userData = userDataMap.computeIfAbsent(placeholderId, k -> {
+            wlanUserData newData = new wlanUserData();
+            newData.setSrcUser(srcIp); // Use IP as username
+            return newData;
+          });
+          
+          // Add the event if we have one
+          if (StringUtils.isNotEmpty(event) && StringUtils.isNotEmpty(logTime)) {
+            StringBuilder detailedEvent = new StringBuilder();
+            detailedEvent.append("Source IP: ").append(srcIp).append(" ");
+            
+            if (StringUtils.isNotEmpty(csvData.getDstIp())) {
+              detailedEvent.append("Destination IP: ").append(csvData.getDstIp()).append(" ");
+            }
+            
+            detailedEvent.append(event);
+            
+            userData.addEventWithTime(detailedEvent.toString(), logTime);
+            logger.info("Added event for IP {}: {} at {}", srcIp, detailedEvent.toString(), logTime);
+            
+            if (userData.getEarliestTimestamp() == null || 
+                userData.getEarliestTimestamp().isEmpty() ||
+                wlanUserData.compareTimestamps(logTime, userData.getEarliestTimestamp()) > 0) {
+              userData.setEarliestTimestamp(logTime);
+            }
           }
         }
         
-        // Process destination user
-        if (csvData.getDst_user() != null && !csvData.getDst_user().isEmpty()) {
+        // Process destination user (much simpler as it's less important)
+        if (StringUtils.isNotEmpty(csvData.getDst_user())) {
           String dstUser = csvData.getDst_user();
           
           // Only lookup API info if not already processed
@@ -176,12 +249,9 @@ public class wlanUserDataHandler {
           });
           
           // Add event with timestamp if it exists
-          String event = csvData.getEvent() != null ? csvData.getEvent() : "";
-          String timestamp = csvData.getLogTime() != null ? csvData.getLogTime() : "";
-          
-          if (!event.isEmpty()) {
-            userData.addEventWithTime(event, timestamp);
-            logger.debug("Added event for {}: {} at {}", dstUser, event, timestamp);
+          if (StringUtils.isNotEmpty(event) && StringUtils.isNotEmpty(logTime)) {
+            userData.addEventWithTime(event, logTime);
+            logger.debug("Added event for {}: {} at {}", dstUser, event, logTime);
           }
         }
       }
@@ -197,6 +267,29 @@ public class wlanUserDataHandler {
 
     logger.info("Completed handleWlanUserData processing. Total users processed: {}", wlanUsers.size());
     return wlanUsers;
+  }
+
+  /**
+   * Maps internal IP (120.109.x.y) to external IP format (10.255.x.y) used in CSV records
+   * @param internalIp The internal IP from netflow records
+   * @return The mapped external IP if matching pattern, otherwise the original IP
+   */
+  private String mapInternalToExternalIP(String internalIp) {
+    if (StringUtils.isEmpty(internalIp)) {
+      return internalIp;
+    }
+    
+    // Map 120.109.251.113 pattern to 10.255.x.y pattern
+    if (internalIp.startsWith("120.109.")) {
+      String[] parts = internalIp.split("\\.");
+      if (parts.length == 4) {
+        // Map IP based on pattern - this is a simplified example, adjust as needed
+        return "10.255." + parts[2] + "." + parts[3];
+      }
+    }
+    
+    // If not matching our pattern, return as is
+    return internalIp;
   }
 
   /**

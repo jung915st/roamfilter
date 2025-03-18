@@ -1,16 +1,15 @@
 package com.mycom.process;
 
-import com.mycom.services.ApiRequestHandler;
-import com.mycom.services.DaoManager;
-import com.mycom.utils.csvParser;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import com.mycom.process.RoamDataModel;
-import com.mycom.process.CsvModel;
+
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.mycom.services.ApiRequestHandler;
+import com.mycom.services.DaoManager;
 
 public class DataHandler {
   private static final Logger logger = LoggerFactory.getLogger(DataHandler.class);
@@ -59,6 +58,9 @@ public class DataHandler {
     }
 
     List<CsvModel> allCsvData = new ArrayList<>();
+    int processedRecords = 0;
+    int successfulRecords = 0;
+    
     for (RoamDataModel raw : data) {
       String stime = raw.getS_dt();
       String etime = null;
@@ -68,16 +70,50 @@ public class DataHandler {
         continue;
       }
       
+      // Log each record we're processing, particularly noting IPs of interest
+      logger.info("Processing netflow record: ID={}, IP={}, reason={}, time={}", 
+          raw.getLk_pid_id(), raw.getIp_addr(), raw.getLk_reason(), stime);
+      
+      processedRecords++;
+      
       try {
-        etime = requestHandler.addSecondsToTime(stime, 50);
+        // Add 60 seconds instead of 50 to ensure we capture all relevant events
+        etime = requestHandler.addSecondsToTime(stime, 60);
+        if (etime == null) {
+          logger.error("Failed to calculate end time for start time: {}", stime);
+          continue;
+        }
+        
         List<CsvModel> recordData = requestHandler.retrieveCsvData(stime, etime);
         if (recordData != null && !recordData.isEmpty()) {
           allCsvData.addAll(recordData);
+          successfulRecords++;
+          logger.info("Successfully retrieved {} CSV records for IP={}", 
+              recordData.size(), raw.getIp_addr());
+        } else {
+          logger.warn("No CSV data found for IP={}, reason={}, time={}", 
+              raw.getIp_addr(), raw.getLk_reason(), stime);
+          
+          // If we failed with the 60 second window, try with a larger window (5 minutes)
+          logger.info("Retrying with a 5-minute window for IP={}", raw.getIp_addr());
+          String etimeExtended = requestHandler.addSecondsToTime(stime, 300);
+          if (etimeExtended != null) {
+            List<CsvModel> extendedData = requestHandler.retrieveCsvData(stime, etimeExtended);
+            if (extendedData != null && !extendedData.isEmpty()) {
+              allCsvData.addAll(extendedData);
+              successfulRecords++;
+              logger.info("Successfully retrieved {} CSV records with extended window for IP={}", 
+                  extendedData.size(), raw.getIp_addr());
+            }
+          }
         }
       } catch (Exception e) {
         logger.error("Error processing record {}: {}", raw.getLk_pid_id(), e.getMessage());
       }
     }
+    
+    logger.info("CSV data processing complete: {} records processed, {} successful, {} CSV records retrieved", 
+        processedRecords, successfulRecords, allCsvData.size());
     
     this.csvData = allCsvData;
     return allCsvData;
@@ -101,16 +137,28 @@ public class DataHandler {
       }
       
       try {
-        String etime = requestHandler.addSecondsToTime(stime, 50);
+        String etime = requestHandler.addSecondsToTime(stime, 60); // Increased from 50 to 60 seconds
+        if (etime == null) {
+          logger.error("Failed to calculate end time for record {}", raw.getLk_pid_id());
+          continue;
+        }
+        
+        logger.info("Retrieving API data for IP={}, time={}", raw.getIp_addr(), stime);
         List<CsvModel> apiData = requestHandler.retrieveCsvData(stime, etime);
         if (apiData != null && !apiData.isEmpty()) {
           allApiData.addAll(apiData);
+          logger.info("Successfully retrieved {} API records for IP={}", 
+              apiData.size(), raw.getIp_addr());
+        } else {
+          logger.warn("No API data found for IP={}, reason={}, time={}", 
+              raw.getIp_addr(), raw.getLk_reason(), stime);
         }
       } catch (Exception e) {
         logger.error("Error retrieving API data for record {}: {}", raw.getLk_pid_id(), e.getMessage());
       }
     }
     
+    logger.info("Total API data records retrieved: {}", allApiData.size());
     return allApiData;
   }
 }
