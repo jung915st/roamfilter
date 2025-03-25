@@ -67,11 +67,19 @@ public class wlanUserDataHandler {
         
         // Map IP to username for later use with CSV data
         if (StringUtils.isNotEmpty(ipAddr)) {
+          // IP mapping functionality disabled
+          /*
           // Convert internal IP format (120.109.x.y) to the format used in CSV (10.255.x.y)
           String mappedIp = mapInternalToExternalIP(ipAddr);
           if (StringUtils.isNotEmpty(username)) {
             ipToUsernameMap.put(mappedIp, username);
             logger.debug("Mapped IP {} to username {}", mappedIp, username);
+          }
+          */
+          // Use original IP without mapping
+          if (StringUtils.isNotEmpty(username)) {
+            ipToUsernameMap.put(ipAddr, username);
+            logger.debug("Associated IP {} with username {}", ipAddr, username);
           }
         }
         
@@ -275,6 +283,10 @@ public class wlanUserDataHandler {
    * @return The mapped external IP if matching pattern, otherwise the original IP
    */
   private String mapInternalToExternalIP(String internalIp) {
+    // Functionality disabled - return original IP without mapping
+    return internalIp;
+    
+    /* Original implementation:
     if (StringUtils.isEmpty(internalIp)) {
       return internalIp;
     }
@@ -290,6 +302,7 @@ public class wlanUserDataHandler {
     
     // If not matching our pattern, return as is
     return internalIp;
+    */
   }
 
   /**
