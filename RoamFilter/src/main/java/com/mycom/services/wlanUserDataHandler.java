@@ -19,22 +19,26 @@ import org.slf4j.LoggerFactory;
 import com.mycom.process.CsvModel;
 import com.mycom.process.RoamDataModel;
 import com.mycom.process.wlanUserData;
+import com.mycom.dao.WlanUserDataDao;
 
 public class wlanUserDataHandler {
   private static final Logger logger = LoggerFactory.getLogger(wlanUserDataHandler.class);
   private final EmailService emailService;
   private boolean sendEmailNotifications = false;
+  private final WlanUserDataDao wlanUserDataDao;
 
   public wlanUserDataHandler() {
     // Initialize email service with default config
     this.emailService = new EmailService("email.properties");
     this.sendEmailNotifications = true;
+    this.wlanUserDataDao = new WlanUserDataDao("db.properties");
   }
 
   public wlanUserDataHandler(String emailConfigFile, boolean enableEmails) {
     // Initialize email service with custom config
     this.emailService = new EmailService(emailConfigFile);
     this.sendEmailNotifications = enableEmails;
+    this.wlanUserDataDao = new WlanUserDataDao("db.properties");
   }
 
   public List<wlanUserData> handleWlanUserData(List<RoamDataModel> roamDataList,
@@ -134,9 +138,10 @@ public class wlanUserDataHandler {
         String srcUser = csvData.getSrc_user();
         String logTime = csvData.getLogTime();
         String event = csvData.getEvent();
+        String srcMac = csvData.getSrcMac(); // Extract MAC address
         
-        logger.debug("Processing CSV record: src_user={}, src_ip={}, dst_ip={}, time={}", 
-            srcUser, srcIp, csvData.getDstIp(), logTime);
+        logger.debug("Processing CSV record: src_user={}, src_ip={}, dst_ip={}, mac={}, time={}", 
+            srcUser, srcIp, csvData.getDstIp(), srcMac, logTime);
         
         // If we have an IP but no username, check our IP to username map
         if (StringUtils.isEmpty(srcUser) && StringUtils.isNotEmpty(srcIp) && ipToUsernameMap.containsKey(srcIp)) {
@@ -160,14 +165,27 @@ public class wlanUserDataHandler {
           
           // Make final copies of variables for use in lambda
           final String finalSrcUser = srcUser;
+          final String finalSrcMac = srcMac;
           
           // Get or create wlanUserData for this user
           wlanUserData userData = userDataMap.computeIfAbsent(finalSrcUser, k -> {
             wlanUserData newData = new wlanUserData();
             newData.setSrcUser(finalSrcUser);
             newData.setSrcUserInfo(userInfoMap.get(finalSrcUser));
+            // Set MAC address if available
+            if (StringUtils.isNotEmpty(finalSrcMac)) {
+              newData.setMacAddress(finalSrcMac);
+              logger.info("Setting MAC address {} for user {}", finalSrcMac, finalSrcUser);
+            }
             return newData;
           });
+          
+          // Update MAC address if it's not already set and this record has one
+          if ((userData.getMacAddress() == null || userData.getMacAddress().isEmpty()) && 
+              StringUtils.isNotEmpty(srcMac)) {
+            userData.setMacAddress(srcMac);
+            logger.info("Updated MAC address to {} for user {}", srcMac, srcUser);
+          }
           
           // Add event with timestamp if available
           if (StringUtils.isNotEmpty(event) && StringUtils.isNotEmpty(logTime)) {
@@ -182,6 +200,11 @@ public class wlanUserDataHandler {
             // Add destination IP if available
             if (StringUtils.isNotEmpty(csvData.getDstIp())) {
               detailedEvent.append("Destination IP: ").append(csvData.getDstIp()).append(" ");
+            }
+            
+            // Add MAC address if available
+            if (StringUtils.isNotEmpty(srcMac)) {
+              detailedEvent.append("MAC: ").append(srcMac).append(" ");
             }
             
             // Add the original event
@@ -204,11 +227,27 @@ public class wlanUserDataHandler {
         } else if (StringUtils.isNotEmpty(srcIp)) {
           // If we don't have a username but have a source IP, create a placeholder entry
           String placeholderId = "ip-" + srcIp;
+          
+          // Make final copy of MAC for lambda
+          final String finalSrcMac = srcMac;
+          
           wlanUserData userData = userDataMap.computeIfAbsent(placeholderId, k -> {
             wlanUserData newData = new wlanUserData();
             newData.setSrcUser(srcIp); // Use IP as username
+            // Set MAC address if available for IP-based entries too
+            if (StringUtils.isNotEmpty(finalSrcMac)) {
+              newData.setMacAddress(finalSrcMac);
+              logger.info("Setting MAC address {} for IP {}", finalSrcMac, srcIp);
+            }
             return newData;
           });
+          
+          // Update MAC address if needed
+          if ((userData.getMacAddress() == null || userData.getMacAddress().isEmpty()) && 
+              StringUtils.isNotEmpty(srcMac)) {
+            userData.setMacAddress(srcMac);
+            logger.info("Updated MAC address to {} for IP {}", srcMac, srcIp);
+          }
           
           // Add the event if we have one
           if (StringUtils.isNotEmpty(event) && StringUtils.isNotEmpty(logTime)) {
@@ -217,6 +256,11 @@ public class wlanUserDataHandler {
             
             if (StringUtils.isNotEmpty(csvData.getDstIp())) {
               detailedEvent.append("Destination IP: ").append(csvData.getDstIp()).append(" ");
+            }
+            
+            // Add MAC address to event if available
+            if (StringUtils.isNotEmpty(srcMac)) {
+              detailedEvent.append("MAC: ").append(srcMac).append(" ");
             }
             
             detailedEvent.append(event);
@@ -267,6 +311,18 @@ public class wlanUserDataHandler {
 
     // Create list from the user map values
     wlanUsers.addAll(userDataMap.values());
+
+    // Save processed data to the database
+    logger.info("Attempting to save/update {} wlan user records to the database.", wlanUsers.size());
+    for (wlanUserData user : wlanUsers) {
+        try {
+            wlanUserDataDao.saveOrUpdateWlanUserData(user);
+        } catch (Exception e) {
+            logger.error("Failed to save user data for identifier {}: {}", user.getSrcUser(), e.getMessage(), e);
+            // Decide if you want to stop processing or continue with others
+        }
+    }
+    logger.info("Finished saving/updating wlan user records to the database.");
 
     // Send email notifications if enabled
     if (sendEmailNotifications && !wlanUsers.isEmpty()) {

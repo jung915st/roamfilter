@@ -23,6 +23,7 @@
 	<groupId>com.mycom</groupId>
 	<artifactId>RoamFilter</artifactId>
 	<packaging>war</packaging>
+	<version>0.3.3</version>
 	<build>
 		<resources>
 			<resource>
@@ -372,6 +373,13 @@
 			<version>2.1.0</version>
 		</dependency>
 
+		<!-- Added MariaDB JDBC Driver -->
+		<dependency>
+			<groupId>org.mariadb.jdbc</groupId>
+			<artifactId>mariadb-java-client</artifactId>
+			<version>3.1.4</version> <!-- Use a recent stable version -->
+		</dependency>
+
 	</dependencies>
 	<!--
 		<organization>
@@ -401,7 +409,6 @@
 	</properties>
 
 
-	<version>0.3.1</version>
 
 	<repositories>
 		<repository>

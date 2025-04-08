@@ -1,10 +1,62 @@
-version: '3.4'
-
+version: '3.8'
 services:
-  roamfilter:
-    image: roamfilter
+  wildfly:
+    container_name: wildfly
     build:
-      context: .
-      dockerfile: ./Dockerfile
+      context: ./
+      target: builder
+      args:
+        - JBOSS_CORE_THREAD=4096
+        - JBOSS_QUEUE_LENGTH=512
+        - JBOSS_MAX_CON_REQ=32768
+        - JBOSS_REQ_QUEUE_SIZE=512
+    restart: always
+    #logging:
+    #  driver: json-file
+    #  options:
+    #    max-size: 128m
+    #    max-file: 10
+    volumes:
+      - ${PWD}/war:/opt/jboss/wildfly/standalone/deployments
+      - ${PWD}/settings:/opt/settings
+      - ${PWD}/log:/opt/jboss/wildfly/standalone/log
+    environment:
+      - LANG=en_US.UTF-8
+      - LC_ALL=en_US.UTF-8
+      - JAVA_OPTS=-Xms128m -Xmx1024m
+      - DB_HOST=mariadb
+      - DB_PORT=3306
+      - DB_NAME=wlanUserData
+      - DB_USER=wildfly_user
+      - DB_PASSWORD=wildfly_password
     ports:
-      - 3000:3000
+      - "8081:8080"
+      - "9991:9990"
+    depends_on:
+      - mariadb
+    networks:
+      - test
+
+  mariadb:
+    image: mariadb:10.6
+    container_name: mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: root_password
+      MARIADB_DATABASE: wlanUserData
+      MARIADB_USER: wildfly_user
+      MARIADB_PASSWORD: wildfly_password
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./sql/init:/docker-entrypoint-initdb.d
+    ports:
+      - "3307:3306"
+    networks:
+      - test
+
+volumes:
+  mariadb_data:
+
+networks:
+  test:
+    name: test

@@ -180,7 +180,9 @@ public class ApiRequestHandler {
         }
         step1Request.put("group_id", 0);
         
-        logger.debug("Step 1 request for IP {}: {}", srcip, step1Request);
+        logger.info("Step 1 request for IP {}: {}", srcip, step1Request);
+        logger.info("Step 1 request string: {}", step1Request);
+
         String step1Response = sendPostRequest(API_BASE_URL, step1Request.toString());
         
         if (StringUtils.isEmpty(step1Response)) {
@@ -195,6 +197,7 @@ public class ApiRequestHandler {
                   logger.warn("Empty response received on retry for IP: {}", srcip);
                   continue;
               }
+              logger.info("Step 1 response string: {}", step1Response);
           } else {
               continue;
           }
@@ -207,7 +210,7 @@ public class ApiRequestHandler {
         }
 
         logger.info("Found {} records in step 1 for srcip: {}", step1CsvData.size(), srcip);
-        
+        logger.info("Step 1 CSV data: {}", step1CsvData);
         // Process all destination IPs from step 1, not just the first one
         for (CsvModel csvModel : step1CsvData) {
             String dstIp = csvModel.getDstIp();
@@ -227,17 +230,22 @@ public class ApiRequestHandler {
                 .put("group_id", 0);
 
             logger.debug("Step 2 request for dstIP {}: {}", dstIp, step2Request);
+            logger.info("Step 2 request string: {}", step2Request);
+            
             String step2Response = sendPostRequest(API_BASE_URL, step2Request.toString());
 
             if (StringUtils.isEmpty(step2Response)) {
               logger.warn("Empty response received for step 2 request for dstIP: {}", dstIp);
               continue;
             }
-
+            logger.info("Step 2 response string: {}", step2Response);
             List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
             if (!step2CsvData.isEmpty()) {
               logger.info("Found {} records in step 2 for dstIP: {}", step2CsvData.size(), dstIp);
               allCsvData.addAll(step2CsvData);
+              
+              logger.info("step2CsvData: {}", step2CsvData);
+              logger.info("All CSV data: {}", allCsvData);
             }
         }
       } catch (Exception e) {

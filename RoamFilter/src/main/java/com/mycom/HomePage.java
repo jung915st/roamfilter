@@ -251,6 +251,9 @@ public class HomePage extends BasePage {
 				Label srcUser = new Label("srcUser", model.getSrcUser() != null ? model.getSrcUser() : "");
 				//Label dstUser = new Label("dstUser", model.getDstUser() != null ? model.getDstUser() : "");
 				
+				// Create a label for MAC address
+				Label macAddress = new Label("macAddress", model.getMacAddress() != null ? model.getMacAddress() : "");
+				
 				// Create event list HTML
 				StringBuilder eventsHtml = new StringBuilder("<ul class=\"event-list\">");
 				List<String> formattedEvents = model.getFormattedEventTimeList();
@@ -371,6 +374,7 @@ public class HomePage extends BasePage {
 				
 				listItem.add(srcUser);
 				//listItem.add(dstUser);
+				listItem.add(macAddress); // Add the MAC address label
 				listItem.add(event);
 			}
 		};

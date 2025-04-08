@@ -82,6 +82,10 @@
                 <div wicket:id="dstUserInfo" class="user-detail"></div>
               </div>
               -->
+              <div class="user-info">
+                <span class="label">MAC Address:</span>
+                <span wicket:id="macAddress" class="value mac-address"></span>
+              </div>
               <div class="user-info event-info">
                 <span class="label">Events (Latest First):</span>
                 <span wicket:id="event" class="value"></span>
@@ -280,6 +284,24 @@
       color: #333;
       margin-left: 16px;
       font-weight: 500;
+    }
+    
+    /* MAC address styling */
+    .user-info .mac-address {
+      font-family: monospace;
+      background-color: #f8f9fa;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid #e9ecef;
+      color: #495057;
+      letter-spacing: 0.5px;
+    }
+    
+    .user-info .mac-address:empty::before {
+      content: "No MAC address available";
+      font-style: italic;
+      color: #999;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
     }
     
     .user-info .user-detail {

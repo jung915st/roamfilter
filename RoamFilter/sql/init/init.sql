@@ -1,0 +1,33 @@
+-- Create the main table for WLAN user data
+CREATE TABLE IF NOT EXISTS wlan_user_data (
+    user_identifier VARCHAR(255) PRIMARY KEY, -- Use src_user or 'ip-' + src_ip as the primary identifier
+    wlan_user VARCHAR(255) DEFAULT NULL,
+    wlan_user_info TEXT DEFAULT NULL,
+    src_user_info TEXT DEFAULT NULL,
+    dst_user VARCHAR(255) DEFAULT NULL,
+    dst_user_info TEXT DEFAULT NULL,
+    mac_address VARCHAR(17) DEFAULT NULL, -- Standard MAC address format XX:XX:XX:XX:XX:XX
+    latest_timestamp TIMESTAMP NULL DEFAULT NULL, -- Tracks the latest event time for this user
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    -- Add an index on src_user (which is part of user_identifier) for potential lookups
+    INDEX idx_wlan_user (wlan_user)
+);
+
+-- Create a separate table for events associated with each user
+-- This helps normalize the data as one user can have many events
+CREATE TABLE IF NOT EXISTS wlan_user_events (
+    event_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_identifier VARCHAR(255) NOT NULL,
+    event_description TEXT NOT NULL,
+    event_timestamp TIMESTAMP NOT NULL,
+    FOREIGN KEY (user_identifier) REFERENCES wlan_user_data(user_identifier) ON DELETE CASCADE, -- Link to the main user table
+    -- Add combined index for efficient event retrieval per user
+    INDEX idx_user_event_time (user_identifier, event_timestamp)
+);
+
+-- Add index for faster lookups on event timestamps across all users
+CREATE INDEX idx_event_timestamp ON wlan_user_events(event_timestamp);
+
+-- Note: user_identifier in both tables will store the srcUser or 'ip-<ip_address>' value 
+-- from wlanUserDataHandler to uniquely identify the record set. 

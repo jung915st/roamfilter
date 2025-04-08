@@ -22,6 +22,7 @@ public class wlanUserData implements Serializable {
   private String dstUser;
   private String dstUserInfo;
   private String event;
+  private String macAddress; // New field for MAC address
   
   // Earliest timestamp for sorting
   private String earliestTimestamp;
@@ -86,6 +87,15 @@ public class wlanUserData implements Serializable {
   
   public void setEvent(String event) {
     this.event = event;
+  }
+  
+  // Getter and setter for MAC address
+  public String getMacAddress() {
+    return macAddress;
+  }
+  
+  public void setMacAddress(String macAddress) {
+    this.macAddress = macAddress;
   }
   
   // New methods for the event-time map
@@ -230,6 +240,7 @@ public class wlanUserData implements Serializable {
         "wlanUser='" + wlanUser + '\'' +
         ", srcUser='" + srcUser + '\'' +
         ", dstUser='" + dstUser + '\'' +
+        ", macAddress='" + macAddress + '\'' +
         '}';
   }
 
