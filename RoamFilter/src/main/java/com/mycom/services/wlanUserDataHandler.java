@@ -16,10 +16,10 @@ import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.mycom.dao.WlanUserDataDao;
 import com.mycom.process.CsvModel;
 import com.mycom.process.RoamDataModel;
 import com.mycom.process.wlanUserData;
-import com.mycom.dao.WlanUserDataDao;
 
 public class wlanUserDataHandler {
   private static final Logger logger = LoggerFactory.getLogger(wlanUserDataHandler.class);

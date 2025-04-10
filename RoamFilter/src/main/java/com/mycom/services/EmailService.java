@@ -1,15 +1,26 @@
 package com.mycom.services;
 
+import java.util.Properties;
+
 import org.apache.commons.lang3.StringUtils;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.mycom.process.wlanUserData;
 import com.mycom.utils.EmailConfig;
 
+import jakarta.mail.Authenticator;
+import jakarta.mail.Message;
+import jakarta.mail.MessagingException;
+import jakarta.mail.PasswordAuthentication;
+import jakarta.mail.Session;
+import jakarta.mail.Transport;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+
 /**
- * Email service that gracefully handles dependency and configuration issues.
- * Will not crash the application if email services are unavailable.
+ * Email service that handles sending notifications.
  */
 public class EmailService {
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
@@ -26,97 +37,179 @@ public class EmailService {
             // Simple validation of configuration
             if (tempConfig != null && 
                 !StringUtils.isBlank(tempConfig.getSmtpHost()) && 
-                tempConfig.getSmtpPort() > 0 && tempConfig.getSmtpPort() <= 65535) {
+                tempConfig.getSmtpPort() > 0 && tempConfig.getSmtpPort() <= 65535 &&
+                !StringUtils.isBlank(tempConfig.getFromAddress())) {
                 
                 isConfigured = true;
-                logger.info("Email configuration valid with SMTP server {}:{}", 
-                    tempConfig.getSmtpHost(), tempConfig.getSmtpPort());
+                logger.info("Email configuration loaded: Server={}:{}, Auth={}, From={}",
+                    tempConfig.getSmtpHost(), tempConfig.getSmtpPort(),
+                    tempConfig.isAuthEnabled(), tempConfig.getFromAddress());
                 
             } else {
-                if (StringUtils.isBlank(tempConfig.getSmtpHost())) {
-                    logger.warn("Email configuration missing SMTP host");
-                }
-                if (tempConfig.getSmtpPort() <= 0 || tempConfig.getSmtpPort() > 65535) {
-                    logger.warn("Invalid SMTP port number: {}", tempConfig.getSmtpPort());
-                }
-                logger.warn("Email configuration missing required values");
+                logConfigurationError(tempConfig);
+                isConfigured = false;
             }
         } catch (Exception e) {
-            logger.error("Failed to initialize email configuration: {}", e.getMessage());
+            logger.error("Failed to initialize email configuration from {}: {}", configFile, e.getMessage());
             tempConfig = null;
+            isConfigured = false;
         }
         
         this.config = tempConfig;
         logger.info("Email service initialized, configured: {}", isConfigured);
     }
     
+    private void logConfigurationError(EmailConfig cfg) {
+        if (cfg == null) {
+             logger.warn("Email configuration file could not be loaded.");
+             return;
+        }
+        if (StringUtils.isBlank(cfg.getSmtpHost())) {
+            logger.warn("Email configuration missing required value: smtp.host");
+        }
+        if (cfg.getSmtpPort() <= 0 || cfg.getSmtpPort() > 65535) {
+            logger.warn("Email configuration has invalid port: smtp.port={}", cfg.getSmtpPort());
+        }
+        if (StringUtils.isBlank(cfg.getFromAddress())) {
+             logger.warn("Email configuration missing required value: mail.from");
+        }
+    }
+
     /**
-     * Check if the email service is properly configured
+     * Check if the email service is properly configured and ready to send.
      */
     public boolean isReady() {
         return isConfigured && config != null;
     }
 
     /**
-     * Send an email notification for a WLAN user
-     * Only logs the email content for now to avoid dependency issues
-     * 
-     * @param wlanUser The user to send notification about
-     * @return true if email content was successfully logged as a simulation, false otherwise
+     * Send an email notification based on wlanUserData.
+     * Determines recipient and uses Jakarta Mail for actual sending.
+     *
+     * @param wlanUser The user data including userInfo JSON.
+     * @return true if the email was sent successfully, false otherwise.
      */
     public boolean sendEmail(wlanUserData wlanUser) {
-        // Check if the service is ready
         if (!isReady()) {
-            logger.warn("Email service not configured - skipping email for user: {}", 
-                wlanUser != null ? wlanUser.getSrcUser() : "unknown");
-            return false;
-        }
-        
-        if (wlanUser == null) {
-            logger.error("Cannot send email for null user");
-            return false;
-        }
-        
-        String to = wlanUser.getEmailAddress();
-        if (StringUtils.isBlank(to)) {
-            logger.error("No email address found for user: {}", wlanUser.getSrcUser());
+            logger.warn("Email service not configured or not ready. Skipping email.");
             return false;
         }
 
-        String subject = "Incident Report for User: " + wlanUser.getSrcUser();
+        if (wlanUser == null || StringUtils.isBlank(wlanUser.getSrcUser())) {
+            logger.error("Cannot determine recipient: wlanUser data is null or missing srcUser.");
+            return false;
+        }
+
+        String recipientAddress = "root@localhost";
+        boolean useTcDomain = false;
+
+        // Check for truename in srcUserInfo
+        if (!StringUtils.isBlank(wlanUser.getSrcUserInfo())) {
+            try {
+                JSONObject srcInfo = new JSONObject(wlanUser.getSrcUserInfo());
+                String truename = srcInfo.optString("truename", "").trim();
+                if (!truename.isEmpty()) {
+                    recipientAddress = wlanUser.getSrcUser() + "@tc.edu.tw";
+                    useTcDomain = true;
+                    logger.info("Found truename for user {}, setting recipient to {}", wlanUser.getSrcUser(), recipientAddress);
+                }
+            } catch (Exception e) {
+                logger.warn("Failed to parse srcUserInfo JSON for user {}: {}. Using fallback recipient.", wlanUser.getSrcUser(), e.getMessage());
+            }
+        }
+
+        if (!useTcDomain) {
+             logger.info("No truename found for user {} (or userInfo missing/invalid). Sending email to default: {}", wlanUser.getSrcUser(), recipientAddress);
+        }
+
+        String subject = "WLAN Incident Report for User: " + wlanUser.getSrcUser();
         String content = createEmailContent(wlanUser);
 
+        // --- Jakarta Mail Sending Logic --- 
+        Properties props = new Properties();
+        props.put("mail.smtp.host", config.getSmtpHost());
+        props.put("mail.smtp.port", String.valueOf(config.getSmtpPort()));
+
+        // Authentication
+        Authenticator authenticator = null;
+        if (config.isAuthEnabled()) {
+            props.put("mail.smtp.auth", "true");
+            if (config.isStartTlsEnabled()) {
+                props.put("mail.smtp.starttls.enable", "true");
+            }
+            // If using direct SSL connection (usually port 465)
+            // if (config.isSslEnabled()) {
+            //     props.put("mail.smtp.socketFactory.port", String.valueOf(config.getSmtpPort()));
+            //     props.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory"); 
+            // }
+
+            final String username = config.getUsername();
+            final String password = config.getPassword();
+            if (StringUtils.isBlank(username) || StringUtils.isBlank(password)) {
+                 logger.error("SMTP Auth is enabled but username or password is missing in config.");
+                 return false;
+            }
+            authenticator = new Authenticator() {
+                @Override
+                protected PasswordAuthentication getPasswordAuthentication() {
+                    return new PasswordAuthentication(username, password);
+                }
+            };
+        } else {
+            props.put("mail.smtp.auth", "false");
+        }
+
+        Session session = Session.getInstance(props, authenticator);
+
         try {
-            // Instead of actually sending the email, just log it
-            // This avoids the Jakarta Mail dependency issues
-            logger.info("SIMULATED EMAIL TO: {} | SUBJECT: {}", to, subject);
-            logger.info("EMAIL CONTENT:\n{}", content);
-            
-            // For logging/debugging purposes, show what SMTP settings would be used
-            logger.debug("Would use SMTP server: {}:{} with auth: {}", 
-                config.getSmtpHost(), 
-                config.getSmtpPort(),
-                !StringUtils.isBlank(config.getUsername()) && !StringUtils.isBlank(config.getPassword()));
-            
+            MimeMessage message = new MimeMessage(session);
+            message.setFrom(new InternetAddress(config.getFromAddress()));
+            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipientAddress));
+            message.setSubject(subject);
+            message.setText(content, "utf-8"); // Set charset for content
+
+            logger.info("Attempting to send email to {} via {}:{}...", recipientAddress, config.getSmtpHost(), config.getSmtpPort());
+            Transport.send(message);
+            logger.info("Email sent successfully to {}", recipientAddress);
             return true;
-        } catch (Exception e) {
-            logger.error("Failed to process email for {}: {}", to, e.getMessage());
+
+        } catch (MessagingException e) {
+            logger.error("Failed to send email to {}: {}", recipientAddress, e.getMessage(), e);
+            // Log more details if needed, e.g., specific SMTP error codes
             return false;
+        } catch (Exception e) {
+             logger.error("An unexpected error occurred while sending email to {}: {}", recipientAddress, e.getMessage(), e);
+             return false;
         }
     }
 
     /**
-     * Create the email content for a WLAN user
+     * Create the email content for a WLAN user.
      */
     private String createEmailContent(wlanUserData wlanUser) {
         StringBuilder content = new StringBuilder();
-        content.append("User Information:\n");
-        content.append("Username: ").append(wlanUser.getSrcUser()).append("\n");
-        content.append("WLAN User: ").append(wlanUser.getWlanUser()).append("\n\n");
-        content.append("Incident Events:\n");
-        for (String event : wlanUser.getFormattedEventTimeList()) {
-            content.append(event).append("\n");
+        content.append("Incident Report Details:\n");
+        content.append("------------------------\n");
+        content.append("User Identifier: ").append(wlanUser.getSrcUser()).append("\n");
+        if (!StringUtils.isBlank(wlanUser.getMacAddress())) {
+            content.append("MAC Address: ").append(wlanUser.getMacAddress()).append("\n");
         }
+        if (!StringUtils.isBlank(wlanUser.getWlanUser())) {
+            content.append("WLAN Username (from Roaming Data): ").append(wlanUser.getWlanUser()).append("\n");
+        }
+        // Optionally include decoded user info if needed, be mindful of sensitive data
+        // content.append("Source User Info: ").append(wlanUser.getSrcUserInfo()).append("\n");
+        content.append("\nRecent Events (Latest First):\n");
+        content.append("------------------------\n");
+        if (wlanUser.getEventTimeMap().isEmpty()) {
+            content.append("No specific events recorded in this timeframe.\n");
+        } else {
+            for (String event : wlanUser.getFormattedEventTimeList()) {
+                content.append("- ").append(event).append("\n");
+            }
+        }
+        content.append("\n------------------------\n");
+        content.append("Please review this activity.\n");
         return content.toString();
     }
 } 

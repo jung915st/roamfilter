@@ -246,8 +246,8 @@ public class wlanUserData implements Serializable {
 
   public String getEmailAddress() {
     if (srcUser != null && !srcUser.isEmpty()) {
-        //return srcUser + "@localhost"; // Replace with actual domain
-        return "root@localhost";
+        return srcUser + "@tc.edu.tw"; // Replace with actual domain
+        //return "root@localhost";
     }
     return "root@localhost";
   }
