@@ -1,17 +1,24 @@
 package com.mycom.dao; // Assuming a dao package
 
-import com.mycom.process.wlanUserData;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.sql.*;
+import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import java.io.InputStream;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.mycom.process.wlanUserData;
 
 public class WlanUserDataDao {
     private static final Logger logger = LoggerFactory.getLogger(WlanUserDataDao.class);
@@ -218,7 +225,7 @@ public class WlanUserDataDao {
                 user.setEarliestTimestamp(ts != null ? ts.toLocalDateTime().format(DB_TIMESTAMP_FORMATTER) : null);
                 
                 // TODO: Optionally load events for each user here if needed immediately
-                // loadEventsForUser(user); 
+                 loadEventsForUser(user); 
                 users.add(user);
             }
             logger.info("Retrieved {} wlan user records from database.", users.size());

@@ -35,7 +35,7 @@ services:
     depends_on:
       - mariadb
     networks:
-      - test
+      - default
 
   mariadb:
     image: mariadb:10.6
@@ -47,16 +47,16 @@ services:
       MARIADB_USER: wildfly_user
       MARIADB_PASSWORD: wildfly_password
     volumes:
-      - mariadb_data:/var/lib/mysql
-      - ./sql/init:/docker-entrypoint-initdb.d
+      - ${PWD}/mariadb_data:/var/lib/mysql
+      - ${PWD}/sql/init:/docker-entrypoint-initdb.d
     ports:
       - "3307:3306"
     networks:
-      - test
+      - default
 
 volumes:
   mariadb_data:
 
 networks:
-  test:
-    name: test
+  default:
+    name: roamfilter
