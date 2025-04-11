@@ -70,3 +70,35 @@ HTTP","","","","","","app-ctrl ; signature ; Web.Client","0","0","0","0","0","20
 wan","","","medium","vd=WiFi-VDOM","level=information","direction=outgoing","","applist=default","
 eventtime=1736820105748331328","","","","","","policytype=policy","","","","","
 appid=15893","","","","2923","3000016","","0"
+
+
+HP Aruba API
+step 1: login and save cookie to get token
+login endpoint:
+curl --insecure -c "aruba-cookie" -d "username=forapi&password=ApIG1Ts@025)40*" https://120.109.255.241:4343/v1/api/login
+
+correct response:
+{"_global_result": {"status":"0", "status_str": "You've logged in successfully.", "UIDARUBA":"MzlmYTJhNDctODNiMy00Mjk1LWEzMGYtZGRj", "X-CSRF-Token":"NjllMjJlODUtZWQxNS00YWE2LTgyNWEtYjVi"}}
+
+step 2:
+use cookie and "X-CSRF-Token" to access api endponts
+post /object/blmgr_blacklist_client_add
+post /object/blmgr_blacklist_client_remove
+example:
+curl -s -k -X POST   -b "aruba-cookie"   -H "Content-Type: application/json"   -H "Accept: application/json"   -H "X-CSRF-Token: NjllMjJlODUtZWQxNS00YWE2LTgyNWEtYjVi"   -d '{"client-mac":"28:C2:DD:84:A4:AD"}'   "https://120.109.255.241:4343/v1/configuration/object/blmgr_blacklist_client_add?config_path=%2Fmd"
+
+correct response:
+{
+  "blmgr_blacklist_client_add": {
+    "client-mac": "28:C2:DD:84:A4:AD", 
+    "_result": {
+      "status": 0, 
+      "status_str": "Success"
+    }
+  }, 
+  "_global_result": {
+    "status": 0, 
+    "status_str": "Success", 
+    "_pending": false
+  }
+}
