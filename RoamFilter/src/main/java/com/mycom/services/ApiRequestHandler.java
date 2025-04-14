@@ -205,7 +205,7 @@ public class ApiRequestHandler {
 
         List<CsvModel> step1CsvData = parser.parseCsvResponse(step1Response);
         if (step1CsvData.isEmpty()) {
-          logger.debug("No data found in step 1 for srcip: {}", srcip);
+          logger.error("No data found in step 1 for srcip: {}", srcip);
           continue;
         }
 
@@ -229,7 +229,7 @@ public class ApiRequestHandler {
                 .put("dstip", dstIp)
                 .put("group_id", 0);
 
-            logger.debug("Step 2 request for dstIP {}: {}", dstIp, step2Request);
+            logger.info("Step 2 request for dstIP {}: {}", dstIp, step2Request);
             logger.info("Step 2 request string: {}", step2Request);
             
             String step2Response = sendPostRequest(API_BASE_URL, step2Request.toString());

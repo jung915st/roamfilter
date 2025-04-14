@@ -81,7 +81,18 @@ public class EmailConfig {
         this.emailDomain = config.getString("email.domain", "tc.edu.tw");
         this.enableSsl = config.getBoolean("smtp.ssl.enable", false);
         this.enableAuth = config.getBoolean("smtp.auth", false);
-        this.enableStartTls = config.getBoolean("smtp.starttls.enable", false);
+        this.enableStartTls = config.get(Boolean.class, "smtp.starttls.enable", false);
+        try {
+            String startTlsValue = config.getString("smtp.starttls.enable");
+            if (startTlsValue != null) {
+                this.enableStartTls = Boolean.parseBoolean(startTlsValue.trim());
+            } else {
+                 this.enableStartTls = false; // Default if property is missing
+            }
+        } catch (Exception e) {
+             logger.warn("Could not parse smtp.starttls.enable, defaulting to false: {}", e.getMessage());
+             this.enableStartTls = false;
+        }
         this.username = config.getString("smtp.username", "");
         this.password = config.getString("smtp.password", "");
         this.emailSubjectPrefix = config.getString("email.subject.prefix", "[Security Incident] ");

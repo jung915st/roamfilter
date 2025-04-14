@@ -76,7 +76,7 @@ public class csvParser {
                     
                     // Log the model for debugging if it has IP addresses
                     if (StringUtils.isNotEmpty(model.getSrcIp()) || StringUtils.isNotEmpty(model.getDstIp())) {
-                        logger.debug("Parsed CSV record: src_ip={}, dst_ip={}, src_user={}, time={}", 
+                        logger.info("Parsed CSV record: src_ip={}, dst_ip={}, src_user={}, time={}", 
                             model.getSrcIp(), model.getDstIp(), model.getSrc_user(), model.getLogTime());
                     }
                     

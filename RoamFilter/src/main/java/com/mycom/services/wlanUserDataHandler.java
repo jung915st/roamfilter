@@ -66,7 +66,7 @@ public class wlanUserDataHandler {
         String timestamp = roamData.getS_dt();
         String reason = roamData.getLk_reason();
         
-        logger.debug("Processing roam data record: IP={}, user={}, time={}, reason={}", 
+        logger.info("Processing roam data record: IP={}, user={}, time={}, reason={}", 
             ipAddr, username, timestamp, reason);
         
         // Map IP to username for later use with CSV data
@@ -83,7 +83,7 @@ public class wlanUserDataHandler {
           // Use original IP without mapping
           if (StringUtils.isNotEmpty(username)) {
             ipToUsernameMap.put(ipAddr, username);
-            logger.debug("Associated IP {} with username {}", ipAddr, username);
+            logger.info("Associated IP {} with username {}", ipAddr, username);
           }
         }
         
@@ -140,7 +140,7 @@ public class wlanUserDataHandler {
         String event = csvData.getEvent();
         String srcMac = csvData.getSrcMac(); // Extract MAC address
         
-        logger.debug("Processing CSV record: src_user={}, src_ip={}, dst_ip={}, mac={}, time={}", 
+        logger.info("Processing CSV record: src_user={}, src_ip={}, dst_ip={}, mac={}, time={}", 
             srcUser, srcIp, csvData.getDstIp(), srcMac, logTime);
         
         // If we have an IP but no username, check our IP to username map
@@ -266,7 +266,7 @@ public class wlanUserDataHandler {
             detailedEvent.append(event);
             
             userData.addEventWithTime(detailedEvent.toString(), logTime);
-            logger.info("Added event for IP {}: {} at {}", srcIp, detailedEvent.toString(), logTime);
+            logger.debug("Added event for IP {}: {} at {}", srcIp, detailedEvent.toString(), logTime);
             
             if (userData.getEarliestTimestamp() == null || 
                 userData.getEarliestTimestamp().isEmpty() ||

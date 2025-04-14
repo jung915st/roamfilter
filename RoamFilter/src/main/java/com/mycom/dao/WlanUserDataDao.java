@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,6 +47,9 @@ public class WlanUserDataDao {
             dbDriver = prop.getProperty("mariadb.driver");
 
             logger.info("WlanUserDataDao initialized with DB URL: {}", dbUrl);
+            // Add logging to verify the resolved URL
+            logger.info("Resolved DB URL before loading driver: {}", dbUrl); 
+            
             // Load the driver class
             Class.forName(dbDriver);
 
@@ -55,27 +60,37 @@ public class WlanUserDataDao {
     }
 
     // Helper to resolve environment variables in property strings
-    private String resolveEnvVars(String value) {
-        if (value == null) return null;
-        // Simple resolver for ${VAR:default} pattern
-        while (value.contains("${")) {
-            int start = value.indexOf("${");
-            int end = value.indexOf("}", start);
-            if (end == -1) break; // Malformed pattern
-            String keyPart = value.substring(start + 2, end);
-            String envVarName;
-            String defaultValue = "";
-            if (keyPart.contains(":")) {
-                envVarName = keyPart.substring(0, keyPart.indexOf(":"));
-                defaultValue = keyPart.substring(keyPart.indexOf(":") + 1);
-            } else {
-                envVarName = keyPart;
-            }
-            String envValue = System.getenv(envVarName);
-            String replacement = (envValue != null) ? envValue : defaultValue;
-            value = value.substring(0, start) + replacement + value.substring(end + 1);
+    // Handles ${VAR:default} syntax more robustly.
+    private String resolveEnvVars(String input) {
+        if (input == null) {
+            return null;
         }
-        return value;
+        // Pattern to find ${VAR:default} or ${VAR}
+        Pattern pattern = Pattern.compile("\\$\\{([^}]+?)(?::([^}]*))?\\}");
+        Matcher matcher = pattern.matcher(input);
+        StringBuffer sb = new StringBuffer();
+        while (matcher.find()) {
+            String envVarName = matcher.group(1);
+            String defaultValue = matcher.group(2); // Will be null if :default is not present
+            String envValue = System.getenv(envVarName);
+            
+            String resolvedValue;
+            if (envValue != null) {
+                resolvedValue = envValue;
+                logger.debug("Resolved env var '{}' to value: '{}'", envVarName, resolvedValue);
+            } else if (defaultValue != null) {
+                resolvedValue = defaultValue;
+                logger.debug("Using default value for env var '{}': '{}'", envVarName, resolvedValue);
+            } else {
+                // If no env var and no default, keep the original placeholder or log an error
+                logger.warn("Environment variable '{}' not found and no default value provided. Keeping placeholder.", envVarName);
+                resolvedValue = matcher.group(0); // Keep the original ${...}
+            }
+            // Important: Escape backslashes and dollar signs for appendReplacement
+            matcher.appendReplacement(sb, Matcher.quoteReplacement(resolvedValue));
+        }
+        matcher.appendTail(sb);
+        return sb.toString();
     }
 
     private Connection getConnection() throws SQLException {

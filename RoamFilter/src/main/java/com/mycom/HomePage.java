@@ -50,7 +50,7 @@ public class HomePage extends BasePage {
     
     // Log IP addresses in roam data for debugging
     for (RoamDataModel model : dataModel) {
-      logger.debug("Roam data record: IP={}, time={}, reason={}", 
+      logger.info("Roam data record: IP={}, time={}, reason={}", 
           model.getIp_addr(), model.getS_dt(), model.getLk_reason());
     }
     
@@ -68,13 +68,13 @@ public class HomePage extends BasePage {
         logger.error("CSV data is empty");
         csvModel = Collections.emptyList();
       } else {
-        logger.info("Retrieved {} CSV records", csvModel.size());
+        logger.debug("Retrieved {} CSV records", csvModel.size());
         
         // Log the first few CSV records for debugging
         int recordsToLog = Math.min(csvModel.size(), 5);
         for (int i = 0; i < recordsToLog; i++) {
           CsvModel record = csvModel.get(i);
-          logger.debug("CSV record {}: src_user={}, src_ip={}, dst_ip={}, time={}, event={}", 
+          logger.info("CSV record {}: src_user={}, src_ip={}, dst_ip={}, time={}, event={}", 
               i+1, record.getSrc_user(), record.getSrcIp(), record.getDstIp(), 
               record.getLogTime(), record.getEvent());
         }
@@ -94,14 +94,14 @@ public class HomePage extends BasePage {
       
       // Sort the wlanUserData list by timestamp (latest first)
       if (!wlanUserDataList.isEmpty()) {
-        logger.info("Sorting {} wlan user records by timestamp (latest first)", wlanUserDataList.size());
+        logger.debug("Sorting {} wlan user records by timestamp (latest first)", wlanUserDataList.size());
         Collections.sort(wlanUserDataList, wlanUserData.getTimestampComparator());
         
         // Log the first few WLAN user records for debugging
         int recordsToLog = Math.min(wlanUserDataList.size(), 5);
         for (int i = 0; i < recordsToLog; i++) {
           wlanUserData user = wlanUserDataList.get(i);
-          logger.debug("WLAN user {}: srcUser={}, latest timestamp={}, event count={}", 
+          logger.info("WLAN user {}: srcUser={}, latest timestamp={}, event count={}", 
               i+1, user.getSrcUser(), user.getEarliestTimestamp(), user.getEventTimeMap().size());
         }
       }
@@ -365,7 +365,7 @@ public class HomePage extends BasePage {
 					listItem.add(srcUserInfo);
 					//listItem.add(dstUserInfo);
 					
-					logger.debug("Rendered user info - src: {}", srcUserInfoText);
+					logger.info("Rendered user info - src: {}", srcUserInfoText);
 				} catch (Exception e) {
 					logger.error("Error in wlanlistview: {}", e.getMessage(), e);
 					listItem.add(new Label("srcUserInfo", "Error processing user information"));
