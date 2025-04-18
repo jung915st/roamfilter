@@ -44,6 +44,8 @@ jspm_packages/
 *.bak
 *.orig
 *.save
+*-cookie
+
 
 # Ignore IDE specific files
 .idea/

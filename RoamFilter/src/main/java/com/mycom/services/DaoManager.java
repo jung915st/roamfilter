@@ -200,7 +200,7 @@ public class DaoManager {
         List<RoamDataModel> rdhList = new ArrayList<>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
-        String sql = "select * from lk_ip4_in where ip_addr = ? ";
+        String sql = "select * from lk_ip4_in where u_id = 895 and ip_addr = ? ";
         try {
             open();
             // Do something with the connection
@@ -234,12 +234,12 @@ public class DaoManager {
         }
         return rdhList;
     }
-
+//check the data from the current month
     public List<RoamDataModel> CheckData() {
         List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
-        String sql = "select * from lk_ip4_in where u_id = 895 ORDER BY s_dt DESC limit 5";
+        String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(CURRENT_DATE()) AND MONTH(s_dt) = MONTH(CURRENT_DATE()) ORDER BY s_dt DESC";
         try {
             open();
             // Do something with the connection
@@ -280,7 +280,7 @@ public class DaoManager {
     List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
     PreparedStatement pstmt = null;
     ResultSet result = null;
-    String sql = "select * from lk_ip4_in where lk_reason = ? and ip_addr = ? ";
+    String sql = "select * from lk_ip4_in where u_id=895 and lk_reason = ? and ip_addr = ? ";
     try {
       open();
       // Do something with the connection

@@ -23,7 +23,7 @@
 	<groupId>com.mycom</groupId>
 	<artifactId>RoamFilter</artifactId>
 	<packaging>war</packaging>
-	<version>0.3.4</version>
+	<version>0.3.5</version>
 	<build>
 		<resources>
 			<resource>

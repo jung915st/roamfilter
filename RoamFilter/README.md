@@ -73,17 +73,25 @@ appid=15893","","","","2923","3000016","","0"
 
 
 HP Aruba API
+management ip1: 120.109.255.241
+management ip2: 120.109.255.242
+need to run same code twice to write into 2 management machines
+
 step 1: login and save cookie to get token
 login endpoint:
 curl --insecure -c "aruba-cookie" -d "username=forapi&password=ApIG1Ts@025)40*" https://120.109.255.241:4343/v1/api/login
 
 correct response:
 {"_global_result": {"status":"0", "status_str": "You've logged in successfully.", "UIDARUBA":"MzlmYTJhNDctODNiMy00Mjk1LWEzMGYtZGRj", "X-CSRF-Token":"NjllMjJlODUtZWQxNS00YWE2LTgyNWEtYjVi"}}
+token will expire every 15 minutes.
 
 step 2:
-use cookie and "X-CSRF-Token" to access api endponts
+use cookie for UIDARUBA and "X-CSRF-Token" to access api endponts
 post /object/blmgr_blacklist_client_add
 post /object/blmgr_blacklist_client_remove
+
+can only write 1 value in every calling
+
 example:
 curl -s -k -X POST   -b "aruba-cookie"   -H "Content-Type: application/json"   -H "Accept: application/json"   -H "X-CSRF-Token: NjllMjJlODUtZWQxNS00YWE2LTgyNWEtYjVi"   -d '{"client-mac":"28:C2:DD:84:A4:AD"}'   "https://120.109.255.241:4343/v1/configuration/object/blmgr_blacklist_client_add?config_path=%2Fmd"
 

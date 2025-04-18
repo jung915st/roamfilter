@@ -22,6 +22,9 @@ import org.apache.wicket.markup.html.WebMarkupContainer;
 import com.mycom.DataPage;
 import org.wicketstuff.annotation.mount.MountPath;
 import org.json.JSONObject;
+import org.apache.wicket.ajax.AjaxRequestTarget;
+import org.apache.wicket.ajax.markup.html.AjaxLink;
+import org.apache.wicket.model.Model;
 // import com.mycom.services.EmailService; // Disabled: Email functionality temporarily removed
 
 @MountPath("/home")
@@ -120,6 +123,53 @@ public class HomePage extends BasePage {
     // addNotificationButtons(dataForm, wlanUserDataList, wlanHandler);
 
     webMarkupContainer.add(dataForm);
+
+    // Add the reload button
+    AjaxLink<Void> reloadButton = new AjaxLink<Void>("reloadButton") {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void onClick(AjaxRequestTarget target) {
+            logger.info("Reload button clicked. Refreshing data...");
+            try {
+                // Re-fetch RoamData
+                List<RoamDataModel> updatedRoamData = DataHandler.getDataList();
+                logger.debug("Refreshed RoamData: {} records", updatedRoamData.size());
+                updateListView("datalist", updatedRoamData);
+
+                // Re-fetch CSV data
+                DataHandler handler = new DataHandler();
+                List<CsvModel> updatedCsvData = handler.getCsvData();
+                 if (updatedCsvData == null || updatedCsvData.isEmpty()) {
+                    logger.warn("Refreshed CSV data is empty");
+                    updatedCsvData = Collections.emptyList();
+                 } else {
+                    logger.debug("Refreshed CSV Data: {} records", updatedCsvData.size());
+                 }
+                updateListView("csvlist", updatedCsvData);
+
+                // Re-process WLAN User Data
+                wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
+                List<wlanUserData> updatedWlanData = wlanHandler.handleWlanUserData(updatedRoamData, updatedCsvData);
+                if (!updatedWlanData.isEmpty()) {
+                    Collections.sort(updatedWlanData, wlanUserData.getTimestampComparator());
+                    logger.debug("Refreshed and sorted WLAN User Data: {} records", updatedWlanData.size());
+                    logWlanData(updatedWlanData); // Log summary of new data
+                }
+                updateListView("wlanlist", updatedWlanData);
+                
+                // Add the form to the target to refresh the lists
+                target.add(dataForm);
+                logger.info("Data refresh complete.");
+
+            } catch (Exception e) {
+                logger.error("Error during data refresh: {}", e.getMessage(), e);
+                // Optionally show an error message to the user
+                target.appendJavaScript("alert('Error refreshing data. Please check logs.');");
+            }
+        }
+    };
+    dataForm.add(reloadButton);
 
     add(webMarkupContainer.setEscapeModelStrings(false));
 
@@ -423,6 +473,17 @@ public class HomePage extends BasePage {
     private void addNotificationButtons(StatelessForm<RoamDataModel> dataForm, List<wlanUserData> wlanUserDataList, wlanUserDataHandler wlanHandler) {
         // Method temporarily disabled - email functionality removed
         logger.info("Email notification buttons disabled");
+    }
+
+    private void updateListView(String id, List<?> newData) {
+        ListView<?> listView = (ListView<?>) dataForm.get(id);
+        if (listView != null) {
+            // Update the model's underlying list
+            listView.setDefaultModelObject(newData);
+            logger.debug("Updated model for ListView: {}", id);
+        } else {
+            logger.error("Could not find ListView with id: {}", id);
+        }
     }
 
 }

@@ -66,6 +66,9 @@
     <div>查詢資料</div>
     <div class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2" style="margin-top:30px;">
       <form class="form-horizontal" role="form" wicket:id="dataForm">
+        <div class="refresh-button-container">
+          <button wicket:id="reloadButton" class="btn btn-primary">Reload Data</button>
+        </div>
         <div class="input-group" style="margin-bottom: 10px">
           <label>wlan-user-data</label>
           <div wicket:id="wlanlist" class="wlan-user-info">
