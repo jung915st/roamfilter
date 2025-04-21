@@ -304,6 +304,14 @@ public class HomePage extends BasePage {
 				// Create a label for MAC address
 				Label macAddress = new Label("macAddress", model.getMacAddress() != null ? model.getMacAddress() : "");
 				
+				// Add a label for the MAC status (placeholder for now)
+				// The actual status requires further implementation to track results from WlanController
+				Label macStatus = new Label("macStatus", Model.of("")); // Initially empty, CSS shows placeholder
+				// Example of how to set status if available (requires adding status logic to wlanUserData):
+				// String status = model.getMacBlacklistStatus(); // Hypothetical method
+				// macStatus.setDefaultModel(Model.of(status));
+				// macStatus.add(new AttributeAppender("class", Model.of(status.toLowerCase()), " ")); // Adds 'success', 'failure' etc. as class
+
 				// Create event list HTML
 				StringBuilder eventsHtml = new StringBuilder("<ul class=\"event-list\">");
 				List<String> formattedEvents = model.getFormattedEventTimeList();
@@ -425,6 +433,7 @@ public class HomePage extends BasePage {
 				listItem.add(srcUser);
 				//listItem.add(dstUser);
 				listItem.add(macAddress); // Add the MAC address label
+				listItem.add(macStatus);  // Add the MAC status label
 				listItem.add(event);
 			}
 		};

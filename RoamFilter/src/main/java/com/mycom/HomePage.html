@@ -88,6 +88,7 @@
               <div class="user-info">
                 <span class="label">MAC Address:</span>
                 <span wicket:id="macAddress" class="value mac-address"></span>
+                <span wicket:id="macStatus" class="value mac-status"></span>
               </div>
               <div class="user-info event-info">
                 <span class="label">Events (Latest First):</span>
@@ -331,8 +332,7 @@
       font-weight: 500 !important;
     }
     
-    .user-info .user-detail[wicket:id="srcUserInfo"]:contains("Error"),
-    .user-info .user-detail[wicket:id="srcUserInfo"]:contains("No user info") {
+    .user-info .user-detail.error-info {
       background-color: #fff0f0;
       color: #d32f2f;
       border-left: 3px solid #d32f2f;
@@ -361,6 +361,38 @@
       background-color: #f8f8f8;
       border-radius: 4px;
       border-left: 3px solid #3498db;
+    }
+    
+    /* Style for MAC address status */
+    .mac-status {
+      font-size: 0.9em;
+      margin-left: 10px;
+      padding: 2px 5px;
+      border-radius: 3px;
+      font-weight: bold;
+    }
+    .mac-status.success {
+      background-color: #e6ffed;
+      color: #28a745;
+      border: 1px solid #b8e6c3;
+    }
+    .mac-status.failure {
+      background-color: #fff0f0;
+      color: #dc3545;
+      border: 1px solid #f5c6cb;
+    }
+    .mac-status.pending {
+      background-color: #fff9e6;
+      color: #ffc107;
+      border: 1px solid #ffeeba;
+    }
+    .mac-status:empty::before {
+        content: "(Status unknown)";
+        font-style: italic;
+        color: #999;
+        background-color: transparent;
+        border: none;
+        font-weight: normal;
     }
   </style>
 
