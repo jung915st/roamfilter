@@ -1,24 +1,41 @@
 package com.mycom.controllers; // Assuming a controllers package
 
-import com.mycom.dao.WlanUserDataDao;
-import com.mycom.process.wlanUserData;
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.List;
+import com.mycom.dao.WlanUserDataDao;
+import com.mycom.process.wlanUserData;
+import com.mycom.services.ArubaApiService;
 
 /**
  * Controller class responsible for interacting with WLAN user data stored in the database
- * and potentially triggering actions on network devices (e.g., HP Aruba controllers).
+ * and managing HP Aruba controller blacklists.
  */
 public class WlanController {
 
     private static final Logger logger = LoggerFactory.getLogger(WlanController.class);
     private final WlanUserDataDao wlanUserDataDao;
+    private final ArubaApiService arubaApiService;
+    
+    // HP Aruba Controller management IPs
+    private static final String[] ARUBA_CONTROLLER_IPS = {
+        "120.109.255.241",
+        "120.109.255.242"
+    };
+    
+    private final ScheduledExecutorService scheduler;
 
     public WlanController() {
         // Initialize the DAO using the standard properties file
         this.wlanUserDataDao = new WlanUserDataDao("db.properties");
+        this.arubaApiService = new ArubaApiService();
+        this.scheduler = Executors.newScheduledThreadPool(1);
+        
         logger.info("WlanController initialized.");
     }
 
@@ -36,6 +53,109 @@ public class WlanController {
         // }
         logger.info("Retrieved {} user records.", users.size());
         return users;
+    }
+
+    /**
+     * Updates the blacklists on all Aruba controllers with the latest set of MAC addresses to block.
+     * This method will:
+     * 1. Login to each controller
+     * 2. Purge the existing blacklist (via purge endpoint with empty body)
+     * 3. Add each MAC address to the blacklist
+     * 
+     * @return true if the update was successful on all controllers, false otherwise
+     */
+    public boolean updateArubaBlacklists() {
+        logger.info("Starting update of Aruba controller blacklists");
+        
+        try {
+            // Get MAC addresses to block
+            List<String> macAddresses = wlanUserDataDao.getMacAddressesToBlock();
+            
+            if (macAddresses.isEmpty()) {
+                logger.info("No MAC addresses to block, skipping blacklist update");
+                return true;
+            }
+            
+            logger.info("Found {} MAC addresses to blacklist", macAddresses.size());
+            
+            boolean allSuccessful = true;
+            
+            // Update each controller
+            for (String controllerIp : ARUBA_CONTROLLER_IPS) {
+                logger.info("Updating blacklist on controller {}", controllerIp);
+                
+                try {
+                    // Login to controller
+                    arubaApiService.login(controllerIp);
+                    
+                    // Purge existing blacklist - send empty JSON object ({})
+                    boolean purgeSuccess = arubaApiService.purgeBlacklist(controllerIp);
+                    if (!purgeSuccess) {
+                        logger.error("Failed to purge blacklist on controller {}", controllerIp);
+                        allSuccessful = false;
+                        continue;
+                    }
+                    
+                    // Add each MAC address to the blacklist
+                    int successCount = 0;
+                    for (String macAddress : macAddresses) {
+                        boolean addSuccess = arubaApiService.addMacToBlacklist(macAddress, controllerIp);
+                        if (addSuccess) {
+                            successCount++;
+                        } else {
+                            logger.error("Failed to add MAC {} to blacklist on controller {}", macAddress, controllerIp);
+                            allSuccessful = false;
+                        }
+                    }
+                    
+                    logger.info("Successfully added {}/{} MAC addresses to blacklist on controller {}", 
+                        successCount, macAddresses.size(), controllerIp);
+                    
+                } catch (Exception e) {
+                    logger.error("Error updating blacklist on controller {}: {}", controllerIp, e.getMessage(), e);
+                    allSuccessful = false;
+                }
+            }
+            
+            logger.info("Finished updating Aruba controller blacklists, overall success: {}", allSuccessful);
+            return allSuccessful;
+            
+        } catch (Exception e) {
+            logger.error("Error updating Aruba blacklists: {}", e.getMessage(), e);
+            return false;
+        }
+    }
+    
+    /**
+     * Starts the scheduler to update the Aruba blacklists hourly.
+     */
+    public void startHourlyBlacklistUpdates() {
+        logger.info("Starting hourly Aruba blacklist update scheduler");
+        
+        scheduler.scheduleAtFixedRate(() -> {
+            try {
+                logger.info("Running scheduled Aruba blacklist update");
+                updateArubaBlacklists();
+            } catch (Exception e) {
+                logger.error("Error in scheduled Aruba blacklist update: {}", e.getMessage(), e);
+            }
+        }, 0, 1, TimeUnit.HOURS);
+    }
+    
+    /**
+     * Stops the hourly blacklist update scheduler.
+     */
+    public void stopHourlyBlacklistUpdates() {
+        logger.info("Stopping hourly Aruba blacklist update scheduler");
+        scheduler.shutdown();
+        try {
+            if (!scheduler.awaitTermination(60, TimeUnit.SECONDS)) {
+                scheduler.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            scheduler.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 
     /**

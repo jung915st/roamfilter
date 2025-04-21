@@ -303,4 +303,38 @@ public class WlanUserDataDao {
             return null;
         }
     }
+
+    /**
+     * Retrieves a list of MAC addresses that should be blacklisted based on 
+     * records in the database. All MAC addresses in the wlan_user_data table
+     * should be considered for blacklisting.
+     * 
+     * @return A list of MAC addresses to be blacklisted
+     */
+    public List<String> getMacAddressesToBlock() {
+        List<String> macAddresses = new ArrayList<>();
+        String sql = "SELECT DISTINCT mac_address FROM wlan_user_data " +
+                     "WHERE mac_address IS NOT NULL AND mac_address != ''";
+        
+        logger.info("Retrieving MAC addresses to blacklist from database");
+        
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            
+            while (rs.next()) {
+                String macAddress = rs.getString("mac_address");
+                if (macAddress != null && !macAddress.isEmpty()) {
+                    macAddresses.add(macAddress);
+                }
+            }
+            
+            logger.info("Retrieved {} MAC addresses to blacklist from database", macAddresses.size());
+            
+        } catch (SQLException e) {
+            logger.error("Database error retrieving MAC addresses to blacklist: {}", e.getMessage(), e);
+        }
+        
+        return macAddresses;
+    }
 } 
