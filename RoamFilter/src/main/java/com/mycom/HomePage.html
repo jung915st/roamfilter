@@ -68,7 +68,13 @@
       <form class="form-horizontal" role="form" wicket:id="dataForm">
         <div class="refresh-button-container">
           <button wicket:id="reloadButton" class="btn btn-primary">Reload Data</button>
+          <button wicket:id="addToBlacklistButton" class="btn btn-warning">Add MACs to Blacklist</button>
+          <button wicket:id="purgeBlacklistButton" class="btn btn-danger">Purge Blacklist</button>
         </div>
+        
+        <!-- Feedback area for displaying operation results -->
+        <div wicket:id="feedbackPanel" class="feedback-container"></div>
+        
         <div class="input-group" style="margin-bottom: 10px">
           <label>wlan-user-data</label>
           <div wicket:id="wlanlist" class="wlan-user-info">
@@ -370,6 +376,7 @@
       padding: 2px 5px;
       border-radius: 3px;
       font-weight: bold;
+      text-transform: capitalize;
     }
     .mac-status.success {
       background-color: #e6ffed;
@@ -393,6 +400,63 @@
         background-color: transparent;
         border: none;
         font-weight: normal;
+    }
+    
+    /* Styles for button container and buttons */
+    .refresh-button-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .btn-warning {
+      background-color: #ffc107;
+      border-color: #ffc107;
+      color: #212529;
+    }
+    
+    .btn-warning:hover {
+      background-color: #e0a800;
+      border-color: #d39e00;
+      color: #212529;
+    }
+    
+    .btn-danger {
+      background-color: #dc3545;
+      border-color: #dc3545;
+      color: #fff;
+    }
+    
+    .btn-danger:hover {
+      background-color: #c82333;
+      border-color: #bd2130;
+      color: #fff;
+    }
+    
+    /* Feedback message styling */
+    .feedback-message {
+      padding: 10px 15px;
+      margin: 10px 0;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    
+    .feedback-success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .feedback-error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .feedback-warning {
+      background-color: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
     }
   </style>
 

@@ -1,6 +1,7 @@
 package com.mycom.dao; // Assuming a dao package
 
 import java.io.InputStream;
+import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -22,7 +23,8 @@ import org.slf4j.LoggerFactory;
 
 import com.mycom.process.wlanUserData;
 
-public class WlanUserDataDao {
+public class WlanUserDataDao implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static final Logger logger = LoggerFactory.getLogger(WlanUserDataDao.class);
     private static final DateTimeFormatter DB_TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -336,5 +338,28 @@ public class WlanUserDataDao {
         }
         
         return macAddresses;
+    }
+    
+    /**
+     * Updates the blacklist status for a list of wlanUserData objects based on a status map.
+     * 
+     * @param wlanUsers The list of wlanUserData objects to update
+     * @param macStatusMap A map of MAC addresses to their blacklist status ("success", "failure", "pending")
+     * @return The updated list of wlanUserData objects
+     */
+    public List<wlanUserData> updateBlacklistStatus(List<wlanUserData> wlanUsers, Map<String, String> macStatusMap) {
+        if (wlanUsers == null || wlanUsers.isEmpty() || macStatusMap == null || macStatusMap.isEmpty()) {
+            return wlanUsers;
+        }
+        
+        for (wlanUserData user : wlanUsers) {
+            String macAddress = user.getMacAddress();
+            if (macAddress != null && !macAddress.isEmpty() && macStatusMap.containsKey(macAddress)) {
+                user.setBlacklistStatus(macStatusMap.get(macAddress));
+                logger.debug("Updated blacklist status for MAC {}: {}", macAddress, macStatusMap.get(macAddress));
+            }
+        }
+        
+        return wlanUsers;
     }
 } 

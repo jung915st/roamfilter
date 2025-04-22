@@ -9,8 +9,12 @@ import com.mycom.utils.utils;
 
 import com.mycom.process.wlanUserData;
 import com.mycom.services.wlanUserDataHandler;
+import com.mycom.controllers.WlanController;
+import com.mycom.dao.WlanUserDataDao;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import org.apache.wicket.Component;
 import org.apache.wicket.markup.html.form.StatelessForm;
 import org.apache.wicket.markup.html.list.ListItem;
@@ -25,7 +29,12 @@ import org.json.JSONObject;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.ajax.markup.html.AjaxLink;
 import org.apache.wicket.model.Model;
+import org.apache.wicket.feedback.FeedbackMessage;
+import org.apache.wicket.markup.html.panel.FeedbackPanel;
+import org.apache.wicket.AttributeModifier;
 // import com.mycom.services.EmailService; // Disabled: Email functionality temporarily removed
+import java.io.IOException;
+import java.io.ObjectInputStream;
 
 @MountPath("/home")
 public class HomePage extends BasePage {
@@ -34,11 +43,15 @@ public class HomePage extends BasePage {
 	private Label htmLabel;
 	private WebMarkupContainer webMarkupContainer;
 	private StatelessForm<RoamDataModel> dataForm;
+    private transient WlanController wlanController;
+    private FeedbackPanel feedbackPanel;
 
 	public HomePage(final PageParameters parameters) {
     super(parameters);
 	getApplication().getMarkupSettings().setDefaultMarkupEncoding("UTF-8");
 
+    // Initialize WlanController is now deferred to getWlanController() method
+    
     webMarkupContainer = new WebMarkupContainer("container");
     webMarkupContainer.setOutputMarkupId(true);
 
@@ -60,6 +73,13 @@ public class HomePage extends BasePage {
     dataForm = new StatelessForm<RoamDataModel>("dataForm");
     dataForm.setOutputMarkupId(true);
     dataForm.add(datalistview("datalist", dataModel));
+
+    // Add FeedbackPanel for showing operation results
+    feedbackPanel = new FeedbackPanel("feedbackPanel");
+    feedbackPanel.setOutputMarkupId(true);
+    // Optional: Add CSS classes to feedback messages
+    feedbackPanel.setOutputMarkupId(true);
+    dataForm.add(feedbackPanel);
 
     // Get CSV data from the API
     DataHandler handler = new DataHandler();
@@ -171,6 +191,131 @@ public class HomePage extends BasePage {
     };
     dataForm.add(reloadButton);
 
+    // Add "Add MACs to Blacklist" button
+    AjaxLink<Void> addToBlacklistButton = new AjaxLink<Void>("addToBlacklistButton") {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void onClick(AjaxRequestTarget target) {
+            logger.info("Add to blacklist button clicked");
+            
+            try {
+                // Get status for each MAC address
+                Map<String, String> macStatusMap = getWlanController().updateArubaBlacklistsWithStatus();
+                
+                if (macStatusMap.isEmpty()) {
+                    warn("No MAC addresses found to add to blacklist");
+                    target.add(feedbackPanel);
+                    return;
+                }
+                
+                // Get the current wlanUserData list from the list view
+                @SuppressWarnings("unchecked")
+                ListView<wlanUserData> wlanListView = (ListView<wlanUserData>) dataForm.get("wlanlist");
+                if (wlanListView != null) {
+                    @SuppressWarnings("unchecked")
+                    List<wlanUserData> wlanUsers = (List<wlanUserData>) wlanListView.getDefaultModelObject();
+                    
+                    if (wlanUsers != null && !wlanUsers.isEmpty()) {
+                        // If we have an existing wlanUserDataDao, use it to update blacklist status
+                        WlanUserDataDao wlanUserDataDao = null;
+                        try {
+                            wlanUserDataDao = getWlanController().getWlanUserDataDao();
+                        } catch (Exception e) {
+                            logger.error("Failed to get WlanUserDataDao: {}", e.getMessage(), e);
+                        }
+                        
+                        // If we couldn't get the DAO from the controller, create a new one
+                        if (wlanUserDataDao == null) {
+                            try {
+                                wlanUserDataDao = new WlanUserDataDao("db.properties");
+                            } catch (Exception e) {
+                                logger.error("Failed to create WlanUserDataDao: {}", e.getMessage(), e);
+                            }
+                        }
+                        
+                        // Update the blacklist status for each wlanUserData
+                        if (wlanUserDataDao != null) {
+                            wlanUsers = wlanUserDataDao.updateBlacklistStatus(wlanUsers, macStatusMap);
+                            logger.debug("Updated blacklist status for {} wlanUserData objects", wlanUsers.size());
+                            
+                            // Update the list view with the updated users
+                            wlanListView.setDefaultModelObject(wlanUsers);
+                            target.add(dataForm); // Refresh the form to show updated statuses
+                        }
+                    }
+                }
+                
+                // Count success and failure
+                long successCount = macStatusMap.values().stream().filter(s -> "success".equals(s)).count();
+                long failureCount = macStatusMap.values().stream().filter(s -> "failure".equals(s)).count();
+                
+                if (failureCount == 0) {
+                    info("Successfully added all " + successCount + " MAC addresses to blacklist");
+                    logger.info("All MAC addresses added to blacklist successfully");
+                } else if (successCount == 0) {
+                    error("Failed to add any MAC addresses to blacklist. Check logs for details.");
+                    logger.warn("Failed to add any MAC addresses to blacklist");
+                } else {
+                    warn("Added " + successCount + " MAC addresses to blacklist, " + failureCount + " failed. Check logs for details.");
+                    logger.warn("Some MAC addresses failed to be added to blacklist");
+                }
+            } catch (Exception e) {
+                error("Failed to update blacklist: " + e.getMessage());
+                logger.error("Error updating blacklist: {}", e.getMessage(), e);
+            }
+            
+            target.add(feedbackPanel);
+        }
+    };
+    dataForm.add(addToBlacklistButton);
+    
+    // Add "Purge Blacklist" button
+    AjaxLink<Void> purgeBlacklistButton = new AjaxLink<Void>("purgeBlacklistButton") {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void onClick(AjaxRequestTarget target) {
+            logger.info("Purge blacklist button clicked");
+            
+            try {
+                // Get the list of Aruba controller IPs from WlanController
+                String[] controllerIps = new String[]{"120.109.255.241", "120.109.255.242"};
+                boolean allSuccessful = true;
+                
+                for (String controllerIp : controllerIps) {
+                    logger.info("Purging blacklist on controller {}", controllerIp);
+                    try {
+                        // Access ArubaApiService through the WlanController to avoid exposing it directly
+                        boolean purgeSuccess = getWlanController().purgeControllerBlacklist(controllerIp);
+                        
+                        if (purgeSuccess) {
+                            logger.info("Successfully purged blacklist on controller {}", controllerIp);
+                        } else {
+                            logger.error("Failed to purge blacklist on controller {}", controllerIp);
+                            allSuccessful = false;
+                        }
+                    } catch (Exception e) {
+                        logger.error("Error purging blacklist on controller {}: {}", controllerIp, e.getMessage(), e);
+                        allSuccessful = false;
+                    }
+                }
+                
+                if (allSuccessful) {
+                    info("Successfully purged blacklists on all controllers");
+                } else {
+                    error("Some errors occurred while purging blacklists. Check logs for details.");
+                }
+            } catch (Exception e) {
+                error("Failed to purge blacklist: " + e.getMessage());
+                logger.error("Error purging blacklist: {}", e.getMessage(), e);
+            }
+            
+            target.add(feedbackPanel);
+        }
+    };
+    dataForm.add(purgeBlacklistButton);
+
     add(webMarkupContainer.setEscapeModelStrings(false));
 
     /* 
@@ -219,6 +364,14 @@ public class HomePage extends BasePage {
 
     // Log that email functionality is disabled
     logger.info("Email functionality is temporarily disabled");
+
+    // Initialize WlanController for blacklist operations
+    try {
+        wlanController = new WlanController();
+        logger.info("WlanController initialized successfully");
+    } catch (Exception e) {
+        logger.error("Failed to initialize WlanController: {}", e.getMessage(), e);
+    }
   }
 
 	private static ListView<RoamDataModel> datalistview(String markupid, List<RoamDataModel> data) {
@@ -304,13 +457,22 @@ public class HomePage extends BasePage {
 				// Create a label for MAC address
 				Label macAddress = new Label("macAddress", model.getMacAddress() != null ? model.getMacAddress() : "");
 				
-				// Add a label for the MAC status (placeholder for now)
-				// The actual status requires further implementation to track results from WlanController
-				Label macStatus = new Label("macStatus", Model.of("")); // Initially empty, CSS shows placeholder
-				// Example of how to set status if available (requires adding status logic to wlanUserData):
-				// String status = model.getMacBlacklistStatus(); // Hypothetical method
-				// macStatus.setDefaultModel(Model.of(status));
-				// macStatus.add(new AttributeAppender("class", Model.of(status.toLowerCase()), " ")); // Adds 'success', 'failure' etc. as class
+				// Add a label for the MAC status
+				String status = model.getBlacklistStatus();
+				Label macStatus = new Label("macStatus", status != null ? status : "");
+				
+				// Add appropriate CSS class based on the status
+				if (status != null) {
+					String cssClass = "value mac-status";
+					if ("success".equals(status)) {
+						cssClass += " success";
+					} else if ("failure".equals(status)) {
+						cssClass += " failure";
+					} else if ("pending".equals(status)) {
+						cssClass += " pending";
+					}
+					macStatus.add(AttributeModifier.replace("class", cssClass));
+				}
 
 				// Create event list HTML
 				StringBuilder eventsHtml = new StringBuilder("<ul class=\"event-list\">");
@@ -493,6 +655,38 @@ public class HomePage extends BasePage {
         } else {
             logger.error("Could not find ListView with id: {}", id);
         }
+    }
+
+    /**
+     * Gets the WlanController instance, initializing it if necessary.
+     * This lazy initialization approach helps with serialization issues.
+     * 
+     * @return The WlanController instance
+     */
+    private WlanController getWlanController() {
+        if (wlanController == null) {
+            try {
+                wlanController = new WlanController();
+                logger.info("WlanController initialized successfully");
+            } catch (Exception e) {
+                logger.error("Failed to initialize WlanController: {}", e.getMessage(), e);
+            }
+        }
+        return wlanController;
+    }
+
+    /**
+     * Custom deserialization logic to ensure transient fields are properly reinitialized.
+     * 
+     * @param in The ObjectInputStream to read from
+     * @throws IOException If an I/O error occurs
+     * @throws ClassNotFoundException If the class of a serialized object cannot be found
+     */
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        // The wlanController field is transient, so it will be null after deserialization
+        // No need to initialize it here as it's lazily initialized in getWlanController()
+        logger.info("HomePage deserialized - wlanController will be initialized when needed");
     }
 
 }

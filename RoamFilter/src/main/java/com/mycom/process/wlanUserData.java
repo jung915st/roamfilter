@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,7 @@ public class wlanUserData implements Serializable {
   
   // New fields to store multiple events with timestamps
   private Map<String, String> eventTimeMap = new LinkedHashMap<>(); // event -> timestamp
+  private String blacklistStatus; // Added for tracking blacklist status
   
   public wlanUserData() {
   }
@@ -250,6 +252,15 @@ public class wlanUserData implements Serializable {
         //return "root@localhost";
     }
     return "root@localhost";
+  }
+
+  // Getter and setter for blacklistStatus
+  public String getBlacklistStatus() {
+    return blacklistStatus;
+  }
+
+  public void setBlacklistStatus(String blacklistStatus) {
+    this.blacklistStatus = blacklistStatus;
   }
 
 }
