@@ -574,6 +574,7 @@ public class ArubaApiService implements Serializable {
                         response.append(responseLine.trim());
                     }
                     
+                    logger.info("Aruba API response: {}", response.toString());
                     return new JSONObject(response.toString());
                 }
             }
