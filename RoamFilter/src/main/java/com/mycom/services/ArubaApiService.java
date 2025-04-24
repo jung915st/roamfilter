@@ -162,201 +162,94 @@ public class ArubaApiService implements Serializable {
         logger.debug("Login response: {}", responseBody.toString());
         JSONObject jsonResponse = new JSONObject(responseBody.toString());
         
-        // Extract cookie and CSRF token - prioritize _global_result values
+        // Extract cookie and CSRF token
         String cookie = null;
         String csrfToken = null;
         
-        // Method 1 (Primary): Extract directly from _global_result JSON object
+        // Method 1: Use the cookie header (SOLE SOURCE for cookie value)
+        String cookieHeader = connection.getHeaderField("Set-Cookie");
+        if (cookieHeader != null) {
+            logger.debug("Set-Cookie header received: {}", cookieHeader);
+            // Try to find UIDARUBA or SESSION cookie value directly
+            Pattern pattern = Pattern.compile("(UIDARUBA|SESSION)=([^;]+)");
+            Matcher matcher = pattern.matcher(cookieHeader);
+            if (matcher.find()) {
+                // Directly use the matched "NAME=VALUE" string
+                cookie = matcher.group(0); 
+                logger.info("Cookie extracted directly from Set-Cookie header: {}", cookie);
+            } else {
+                logger.warn("Could not find UIDARUBA or SESSION pattern in Set-Cookie header: {}", cookieHeader);
+                // Fallback: try parsing the first part if pattern fails, BUT log warning
+                String[] parts = cookieHeader.split(";");
+                if (parts.length > 0 && parts[0].contains("=")) {
+                     cookie = parts[0].trim();
+                     logger.warn("Using first part of Set-Cookie header as fallback, but this might be unreliable: {}", cookie);
+                } else {
+                     logger.error("Failed to parse Set-Cookie header: {}", cookieHeader);
+                }
+            }
+        } else {
+             logger.error("No Set-Cookie header found in login response. Cannot extract cookie.");
+             // No fallback to JSON for cookie value anymore
+        }
+        
+        // Remove the JSON fallback for COOKIE VALUE extraction.
+        /*
+        // Method 2 (Fallback): Extract directly from _global_result JSON object if header parsing failed
+        if (cookie == null || cookie.isEmpty()) {
+            logger.warn("Falling back to extracting cookie from JSON _global_result");
+            try {
+                if (jsonResponse.has("_global_result")) {
+                    JSONObject globalResult = jsonResponse.getJSONObject("_global_result");
+                    
+                    if (globalResult.has("UIDARUBA")) {
+                        String uidarubaValue = globalResult.getString("UIDARUBA");
+                        cookie = COOKIE_NAME + "=" + uidarubaValue;
+                        logger.info("Extracted UIDARUBA from _global_result JSON: {}", cookie);
+                    } else if (globalResult.has("SESSION")) { // Check for SESSION as fallback in JSON
+                         String sessionValue = globalResult.getString("SESSION");
+                         cookie = FALLBACK_COOKIE_NAME + "=" + sessionValue;
+                         logger.info("Extracted SESSION from _global_result JSON as fallback: {}", cookie);
+                    }
+                }
+            } catch (Exception e) {
+                logger.warn("Failed to extract cookie from _global_result JSON: {}", e.getMessage());
+            }
+        }
+        */
+
+        // Ensure CSRF token is still extracted from JSON (REQUIRED)
+        // It's usually in the JSON body, not headers for Aruba API
+        // if (csrfToken == null || csrfToken.isEmpty()) { // Check not needed, always try to get from JSON
         try {
             if (jsonResponse.has("_global_result")) {
-                JSONObject globalResult = jsonResponse.getJSONObject("_global_result");
-                
-                if (globalResult.has("UIDARUBA")) {
-                    String uidarubaValue = globalResult.getString("UIDARUBA");
-                    cookie = COOKIE_NAME + "=" + uidarubaValue;
-                    logger.info("Extracted UIDARUBA from _global_result: {}", cookie);
-                }
-                
-                if (globalResult.has("X-CSRF-Token")) {
+                 JSONObject globalResult = jsonResponse.getJSONObject("_global_result");
+                 if (globalResult.has("X-CSRF-Token")) {
                     csrfToken = globalResult.getString("X-CSRF-Token");
                     logger.info("Extracted X-CSRF-Token from _global_result: {}", csrfToken);
-                }
+                 } else {
+                    logger.error("X-CSRF-Token not found in _global_result JSON");
+                 }
+            } else {
+                logger.error("_global_result not found in JSON response");
             }
         } catch (Exception e) {
-            logger.warn("Failed to extract tokens from _global_result: {}", e.getMessage());
+            logger.error("Failed to extract CSRF token from _global_result JSON: {}", e.getMessage());
+            // Don't throw exception yet, let the final check handle it
         }
+        // }
         
-        // Method 2: Use the cookie header if Method 1 failed
+        // Final check for cookie and token before creating AuthToken
         if (cookie == null || cookie.isEmpty()) {
-            String cookieHeader = connection.getHeaderField("Set-Cookie");
-            if (cookieHeader != null) {
-                logger.debug("Cookie header: {}", cookieHeader);
-                
-                // Try to match specific UIDARUBA cookie first
-                Pattern pattern = Pattern.compile(COOKIE_NAME + "=([^;]+)");
-                Matcher matcher = pattern.matcher(cookieHeader);
-                if (matcher.find()) {
-                    cookie = COOKIE_NAME + "=" + matcher.group(1);
-                    logger.info("Cookie extracted from header: {}", cookie);
-                } else {
-                    // Try SESSION cookie as fallback
-                    pattern = Pattern.compile(FALLBACK_COOKIE_NAME + "=([^;]+)");
-                    matcher = pattern.matcher(cookieHeader);
-                    if (matcher.find()) {
-                        cookie = FALLBACK_COOKIE_NAME + "=" + matcher.group(1);
-                        logger.info("Fallback cookie extracted from header: {}", cookie);
-                    } else {
-                        // If we can't find the pattern, just use the entire cookie
-                        logger.info("Couldn't find specific pattern in cookie, using entire cookie header");
-                        cookie = cookieHeader.split(";")[0]; // Just use the first part before semicolon
-                    }
-                }
-            }
-        }
-        
-        // Method 1b: Parse the response content for Netscape HTTP Cookie File format
-        // Only try this if method 1 failed to find a cookie
-        if ((cookie == null || cookie.isEmpty()) && responseBody.toString().contains("Netscape HTTP Cookie File")) {
-            logger.info("Response appears to be in Netscape HTTP Cookie File format, attempting to parse");
-            try {
-                String[] lines = responseBody.toString().split("\\n");
-                for (String line : lines) {
-                    // Skip comments and empty lines
-                    if (line.startsWith("#") || line.trim().isEmpty()) {
-                        continue;
-                    }
-                    
-                    // Cookie line format: domain flag path secure expiration name value
-                    String[] parts = line.split("\\s+");
-                    if (parts.length >= 7 && parts[5].equals(COOKIE_NAME)) {
-                        cookie = COOKIE_NAME + "=" + parts[6];
-                        logger.info("Cookie extracted from Netscape HTTP Cookie File: {}", cookie);
-                        break;
-                    }
-                }
-            } catch (Exception e) {
-                logger.warn("Failed to parse Netscape HTTP Cookie File format: {}", e.getMessage());
-            }
-        }
-        
-        // Method 2: Fall back to extracting from JSON response if method 1 failed
-        if (cookie == null || cookie.isEmpty()) {
-            logger.info("Attempting to extract cookie from JSON response");
-            
-            try {
-                JSONObject globalResult = jsonResponse.getJSONObject("_global_result");
-                // Try UIDARUBA first
-                if (globalResult.has(COOKIE_NAME)) {
-                    String cookieValue = globalResult.getString(COOKIE_NAME);
-                    cookie = COOKIE_NAME + "=" + cookieValue;
-                    logger.info("Cookie extracted from JSON response: {}", cookie);
-                } 
-                // Then try SESSION as fallback
-                else if (globalResult.has(FALLBACK_COOKIE_NAME)) {
-                    String cookieValue = globalResult.getString(FALLBACK_COOKIE_NAME);
-                    cookie = FALLBACK_COOKIE_NAME + "=" + cookieValue;
-                    logger.info("Fallback cookie extracted from JSON response: {}", cookie);
-                }
-            } catch (Exception e) {
-                logger.warn("Failed to extract cookie from JSON response: {}", e.getMessage());
-            }
-        }
-        
-        // Method 3: Try to construct from SESSION in JSON response
-        if (cookie == null || cookie.isEmpty()) {
-            try {
-                JSONObject globalResult = jsonResponse.getJSONObject("_global_result");
-                if (globalResult.has("SESSION")) {
-                    String cookieValue = globalResult.getString("SESSION");
-                    cookie = COOKIE_NAME + "=" + cookieValue;
-                    logger.info("Cookie constructed from SESSION in JSON response: {}", cookie);
-                }
-            } catch (Exception e) {
-                logger.warn("Failed to construct cookie from SESSION in JSON response: {}", e.getMessage());
-            }
-        }
-        
-        // Method 4: Last resort - try to use curl directly if available
-        if (cookie == null || cookie.isEmpty()) {
-            logger.warn("All standard cookie extraction methods failed, attempting curl fallback");
-            try {
-                // Create a temporary file to store the cookie
-                java.nio.file.Path cookieFile = java.nio.file.Files.createTempFile("aruba-cookie-", ".txt");
-                
-                // Build the curl command
-                String[] cmd = {
-                    "curl", "--insecure", "-c", cookieFile.toString(),
-                    "-d", "username=" + API_USERNAME + "&password=" + API_PASSWORD,
-                    "https://" + managementIp + ":" + API_PORT + LOGIN_ENDPOINT
-                };
-                
-                // Log the command (sanitize password)
-                logger.info("Executing curl command: {}", sanitizeCommand(cmd));
-                
-                // Execute the command
-                ProcessBuilder pb = new ProcessBuilder(cmd);
-                pb.redirectErrorStream(true);
-                Process process = pb.start();
-                
-                // Read the output
-                try (BufferedReader br = new BufferedReader(
-                        new InputStreamReader(process.getInputStream()))) {
-                    StringBuilder curlOutput = new StringBuilder();
-                    String line;
-                    while ((line = br.readLine()) != null) {
-                        curlOutput.append(line).append("\n");
-                    }
-                    logger.debug("Curl output: {}", curlOutput.toString());
-                }
-                
-                // Wait for the process to complete
-                int exitCode = process.waitFor();
-                logger.info("Curl process exited with code: {}", exitCode);
-                
-                if (exitCode == 0) {
-                    // Read the cookie file
-                    List<String> cookieLines = java.nio.file.Files.readAllLines(cookieFile);
-                    
-                    // Parse the cookie file
-                    for (String line : cookieLines) {
-                        // Skip comments and empty lines
-                        if (line.startsWith("#") || line.trim().isEmpty()) {
-                            continue;
-                        }
-                        
-                        // Cookie line format: domain flag path secure expiration name value
-                        String[] parts = line.split("\\s+");
-                        if (parts.length >= 7 && parts[5].equals(COOKIE_NAME)) {
-                            cookie = COOKIE_NAME + "=" + parts[6];
-                            logger.info("Cookie extracted from curl: {}", cookie);
-                            break;
-                        }
-                    }
-                    
-                    // Clean up
-                    java.nio.file.Files.deleteIfExists(cookieFile);
-                }
-            } catch (Exception e) {
-                logger.warn("Curl fallback failed: {}", e.getMessage());
-            }
-        }
-        
-        if (cookie == null || cookie.isEmpty()) {
-            logger.error("Failed to extract cookie from login response. Headers: {}, Response: {}", 
+            logger.error("Failed to extract a valid cookie EXCLUSIVELY from Set-Cookie header. Headers: {}, Response: {}", 
                 connection.getHeaderFields(), responseBody.toString());
-            throw new Exception("Failed to extract cookie from login response");
+            throw new Exception("Failed to extract cookie from Set-Cookie header in login response");
         }
         
         if (csrfToken == null || csrfToken.isEmpty()) {
-            // Extract CSRF token from response body if not already found
-            try {
-                JSONObject globalResult = jsonResponse.getJSONObject("_global_result");
-                csrfToken = globalResult.getString("X-CSRF-Token");
-                logger.info("CSRF Token extracted: {}", csrfToken);
-            } catch (Exception e) {
-                logger.error("Failed to extract CSRF token from response: {}", e.getMessage());
-                throw new Exception("Failed to extract CSRF token from login response");
-            }
+            logger.error("Failed to extract CSRF token from login response JSON. Response: {}", 
+                 responseBody.toString());
+            throw new Exception("Failed to extract CSRF token from login response JSON");
         }
         
         AuthToken token = new AuthToken(cookie, csrfToken);
@@ -367,10 +260,10 @@ public class ArubaApiService implements Serializable {
     }
     
     /**
-     * Gets a valid authentication token, logging in if necessary
+     * Gets a valid token for the given controller IP
      * 
      * @param managementIp The IP address of the Aruba controller
-     * @return An authentication token object
+     * @return A valid authentication token
      * @throws Exception If login fails
      */
     private AuthToken getValidToken(String managementIp) throws Exception {
@@ -378,50 +271,8 @@ public class ArubaApiService implements Serializable {
         if (token == null || token.isExpired()) {
             logger.debug("Need to login to get a valid token for {}", managementIp);
             token = login(managementIp);
-        } else {
-            // Even if token isn't expired by time, validate it
-            if (!validateToken(managementIp, token)) {
-                logger.info("Token for {} is invalid despite not being expired, refreshing", managementIp);
-                token = login(managementIp);
-            }
         }
         return token;
-    }
-    
-    /**
-     * Validates a token by making a lightweight request to the API
-     * 
-     * @param managementIp The IP address of the Aruba controller
-     * @param token The token to validate
-     * @return True if the token is valid, false otherwise
-     */
-    private boolean validateToken(String managementIp, AuthToken token) {
-        // This is a simple validation that just checks if the token seems well-formed
-        // A more robust solution would make a lightweight API call to validate the token
-        
-        if (token == null) return false;
-        
-        String cookie = token.getCookie();
-        String csrfToken = token.getCsrfToken();
-        
-        if (cookie == null || cookie.isEmpty() || csrfToken == null || csrfToken.isEmpty()) {
-            logger.warn("Token for {} is malformed (cookie: {}, CSRF: {})",
-                    managementIp, 
-                    (cookie != null ? "present" : "null"),
-                    (csrfToken != null ? "present" : "null"));
-            return false;
-        }
-        
-        // Simple check that the cookie starts with expected cookie name
-        if (!cookie.startsWith(COOKIE_NAME + "=") && !cookie.startsWith(FALLBACK_COOKIE_NAME + "=")) {
-            logger.warn("Cookie doesn't start with expected '{}=' or '{}=': {}", 
-                COOKIE_NAME, FALLBACK_COOKIE_NAME, cookie);
-            return false;
-        }
-        
-        // For now, consider it valid if it has the expected format
-        // A future improvement could make a test API call to fully validate
-        return true;
     }
     
     /**
@@ -435,23 +286,64 @@ public class ArubaApiService implements Serializable {
         try {
             logger.info("Adding MAC {} to blacklist on controller {}", macAddress, managementIp);
             
+            // Ensure we have a valid token
             AuthToken token = getValidToken(managementIp);
             String apiUrl = String.format("https://%s:%d%s", managementIp, API_PORT, BLACKLIST_ADD_ENDPOINT);
             String jsonBody = String.format("{\"client-mac\":\"%s\"}", macAddress);
             
-            JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
-            JSONObject globalResult = response.getJSONObject("_global_result");
-            int status = globalResult.getInt("status");
+            // Log the API request for debugging
+            logger.info("Sending API request to URL: {}", apiUrl);
+            logger.info("Request body: {}", jsonBody);
             
-            boolean success = (status == 0);
-            if (success) {
-                logger.info("Successfully added MAC {} to blacklist on controller {}", macAddress, managementIp);
-            } else {
-                logger.error("Failed to add MAC {} to blacklist on controller {}: {}", 
-                    macAddress, managementIp, globalResult.getString("status_str"));
+            try {
+                JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
+                logger.info("Aruba API response received for addMacToBlacklist");
+                
+                // Extract status from global result
+                JSONObject globalResult = response.getJSONObject("_global_result");
+                int status = globalResult.getInt("status");
+                
+                boolean success = (status == 0);
+                if (success) {
+                    logger.info("Successfully added MAC {} to blacklist on controller {}", macAddress, managementIp);
+                } else {
+                    String statusStr = globalResult.optString("status_str", "Unknown error");
+                    logger.info("Failed to add MAC {} to blacklist on controller {}: {}", 
+                        macAddress, managementIp, statusStr);
+                }
+                
+                return success;
+            } catch (Exception e) {
+                // If the request failed, try again with a fresh token
+                if (e.getMessage().contains("401") || e.getMessage().contains("403")) {
+                    logger.warn("Authentication failed for addMacToBlacklist ({}), attempting to get a fresh token", e.getMessage());
+                    authTokens.remove(managementIp); // Remove potentially invalid token
+                    token = login(managementIp); // Get a new token
+                    
+                    // Log the new token details before retrying
+                    logger.info("Retrying addMacToBlacklist for {} with new token - Cookie: {}, CSRF: {}", 
+                        macAddress, token.getCookie(), token.getCsrfToken());
+                        
+                    // Try one more time with the fresh token
+                    JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
+                    JSONObject globalResult = response.getJSONObject("_global_result");
+                    int status = globalResult.getInt("status");
+                    
+                    boolean success = (status == 0);
+                    if (success) {
+                        logger.info("Successfully added MAC {} to blacklist on controller {} after token refresh", 
+                            macAddress, managementIp);
+                    } else {
+                        String statusStr = globalResult.optString("status_str", "Unknown error");
+                        logger.info("Failed to add MAC {} to blacklist on controller {} after token refresh: {}", 
+                            macAddress, managementIp, statusStr);
+                    }
+                    
+                    return success;
+                }
+                // If not an auth error, just throw it up
+                throw e;
             }
-            
-            return success;
         } catch (Exception e) {
             logger.error("Error adding MAC {} to blacklist on controller {}: {}", 
                 macAddress, managementIp, e.getMessage(), e);
@@ -474,19 +366,57 @@ public class ArubaApiService implements Serializable {
             String apiUrl = String.format("https://%s:%d%s", managementIp, API_PORT, BLACKLIST_REMOVE_ENDPOINT);
             String jsonBody = String.format("{\"client-mac\":\"%s\"}", macAddress);
             
-            JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
-            JSONObject globalResult = response.getJSONObject("_global_result");
-            int status = globalResult.getInt("status");
+            logger.debug("Sending API request to URL: {}", apiUrl);
+            logger.debug("Request body: {}", jsonBody);
             
-            boolean success = (status == 0);
-            if (success) {
-                logger.info("Successfully removed MAC {} from blacklist on controller {}", macAddress, managementIp);
-            } else {
-                logger.error("Failed to remove MAC {} from blacklist on controller {}: {}", 
-                    macAddress, managementIp, globalResult.getString("status_str"));
+            try {
+                JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
+                logger.info("Aruba API response received for removeMacFromBlacklist");
+                
+                JSONObject globalResult = response.getJSONObject("_global_result");
+                int status = globalResult.getInt("status");
+                
+                boolean success = (status == 0);
+                if (success) {
+                    logger.info("Successfully removed MAC {} from blacklist on controller {}", macAddress, managementIp);
+                } else {
+                    String statusStr = globalResult.optString("status_str", "Unknown error");
+                    logger.error("Failed to remove MAC {} from blacklist on controller {}: {}", 
+                        macAddress, managementIp, statusStr);
+                }
+                
+                return success;
+            } catch (Exception e) {
+                // If the request failed, try again with a fresh token (Added retry logic)
+                if (e.getMessage().contains("401") || e.getMessage().contains("403")) {
+                    logger.warn("Authentication failed for removeMacFromBlacklist ({}), attempting to get a fresh token", e.getMessage());
+                    authTokens.remove(managementIp); // Remove potentially invalid token
+                    token = login(managementIp); // Get a new token
+                    
+                    // Log the new token details before retrying
+                    logger.info("Retrying removeMacFromBlacklist for {} with new token - Cookie: {}, CSRF: {}", 
+                        macAddress, token.getCookie(), token.getCsrfToken());
+
+                    // Try one more time with the fresh token
+                    JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
+                    JSONObject globalResult = response.getJSONObject("_global_result");
+                    int status = globalResult.getInt("status");
+                    
+                    boolean success = (status == 0);
+                    if (success) {
+                        logger.info("Successfully removed MAC {} from blacklist on controller {} after token refresh", 
+                            macAddress, managementIp);
+                    } else {
+                        String statusStr = globalResult.optString("status_str", "Unknown error");
+                        logger.error("Failed to remove MAC {} from blacklist on controller {} after token refresh: {}", 
+                            macAddress, managementIp, statusStr);
+                    }
+                    
+                    return success;
+                }
+                // If not an auth error, just throw it up
+                throw e;
             }
-            
-            return success;
         } catch (Exception e) {
             logger.error("Error removing MAC {} from blacklist on controller {}: {}", 
                 macAddress, managementIp, e.getMessage(), e);
@@ -496,6 +426,7 @@ public class ArubaApiService implements Serializable {
     
     /**
      * Purges all MAC addresses from the blacklist on an Aruba controller
+     * This method should only be called explicitly when requested by the user
      * 
      * @param managementIp The IP address of the Aruba controller
      * @return true if successful, false otherwise
@@ -504,23 +435,61 @@ public class ArubaApiService implements Serializable {
         try {
             logger.info("Purging entire blacklist on controller {}", managementIp);
             
+            // Get a valid token
             AuthToken token = getValidToken(managementIp);
             String apiUrl = String.format("https://%s:%d%s", managementIp, API_PORT, BLACKLIST_PURGE_ENDPOINT);
             String jsonBody = "{}"; // Empty JSON object for purge
             
-            JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
-            JSONObject globalResult = response.getJSONObject("_global_result");
-            int status = globalResult.getInt("status");
+            logger.debug("Sending purge request to URL: {}", apiUrl);
+            logger.debug("Using token: {}", token.getCsrfToken());
             
-            boolean success = (status == 0);
-            if (success) {
-                logger.info("Successfully purged blacklist on controller {}", managementIp);
-            } else {
-                logger.error("Failed to purge blacklist on controller {}: {}", 
-                    managementIp, globalResult.getString("status_str"));
+            try {
+                JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
+                logger.info("Aruba API response received for purgeBlacklist");
+                
+                JSONObject globalResult = response.getJSONObject("_global_result");
+                int status = globalResult.getInt("status");
+                
+                boolean success = (status == 0);
+                if (success) {
+                    logger.info("Successfully purged blacklist on controller {}", managementIp);
+                } else {
+                    String statusStr = globalResult.optString("status_str", "Unknown error");
+                    logger.error("Failed to purge blacklist on controller {}: {}", 
+                        managementIp, statusStr);
+                }
+                
+                return success;
+            } catch (Exception e) {
+                // If the request failed, try again with a fresh token
+                if (e.getMessage().contains("401") || e.getMessage().contains("403")) {
+                    logger.warn("Authentication failed for purgeBlacklist ({}), attempting to get a fresh token", e.getMessage());
+                    authTokens.remove(managementIp); // Remove potentially invalid token
+                    token = login(managementIp); // Get a new token
+                    
+                    // Log the new token details before retrying
+                    logger.info("Retrying purgeBlacklist for {} with new token - Cookie: {}, CSRF: {}", 
+                        managementIp, token.getCookie(), token.getCsrfToken());
+
+                    // Try one more time with the fresh token
+                    JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
+                    JSONObject globalResult = response.getJSONObject("_global_result");
+                    int status = globalResult.getInt("status");
+                    
+                    boolean success = (status == 0);
+                    if (success) {
+                        logger.info("Successfully purged blacklist on controller {} after token refresh", managementIp);
+                    } else {
+                        String statusStr = globalResult.optString("status_str", "Unknown error");
+                        logger.error("Failed to purge blacklist on controller {} after token refresh: {}", 
+                            managementIp, statusStr);
+                    }
+                    
+                    return success;
+                }
+                // If not an auth error, just throw it up
+                throw e;
             }
-            
-            return success;
         } catch (Exception e) {
             logger.error("Error purging blacklist on controller {}: {}", 
                 managementIp, e.getMessage(), e);
@@ -540,66 +509,59 @@ public class ArubaApiService implements Serializable {
     private JSONObject makeApiRequest(String apiUrl, String jsonBody, AuthToken token) throws Exception {
         URL url = new URL(apiUrl);
         
-        // Extract controller IP from URL for potential re-login
-        String controllerIp = url.getHost();
+        HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
+        connection.setRequestMethod("POST");
+        connection.setRequestProperty("Content-Type", "application/json");
+        connection.setRequestProperty("Accept", "application/json");
+        connection.setRequestProperty("Cookie", token.getCookie());
+        connection.setRequestProperty("X-CSRF-Token", token.getCsrfToken());
+        connection.setDoOutput(true);
+        connection.setConnectTimeout(30000); // 30 seconds timeout
+        connection.setReadTimeout(30000);    // 30 seconds timeout
         
-        // Flag to track if we've already attempted a retry with a fresh token
-        boolean retried = false;
+        // Log the headers for debugging
+        logger.info("API request headers - Cookie: {}, X-CSRF-Token: {}", 
+                     token.getCookie(), token.getCsrfToken());
         
-        while (true) {
-            HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
-            connection.setRequestMethod("POST");
-            connection.setRequestProperty("Content-Type", "application/json");
-            connection.setRequestProperty("Accept", "application/json");
-            connection.setRequestProperty("Cookie", token.getCookie());
-            connection.setRequestProperty("X-CSRF-Token", token.getCsrfToken());
-            connection.setDoOutput(true);
-            connection.setConnectTimeout(30000); // 30 seconds timeout
-            connection.setReadTimeout(30000);    // 30 seconds timeout
-            
-            try (OutputStream os = connection.getOutputStream()) {
-                byte[] input = jsonBody.getBytes("utf-8");
-                os.write(input, 0, input.length);
-            }
-            
-            int responseCode = connection.getResponseCode();
-            
-            // If successful, process the response
-            if (responseCode == 200) {
-                try (BufferedReader br = new BufferedReader(
-                        new InputStreamReader(connection.getInputStream(), "utf-8"))) {
-                    StringBuilder response = new StringBuilder();
-                    String responseLine;
-                    while ((responseLine = br.readLine()) != null) {
-                        response.append(responseLine.trim());
-                    }
-                    
-                    logger.info("Aruba API response: {}", response.toString());
-                    return new JSONObject(response.toString());
-                }
-            }
-            
-            // If unauthorized and we haven't retried yet, attempt to get a fresh token and retry
-            if ((responseCode == 401 || responseCode == 403) && !retried) {
-                logger.warn("Authentication failed (status code: {}), attempting to get a fresh token", responseCode);
-                // Remove the old token and force a new login
-                authTokens.remove(controllerIp);
-                token = login(controllerIp);
-                retried = true;
-                // Continue to retry with the new token
-                continue;
-            }
-            
-            // If we get here, the request failed even after retrying, or failed with a non-auth error
+        try (OutputStream os = connection.getOutputStream()) {
+            byte[] input = jsonBody.getBytes("utf-8");
+            os.write(input, 0, input.length);
+        }
+        
+        int responseCode = connection.getResponseCode();
+        logger.info("API response code: {}", responseCode);
+        
+        // If successful, process the response
+        if (responseCode == 200) {
             try (BufferedReader br = new BufferedReader(
-                    new InputStreamReader(connection.getErrorStream(), "utf-8"))) {
+                    new InputStreamReader(connection.getInputStream(), "utf-8"))) {
                 StringBuilder response = new StringBuilder();
                 String responseLine;
                 while ((responseLine = br.readLine()) != null) {
                     response.append(responseLine.trim());
                 }
-                throw new Exception("API request failed with code " + responseCode + ": " + response.toString());
+                
+                logger.info("API response body: {}", response.toString());
+                return new JSONObject(response.toString());
             }
+        }
+        
+        // If we get here, the request failed
+        try (BufferedReader br = new BufferedReader(
+                new InputStreamReader(connection.getErrorStream(), "utf-8"))) {
+            StringBuilder response = new StringBuilder();
+            String responseLine;
+            while ((responseLine = br.readLine()) != null) {
+                response.append(responseLine.trim());
+            }
+            
+            // Truncate extremely large error responses
+            String errorResponse = response.toString();
+            if (errorResponse.length() > 500) {
+                errorResponse = errorResponse.substring(0, 500) + "... [truncated]";
+            }
+            
+            throw new Exception("API request failed with code " + responseCode + ": " + errorResponse);
         }
     }
 

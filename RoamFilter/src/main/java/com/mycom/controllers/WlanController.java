@@ -72,8 +72,8 @@ public class WlanController implements Serializable {
      * Updates the blacklists on all Aruba controllers with the latest set of MAC addresses to block.
      * This method will:
      * 1. Login to each controller
-     * 2. Purge the existing blacklist (via purge endpoint with empty body)
-     * 3. Add each MAC address to the blacklist
+     * 2. Add each MAC address to the blacklist one at a time
+     * Note: This does NOT purge the blacklist first
      * 
      * @return true if the update was successful on all controllers, false otherwise
      */
@@ -89,35 +89,39 @@ public class WlanController implements Serializable {
                 return true;
             }
             
-            logger.info("Found {} MAC addresses to blacklist", macAddresses.size());
+            logger.info("Found {} MAC addresses to add to blacklist", macAddresses.size());
             
             boolean allSuccessful = true;
             
             // Update each controller
             for (String controllerIp : ARUBA_CONTROLLER_IPS) {
-                logger.info("Updating blacklist on controller {}", controllerIp);
+                logger.info("Adding MACs to blacklist on controller {}", controllerIp);
                 
                 try {
                     // Login to controller
                     arubaApiService.login(controllerIp);
                     
-                    // Purge existing blacklist - send empty JSON object ({})
-                    boolean purgeSuccess = arubaApiService.purgeBlacklist(controllerIp);
-                    if (!purgeSuccess) {
-                        logger.error("Failed to purge blacklist on controller {}", controllerIp);
-                        allSuccessful = false;
-                        continue;
-                    }
-                    
-                    // Add each MAC address to the blacklist
+                    // No longer purging the blacklist automatically
+                    // Only add each MAC address to the blacklist
                     int successCount = 0;
+                    int attemptCount = 0;
+                    
                     for (String macAddress : macAddresses) {
+                        attemptCount++;
                         boolean addSuccess = arubaApiService.addMacToBlacklist(macAddress, controllerIp);
                         if (addSuccess) {
                             successCount++;
                         } else {
-                            logger.error("Failed to add MAC {} to blacklist on controller {}", macAddress, controllerIp);
+                            logger.error("Failed to add MAC {} to blacklist on controller {} (attempt {}/{})", 
+                                macAddress, controllerIp, attemptCount, macAddresses.size());
                             allSuccessful = false;
+                        }
+                        
+                        // Add a small delay between API calls to avoid overwhelming the controller
+                        try {
+                            Thread.sleep(100);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
                         }
                     }
                     
@@ -142,6 +146,7 @@ public class WlanController implements Serializable {
     /**
      * Updates the blacklists on all Aruba controllers and returns a map of MAC addresses with their statuses.
      * This allows for tracking the success/failure status of each MAC address.
+     * Note: This does NOT purge the blacklist first
      * 
      * @return A map where key is MAC address and value is status ("success", "failure", or "pending")
      */
@@ -159,35 +164,27 @@ public class WlanController implements Serializable {
                 return macStatusMap;
             }
             
-            logger.info("Found {} MAC addresses to blacklist", macAddresses.size());
+            logger.info("Found {} MAC addresses to add to blacklist", macAddresses.size());
             
             // Initialize all MAC statuses to "pending"
             for (String macAddress : macAddresses) {
                 macStatusMap.put(macAddress, "pending");
             }
             
-            // Update each controller
+            // Update each controller - no longer purging blacklist automatically
             for (String controllerIp : ARUBA_CONTROLLER_IPS) {
-                logger.info("Updating blacklist on controller {}", controllerIp);
+                logger.info("Adding MACs to blacklist on controller {}", controllerIp);
                 
                 try {
                     // Login to controller
                     arubaApiService.login(controllerIp);
                     
-                    // Purge existing blacklist - send empty JSON object ({})
-                    boolean purgeSuccess = arubaApiService.purgeBlacklist(controllerIp);
-                    if (!purgeSuccess) {
-                        logger.error("Failed to purge blacklist on controller {}", controllerIp);
-                        
-                        // Mark all MACs as failure if we can't even purge the blacklist
-                        for (String macAddress : macAddresses) {
-                            macStatusMap.put(macAddress, "failure");
-                        }
-                        continue;
-                    }
-                    
                     // Add each MAC address to the blacklist
+                    int successCount = 0;
+                    int attemptCount = 0;
+                    
                     for (String macAddress : macAddresses) {
+                        attemptCount++;
                         boolean addSuccess = arubaApiService.addMacToBlacklist(macAddress, controllerIp);
                         
                         // Only mark as success if previously not marked as failure
@@ -195,15 +192,23 @@ public class WlanController implements Serializable {
                         if (addSuccess) {
                             if (!"failure".equals(macStatusMap.get(macAddress))) {
                                 macStatusMap.put(macAddress, "success");
+                                successCount++;
                             }
                         } else {
-                            logger.error("Failed to add MAC {} to blacklist on controller {}", macAddress, controllerIp);
+                            logger.error("Failed to add MAC {} to blacklist on controller {} (attempt {}/{})", 
+                                macAddress, controllerIp, attemptCount, macAddresses.size());
                             macStatusMap.put(macAddress, "failure");
+                        }
+                        
+                        // Add a small delay between API calls to avoid overwhelming the controller
+                        try {
+                            Thread.sleep(100);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
                         }
                     }
                     
                     // Log success count
-                    long successCount = macStatusMap.values().stream().filter(s -> "success".equals(s)).count();
                     logger.info("Successfully added {}/{} MAC addresses to blacklist on controller {}", 
                                 successCount, macAddresses.size(), controllerIp);
                     
@@ -346,6 +351,28 @@ public class WlanController implements Serializable {
             logger.error("Error purging blacklist on controller {}: {}", controllerIp, e.getMessage(), e);
             return false;
         }
+    }
+
+    /**
+     * Purges the blacklist on all Aruba controllers.
+     * This method should only be called when explicitly requested by the user.
+     * 
+     * @return True if successful on all controllers, false otherwise
+     */
+    public boolean purgeAllControllerBlacklists() {
+        logger.info("Purging blacklists on all Aruba controllers");
+        
+        boolean allSuccessful = true;
+        
+        for (String controllerIp : ARUBA_CONTROLLER_IPS) {
+            boolean success = purgeControllerBlacklist(controllerIp);
+            if (!success) {
+                allSuccessful = false;
+            }
+        }
+        
+        logger.info("Finished purging all Aruba controller blacklists, overall success: {}", allSuccessful);
+        return allSuccessful;
     }
 
     /**

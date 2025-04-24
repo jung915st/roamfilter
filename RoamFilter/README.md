@@ -87,13 +87,10 @@ token will expire every 15 minutes.
 
 step 2:
 use cookie for UIDARUBA and "X-CSRF-Token" to access api endponts
+base_url: https://120.109.255.241:4343/v1/configuration/
 post /object/blmgr_blacklist_client_add
 post /object/blmgr_blacklist_client_remove
-
-#purge blacklist 
 post /object/blmgr_blacklist_clients_purge
-example:
-curl -X POST --header "Content-Type: application/json" --header "Accept: application/json" --header "X-CSRF-Token: ZjM3NjQ2MGQtMmI4OS00YTFjLTlmNTctZDgz" -d "{}" "https://120.109.255.241:4343/v1/configuration/object/blmgr_blacklist_clients_purge?config_path=%2Fmd"
 
 cookie example:
 # Netscape HTTP Cookie File
@@ -122,3 +119,9 @@ correct response:
     "_pending": false
   }
 }
+
+
+#purge blacklist 
+post /object/blmgr_blacklist_clients_purge
+example:
+curl -X POST --header "Content-Type: application/json" --header "Accept: application/json" --header "X-CSRF-Token: ZjM3NjQ2MGQtMmI4OS00YTFjLTlmNTctZDgz" -d "{}" "https://120.109.255.241:4343/v1/configuration/object/blmgr_blacklist_clients_purge?config_path=%2Fmd"

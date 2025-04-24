@@ -279,32 +279,15 @@ public class HomePage extends BasePage {
             logger.info("Purge blacklist button clicked");
             
             try {
-                // Get the list of Aruba controller IPs from WlanController
-                String[] controllerIps = new String[]{"120.109.255.241", "120.109.255.242"};
-                boolean allSuccessful = true;
+                // Use the new purgeAllControllerBlacklists method
+                boolean purgeSuccess = getWlanController().purgeAllControllerBlacklists();
                 
-                for (String controllerIp : controllerIps) {
-                    logger.info("Purging blacklist on controller {}", controllerIp);
-                    try {
-                        // Access ArubaApiService through the WlanController to avoid exposing it directly
-                        boolean purgeSuccess = getWlanController().purgeControllerBlacklist(controllerIp);
-                        
-                        if (purgeSuccess) {
-                            logger.info("Successfully purged blacklist on controller {}", controllerIp);
-                        } else {
-                            logger.error("Failed to purge blacklist on controller {}", controllerIp);
-                            allSuccessful = false;
-                        }
-                    } catch (Exception e) {
-                        logger.error("Error purging blacklist on controller {}: {}", controllerIp, e.getMessage(), e);
-                        allSuccessful = false;
-                    }
-                }
-                
-                if (allSuccessful) {
+                if (purgeSuccess) {
                     info("Successfully purged blacklists on all controllers");
+                    logger.info("Successfully purged all blacklists");
                 } else {
                     error("Some errors occurred while purging blacklists. Check logs for details.");
+                    logger.warn("Some controllers failed during blacklist purging");
                 }
             } catch (Exception e) {
                 error("Failed to purge blacklist: " + e.getMessage());
