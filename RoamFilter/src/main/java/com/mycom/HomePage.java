@@ -51,7 +51,7 @@ public class HomePage extends BasePage {
 	getApplication().getMarkupSettings().setDefaultMarkupEncoding("UTF-8");
 
     // Initialize WlanController is now deferred to getWlanController() method
-    
+
     webMarkupContainer = new WebMarkupContainer("container");
     webMarkupContainer.setOutputMarkupId(true);
 
@@ -456,7 +456,7 @@ public class HomePage extends BasePage {
 					}
 					macStatus.add(AttributeModifier.replace("class", cssClass));
 				}
-
+				
 				// Create event list HTML
 				StringBuilder eventsHtml = new StringBuilder("<ul class=\"event-list\">");
 				List<String> formattedEvents = model.getFormattedEventTimeList();
@@ -491,20 +491,20 @@ public class HomePage extends BasePage {
 									srcUserInfoText = String.format("Error processing user info for: %s", model.getSrcUser());
 									logger.warn("Empty truename received for user {}", model.getSrcUser());
 								} else {
-									// Get school info for source user
-									if (!srcEduNo.isEmpty()) {
-										List<eduoid> srcSchools = utils.initSchoolInfo(srcEduNo);
-										if (!srcSchools.isEmpty()) {
-											eduoid school = srcSchools.get(0);
-											String srcSchoolInfo = String.format("%s (%s)", 
-												school.getSchoolname(), 
-												school.getCounty());
-											srcUserInfoText = String.format("%s - %s", srcTruename, srcSchoolInfo);
-										} else {
-											srcUserInfoText = String.format("%s - (No school information available)", srcTruename);
-										}
+								// Get school info for source user
+								if (!srcEduNo.isEmpty()) {
+									List<eduoid> srcSchools = utils.initSchoolInfo(srcEduNo);
+									if (!srcSchools.isEmpty()) {
+										eduoid school = srcSchools.get(0);
+										String srcSchoolInfo = String.format("%s (%s)", 
+											school.getSchoolname(), 
+											school.getCounty());
+										srcUserInfoText = String.format("%s - %s", srcTruename, srcSchoolInfo);
 									} else {
-										srcUserInfoText = srcTruename;
+										srcUserInfoText = String.format("%s - (No school information available)", srcTruename);
+									}
+								} else {
+									srcUserInfoText = srcTruename;
 									}
 								}
 								

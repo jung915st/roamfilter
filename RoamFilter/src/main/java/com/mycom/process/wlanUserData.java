@@ -118,10 +118,10 @@ public class wlanUserData implements Serializable {
       this.eventTimeMap.put(eventKey, timestamp != null ? timestamp : "");
       
       // Update latest timestamp for sorting only
-      if (timestamp != null && !timestamp.isEmpty()) {
-        if (earliestTimestamp == null || earliestTimestamp.isEmpty() || 
+    if (timestamp != null && !timestamp.isEmpty()) {
+      if (earliestTimestamp == null || earliestTimestamp.isEmpty() || 
             compareTimestamps(timestamp, earliestTimestamp) > 0) {
-          earliestTimestamp = timestamp;
+        earliestTimestamp = timestamp;
         }
       }
     }

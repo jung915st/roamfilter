@@ -6,7 +6,13 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.Serializable;
+import java.net.CookieHandler;
+import java.net.CookieManager;
+import java.net.CookiePolicy;
+import java.net.CookieStore;
 import java.net.HttpCookie;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
@@ -44,11 +50,20 @@ public class ArubaApiService implements Serializable {
     private static final String BLACKLIST_REMOVE_ENDPOINT = "/v1/configuration/object/blmgr_blacklist_client_remove?config_path=%2Fmd";
     private static final String BLACKLIST_PURGE_ENDPOINT = "/v1/configuration/object/blmgr_blacklist_clients_purge?config_path=%2Fmd";
     
-    private static final String COOKIE_NAME = "UIDARUBA";
-    private static final String FALLBACK_COOKIE_NAME = "SESSION";
     private static final int TOKEN_EXPIRY_MINUTES = 15;
     
+    // Add CookieManager to handle cookies automatically
+    private transient CookieManager cookieManager;
+    
     private Map<String, AuthToken> authTokens = new HashMap<>();
+    
+    public ArubaApiService() {
+        // Initialize CookieManager with ACCEPT_ALL policy
+        cookieManager = new CookieManager();
+        cookieManager.setCookiePolicy(CookiePolicy.ACCEPT_ALL);
+        CookieHandler.setDefault(cookieManager);
+        logger.info("Initialized CookieManager for cookie handling");
+    }
     
     static {
         // Initialize SSL trust all certificates for the entire application
@@ -82,15 +97,13 @@ public class ArubaApiService implements Serializable {
      */
     private static class AuthToken implements Serializable {
         private static final long serialVersionUID = 1L;
-        private final String rawSetCookieHeaderValue; // Renamed to reflect it holds the raw header value
         private final String csrfTokenValue;     // Value from JSON response
         private final String jsonUidArubaValue;  // UIDARUBA value from JSON response
         private final LocalDateTime expiresAt;
         
-        public AuthToken(String rawSetCookieHeaderValue, String csrfTokenValue, String jsonUidArubaValue) {
-            this.rawSetCookieHeaderValue = rawSetCookieHeaderValue; // Stores the full Set-Cookie header string
+        public AuthToken(String csrfTokenValue, String jsonUidArubaValue) {
             this.csrfTokenValue = csrfTokenValue;
-            this.jsonUidArubaValue = jsonUidArubaValue; // Store the UIDARUBA from JSON
+            this.jsonUidArubaValue = jsonUidArubaValue;
             this.expiresAt = LocalDateTime.now().plusMinutes(TOKEN_EXPIRY_MINUTES);
         }
         
@@ -98,16 +111,11 @@ public class ArubaApiService implements Serializable {
             return LocalDateTime.now().isAfter(expiresAt);
         }
         
-        // Getter now returns the full raw Set-Cookie header string
-        public String getRawSetCookieHeaderValue() { 
-            return rawSetCookieHeaderValue;
-        }
-        
-        public String getCsrfTokenValue() { 
+        public String getCsrfTokenValue() {
             return csrfTokenValue;
         }
         
-        public String getJsonUidArubaValue() { 
+        public String getJsonUidArubaValue() {
             return jsonUidArubaValue;
         }
     }
@@ -116,7 +124,7 @@ public class ArubaApiService implements Serializable {
      * Logs in to the Aruba Controller API and returns an authentication token
      * 
      * @param managementIp The IP address of the Aruba controller
-     * @return An authentication token object containing the cookie and CSRF token
+     * @return An authentication token object containing CSRF token
      * @throws Exception If login fails
      */
     public AuthToken login(String managementIp) throws Exception {
@@ -131,13 +139,16 @@ public class ArubaApiService implements Serializable {
         
         String loginUrl = String.format("https://%s:%d%s", managementIp, API_PORT, LOGIN_ENDPOINT);
         String loginData = String.format("username=%s&password=%s", API_USERNAME, API_PASSWORD);
-        
+
         URL url = new URL(loginUrl);
         HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
         connection.setRequestMethod("POST");
         connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
         connection.setDoOutput(true);
         
+        // Ensure cookies are enabled
+        connection.setInstanceFollowRedirects(false);
+        connection.setUseCaches(false);
         
         try (OutputStream os = connection.getOutputStream()) {
             byte[] input = loginData.getBytes("utf-8");
@@ -146,24 +157,14 @@ public class ArubaApiService implements Serializable {
         
         int responseCode = connection.getResponseCode();
         
-        // Initialize variables outside the conditional block
-        String rawSetCookieHeaderValue = null; // Changed variable name
+        // Initialize variables
         String csrfTokenValue = null;
         String jsonUidArubaValue = null;
         JSONObject jsonResponse = null;
         
-        // >>> Step 1: Get the raw Set-Cookie header value
-        rawSetCookieHeaderValue = connection.getHeaderField("Set-Cookie");
-        if (rawSetCookieHeaderValue != null && !rawSetCookieHeaderValue.isEmpty()) {
-            logger.info("Received Set-Cookie header: {}", rawSetCookieHeaderValue);
-        } else {
-            logger.error("No Set-Cookie header found in login response.");
-            // We will still check the response code and body below, but likely fail later if cookie is required.
-        }
-        
-        // >>> Step 3: Only extract tokens from JSON on SUCCESSFUL response (HTTP 200)
+        // Only extract tokens from JSON on SUCCESSFUL response (HTTP 200)
         if (responseCode == 200) {
-            // Read the response body ONLY on success
+            // Read the response body
             StringBuilder responseBody = new StringBuilder();
             try (BufferedReader br = new BufferedReader(
                     new InputStreamReader(connection.getInputStream(), "utf-8"))) {
@@ -202,10 +203,22 @@ public class ArubaApiService implements Serializable {
                 }
             } catch (Exception e) {
                 logger.error("Failed to parse JSON or extract tokens from successful response: {}", e.getMessage(), e);
-                // Throw exception because we expected a valid JSON response on success
                 throw new Exception("Failed to parse successful login response JSON", e);
             }
             
+            // Log the cookies saved by CookieManager
+            try {
+                URI uri = new URI(loginUrl);
+                CookieStore cookieStore = cookieManager.getCookieStore();
+                List<HttpCookie> cookies = cookieStore.getCookies();
+                
+                logger.info("Cookies received from {}: {}", managementIp, cookies);
+                for (HttpCookie cookie : cookies) {
+                    logger.info("Cookie stored: {}={}", cookie.getName(), cookie.getValue());
+                }
+            } catch (URISyntaxException e) {
+                logger.error("Error creating URI for cookie logging: {}", e.getMessage());
+            }
         } else { // Handle non-200 responses
             try (BufferedReader br = new BufferedReader(
                     new InputStreamReader(connection.getErrorStream(), "utf-8"))) {
@@ -219,23 +232,15 @@ public class ArubaApiService implements Serializable {
             }
         }
         
-        // Final check for required values before creating AuthToken
-        // >>> Step 2: Removed cookie parsing logic. Now just check if header was received.
-        if (rawSetCookieHeaderValue == null || rawSetCookieHeaderValue.isEmpty()) {
-            logger.error("Failed to receive Set-Cookie header. Cannot proceed.");
-            throw new Exception("Failed to receive Set-Cookie header in login response");
-        }
-        
+        // Final check for required value before creating AuthToken
         if (csrfTokenValue == null || csrfTokenValue.isEmpty()) {
             logger.error("Failed to extract CSRF token from successful login response JSON. Response: {}", 
                          (jsonResponse != null ? jsonResponse.toString() : "<No JSON Body>"));
             throw new Exception("Failed to extract CSRF token from login response JSON");
         }
         
-        // jsonUidArubaValue might be null, which is acceptable.
-        
-        // >>> Use the raw header value in the constructor
-        AuthToken token = new AuthToken(rawSetCookieHeaderValue, csrfTokenValue, jsonUidArubaValue);
+        // Create token without storing the cookie directly (managed by CookieManager)
+        AuthToken token = new AuthToken(csrfTokenValue, jsonUidArubaValue);
         authTokens.put(managementIp, token);
         
         logger.info("Successfully logged in to Aruba Controller at {}", managementIp);
@@ -254,15 +259,15 @@ public class ArubaApiService implements Serializable {
         
         // Log existing token details before checking validity
         if (token != null) {
-            logger.debug("Found existing token for {}. Cookie: {}, CSRF: {}, Expires: {}, Expired: {}",
-                         managementIp, token.getRawSetCookieHeaderValue(), token.getCsrfTokenValue(), 
+            logger.debug("Found existing token for {}. CSRF: {}, Expires: {}, Expired: {}",
+                         managementIp, token.getCsrfTokenValue(), 
                          token.expiresAt, token.isExpired());
         } else {
             logger.debug("No existing token found for {}", managementIp);
         }
         
         if (token == null || token.isExpired()) {
-            logger.info("Token for {} is missing or expired. Need to login.", managementIp); // Changed from DEBUG to INFO
+            logger.info("Token for {} is missing or expired. Need to login.", managementIp);
             token = login(managementIp);
         } else {
             logger.debug("Using existing valid token for {}", managementIp);
@@ -316,8 +321,8 @@ public class ArubaApiService implements Serializable {
                     token = login(managementIp); // Get a new token
                     
                     // Log the new token details before retrying
-                    logger.info("Retrying addMacToBlacklist for {} with new token - Cookie: {}, CSRF: {}", 
-                        macAddress, token.getRawSetCookieHeaderValue(), token.getCsrfTokenValue());
+                    logger.info("Retrying addMacToBlacklist for {} with new token - CSRF: {}", 
+                        macAddress, token.getCsrfTokenValue());
                         
                     // Try one more time with the fresh token
                     JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
@@ -389,8 +394,8 @@ public class ArubaApiService implements Serializable {
                     token = login(managementIp); // Get a new token
                     
                     // Log the new token details before retrying
-                    logger.info("Retrying removeMacFromBlacklist for {} with new token - Cookie: {}, CSRF: {}", 
-                        macAddress, token.getRawSetCookieHeaderValue(), token.getCsrfTokenValue());
+                    logger.info("Retrying removeMacFromBlacklist for {} with new token - CSRF: {}", 
+                        macAddress, token.getCsrfTokenValue());
 
                     // Try one more time with the fresh token
                     JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
@@ -463,8 +468,8 @@ public class ArubaApiService implements Serializable {
                     token = login(managementIp); // Get a new token
                     
                     // Log the new token details before retrying
-                    logger.info("Retrying purgeBlacklist for {} with new token - Cookie: {}, CSRF: {}", 
-                        managementIp, token.getRawSetCookieHeaderValue(), token.getCsrfTokenValue());
+                    logger.info("Retrying purgeBlacklist for {} with new token - CSRF: {}", 
+                        managementIp, token.getCsrfTokenValue());
 
                     // Try one more time with the fresh token
                     JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
@@ -503,20 +508,31 @@ public class ArubaApiService implements Serializable {
      */
     private JSONObject makeApiRequest(String apiUrl, String jsonBody, AuthToken token) throws Exception {
         URL url = new URL(apiUrl);
+        URI uri = url.toURI();
         
         HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
         connection.setRequestMethod("POST");
         connection.setRequestProperty("Content-Type", "application/json");
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("Cookie", token.getRawSetCookieHeaderValue());
         connection.setRequestProperty("X-CSRF-Token", token.getCsrfTokenValue());
         connection.setDoOutput(true);
         connection.setConnectTimeout(30000); // 30 seconds timeout
         connection.setReadTimeout(30000);    // 30 seconds timeout
         
-        // Log the headers for debugging
-        logger.info("API request headers - Cookie: {}, X-CSRF-Token: {}", 
-                     token.getRawSetCookieHeaderValue(), token.getCsrfTokenValue());
+        // Log the cookies that will be sent by CookieManager
+        CookieStore cookieStore = cookieManager.getCookieStore();
+        List<HttpCookie> cookies = cookieStore.get(uri);
+        
+        StringBuilder cookieHeader = new StringBuilder();
+        for (HttpCookie cookie : cookies) {
+            if (cookieHeader.length() > 0) {
+                cookieHeader.append("; ");
+            }
+            cookieHeader.append(cookie.getName()).append("=").append(cookie.getValue());
+        }
+        
+        logger.info("API request cookies for {}: {}", apiUrl, cookieHeader.toString());
+        logger.info("API request headers - X-CSRF-Token: {}", token.getCsrfTokenValue());
         
         try (OutputStream os = connection.getOutputStream()) {
             byte[] input = jsonBody.getBytes("utf-8");

@@ -90,7 +90,7 @@ public class DataHandler {
           successfulRecords++;
           logger.info("Successfully retrieved {} CSV records for IP={}", 
               recordData.size(), raw.getIp_addr());
-        } else {
+      } else {
           logger.warn("No CSV data found for IP={}, reason={}, time={}", 
               raw.getIp_addr(), raw.getLk_reason(), stime);
           
@@ -104,7 +104,7 @@ public class DataHandler {
               successfulRecords++;
               logger.info("Successfully retrieved {} CSV records with extended window for IP={}", 
                   extendedData.size(), raw.getIp_addr());
-            }
+  }
           }
         }
       } catch (Exception e) {
@@ -155,7 +155,7 @@ public class DataHandler {
         }
       } catch (Exception e) {
         logger.error("Error retrieving API data for record {}: {}", raw.getLk_pid_id(), e.getMessage());
-      }
+  }
     }
     
     logger.info("Total API data records retrieved: {}", allApiData.size());
