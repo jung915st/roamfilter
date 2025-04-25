@@ -131,6 +131,7 @@ public class ArubaApiService implements Serializable {
         connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
         connection.setDoOutput(true);
         
+        
         try (OutputStream os = connection.getOutputStream()) {
             byte[] input = loginData.getBytes("utf-8");
             os.write(input, 0, input.length);
