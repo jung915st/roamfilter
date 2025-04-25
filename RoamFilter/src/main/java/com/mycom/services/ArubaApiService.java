@@ -82,13 +82,15 @@ public class ArubaApiService implements Serializable {
      */
     private static class AuthToken implements Serializable {
         private static final long serialVersionUID = 1L;
-        private final String cookie;
-        private final String csrfToken;
+        private final String rawSetCookieHeaderValue; // Renamed to reflect it holds the raw header value
+        private final String csrfTokenValue;     // Value from JSON response
+        private final String jsonUidArubaValue;  // UIDARUBA value from JSON response
         private final LocalDateTime expiresAt;
         
-        public AuthToken(String cookie, String csrfToken) {
-            this.cookie = cookie;
-            this.csrfToken = csrfToken;
+        public AuthToken(String rawSetCookieHeaderValue, String csrfTokenValue, String jsonUidArubaValue) {
+            this.rawSetCookieHeaderValue = rawSetCookieHeaderValue; // Stores the full Set-Cookie header string
+            this.csrfTokenValue = csrfTokenValue;
+            this.jsonUidArubaValue = jsonUidArubaValue; // Store the UIDARUBA from JSON
             this.expiresAt = LocalDateTime.now().plusMinutes(TOKEN_EXPIRY_MINUTES);
         }
         
@@ -96,12 +98,17 @@ public class ArubaApiService implements Serializable {
             return LocalDateTime.now().isAfter(expiresAt);
         }
         
-        public String getCookie() {
-            return cookie;
+        // Getter now returns the full raw Set-Cookie header string
+        public String getRawSetCookieHeaderValue() { 
+            return rawSetCookieHeaderValue;
         }
         
-        public String getCsrfToken() {
-            return csrfToken;
+        public String getCsrfTokenValue() { 
+            return csrfTokenValue;
+        }
+        
+        public String getJsonUidArubaValue() { 
+            return jsonUidArubaValue;
         }
     }
     
@@ -138,7 +145,68 @@ public class ArubaApiService implements Serializable {
         }
         
         int responseCode = connection.getResponseCode();
-        if (responseCode != 200) {
+        
+        // Initialize variables outside the conditional block
+        String rawSetCookieHeaderValue = null; // Changed variable name
+        String csrfTokenValue = null;
+        String jsonUidArubaValue = null;
+        JSONObject jsonResponse = null;
+        
+        // >>> Step 1: Get the raw Set-Cookie header value
+        rawSetCookieHeaderValue = connection.getHeaderField("Set-Cookie");
+        if (rawSetCookieHeaderValue != null && !rawSetCookieHeaderValue.isEmpty()) {
+            logger.info("Received Set-Cookie header: {}", rawSetCookieHeaderValue);
+        } else {
+            logger.error("No Set-Cookie header found in login response.");
+            // We will still check the response code and body below, but likely fail later if cookie is required.
+        }
+        
+        // >>> Step 3: Only extract tokens from JSON on SUCCESSFUL response (HTTP 200)
+        if (responseCode == 200) {
+            // Read the response body ONLY on success
+            StringBuilder responseBody = new StringBuilder();
+            try (BufferedReader br = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream(), "utf-8"))) {
+                String responseLine;
+                while ((responseLine = br.readLine()) != null) {
+                    responseBody.append(responseLine.trim());
+                }
+            }
+            logger.debug("Login response body (Success): {}", responseBody.toString());
+            
+            try {
+                jsonResponse = new JSONObject(responseBody.toString());
+                
+                // Extract CSRF Token and UIDARUBA Value from JSON response body
+                if (jsonResponse.has("_global_result")) {
+                     JSONObject globalResult = jsonResponse.getJSONObject("_global_result");
+                     
+                     // Extract CSRF Token
+                     if (globalResult.has("X-CSRF-Token")) {
+                        csrfTokenValue = globalResult.getString("X-CSRF-Token");
+                        logger.info("Extracted X-CSRF-Token from _global_result JSON: {}", csrfTokenValue);
+                     } else {
+                        logger.error("X-CSRF-Token not found in _global_result JSON");
+                     }
+                     
+                     // Extract UIDARUBA value from JSON
+                     if (globalResult.has("UIDARUBA")) {
+                         jsonUidArubaValue = globalResult.getString("UIDARUBA");
+                         logger.info("Extracted UIDARUBA value from _global_result JSON: {}", jsonUidArubaValue);
+                     } else {
+                         logger.warn("UIDARUBA key not found in _global_result JSON.");
+                     }
+                     
+                } else {
+                    logger.error("_global_result not found in JSON response");
+                }
+            } catch (Exception e) {
+                logger.error("Failed to parse JSON or extract tokens from successful response: {}", e.getMessage(), e);
+                // Throw exception because we expected a valid JSON response on success
+                throw new Exception("Failed to parse successful login response JSON", e);
+            }
+            
+        } else { // Handle non-200 responses
             try (BufferedReader br = new BufferedReader(
                     new InputStreamReader(connection.getErrorStream(), "utf-8"))) {
                 StringBuilder response = new StringBuilder();
@@ -146,114 +214,28 @@ public class ArubaApiService implements Serializable {
                 while ((responseLine = br.readLine()) != null) {
                     response.append(responseLine.trim());
                 }
+                logger.error("Login failed with code {}. Response: {}", responseCode, response.toString());
                 throw new Exception("Login failed with code " + responseCode + ": " + response.toString());
             }
         }
         
-        // Read the response body first to use as fallback for token extraction
-        StringBuilder responseBody = new StringBuilder();
-        try (BufferedReader br = new BufferedReader(
-                new InputStreamReader(connection.getInputStream(), "utf-8"))) {
-            String responseLine;
-            while ((responseLine = br.readLine()) != null) {
-                responseBody.append(responseLine.trim());
-            }
+        // Final check for required values before creating AuthToken
+        // >>> Step 2: Removed cookie parsing logic. Now just check if header was received.
+        if (rawSetCookieHeaderValue == null || rawSetCookieHeaderValue.isEmpty()) {
+            logger.error("Failed to receive Set-Cookie header. Cannot proceed.");
+            throw new Exception("Failed to receive Set-Cookie header in login response");
         }
         
-        logger.debug("Login response: {}", responseBody.toString());
-        JSONObject jsonResponse = new JSONObject(responseBody.toString());
-        
-        // Extract cookie and CSRF token
-        String cookie = null;
-        String csrfToken = null;
-        
-        // Method 1: Use the cookie header (SOLE SOURCE for cookie value)
-        String cookieHeader = connection.getHeaderField("Set-Cookie");
-        if (cookieHeader != null) {
-            logger.debug("Set-Cookie header received: {}", cookieHeader);
-            // Try to find UIDARUBA or SESSION cookie value directly
-            Pattern pattern = Pattern.compile("(UIDARUBA|SESSION)=([^;]+)");
-            Matcher matcher = pattern.matcher(cookieHeader);
-            if (matcher.find()) {
-                // Directly use the matched "NAME=VALUE" string
-                cookie = matcher.group(0); 
-                logger.info("Cookie extracted directly from Set-Cookie header: {}", cookie);
-            } else {
-                logger.warn("Could not find UIDARUBA or SESSION pattern in Set-Cookie header: {}", cookieHeader);
-                // Fallback: try parsing the first part if pattern fails, BUT log warning
-                String[] parts = cookieHeader.split(";");
-                if (parts.length > 0 && parts[0].contains("=")) {
-                     cookie = parts[0].trim();
-                     logger.warn("Using first part of Set-Cookie header as fallback, but this might be unreliable: {}", cookie);
-                } else {
-                     logger.error("Failed to parse Set-Cookie header: {}", cookieHeader);
-                }
-            }
-        } else {
-             logger.error("No Set-Cookie header found in login response. Cannot extract cookie.");
-             // No fallback to JSON for cookie value anymore
-        }
-        
-        // Remove the JSON fallback for COOKIE VALUE extraction.
-        /*
-        // Method 2 (Fallback): Extract directly from _global_result JSON object if header parsing failed
-        if (cookie == null || cookie.isEmpty()) {
-            logger.warn("Falling back to extracting cookie from JSON _global_result");
-            try {
-                if (jsonResponse.has("_global_result")) {
-                    JSONObject globalResult = jsonResponse.getJSONObject("_global_result");
-                    
-                    if (globalResult.has("UIDARUBA")) {
-                        String uidarubaValue = globalResult.getString("UIDARUBA");
-                        cookie = COOKIE_NAME + "=" + uidarubaValue;
-                        logger.info("Extracted UIDARUBA from _global_result JSON: {}", cookie);
-                    } else if (globalResult.has("SESSION")) { // Check for SESSION as fallback in JSON
-                         String sessionValue = globalResult.getString("SESSION");
-                         cookie = FALLBACK_COOKIE_NAME + "=" + sessionValue;
-                         logger.info("Extracted SESSION from _global_result JSON as fallback: {}", cookie);
-                    }
-                }
-            } catch (Exception e) {
-                logger.warn("Failed to extract cookie from _global_result JSON: {}", e.getMessage());
-            }
-        }
-        */
-
-        // Ensure CSRF token is still extracted from JSON (REQUIRED)
-        // It's usually in the JSON body, not headers for Aruba API
-        // if (csrfToken == null || csrfToken.isEmpty()) { // Check not needed, always try to get from JSON
-        try {
-            if (jsonResponse.has("_global_result")) {
-                 JSONObject globalResult = jsonResponse.getJSONObject("_global_result");
-                 if (globalResult.has("X-CSRF-Token")) {
-                    csrfToken = globalResult.getString("X-CSRF-Token");
-                    logger.info("Extracted X-CSRF-Token from _global_result: {}", csrfToken);
-                 } else {
-                    logger.error("X-CSRF-Token not found in _global_result JSON");
-                 }
-            } else {
-                logger.error("_global_result not found in JSON response");
-            }
-        } catch (Exception e) {
-            logger.error("Failed to extract CSRF token from _global_result JSON: {}", e.getMessage());
-            // Don't throw exception yet, let the final check handle it
-        }
-        // }
-        
-        // Final check for cookie and token before creating AuthToken
-        if (cookie == null || cookie.isEmpty()) {
-            logger.error("Failed to extract a valid cookie EXCLUSIVELY from Set-Cookie header. Headers: {}, Response: {}", 
-                connection.getHeaderFields(), responseBody.toString());
-            throw new Exception("Failed to extract cookie from Set-Cookie header in login response");
-        }
-        
-        if (csrfToken == null || csrfToken.isEmpty()) {
-            logger.error("Failed to extract CSRF token from login response JSON. Response: {}", 
-                 responseBody.toString());
+        if (csrfTokenValue == null || csrfTokenValue.isEmpty()) {
+            logger.error("Failed to extract CSRF token from successful login response JSON. Response: {}", 
+                         (jsonResponse != null ? jsonResponse.toString() : "<No JSON Body>"));
             throw new Exception("Failed to extract CSRF token from login response JSON");
         }
         
-        AuthToken token = new AuthToken(cookie, csrfToken);
+        // jsonUidArubaValue might be null, which is acceptable.
+        
+        // >>> Use the raw header value in the constructor
+        AuthToken token = new AuthToken(rawSetCookieHeaderValue, csrfTokenValue, jsonUidArubaValue);
         authTokens.put(managementIp, token);
         
         logger.info("Successfully logged in to Aruba Controller at {}", managementIp);
@@ -269,9 +251,21 @@ public class ArubaApiService implements Serializable {
      */
     private AuthToken getValidToken(String managementIp) throws Exception {
         AuthToken token = authTokens.get(managementIp);
+        
+        // Log existing token details before checking validity
+        if (token != null) {
+            logger.debug("Found existing token for {}. Cookie: {}, CSRF: {}, Expires: {}, Expired: {}",
+                         managementIp, token.getRawSetCookieHeaderValue(), token.getCsrfTokenValue(), 
+                         token.expiresAt, token.isExpired());
+        } else {
+            logger.debug("No existing token found for {}", managementIp);
+        }
+        
         if (token == null || token.isExpired()) {
-            logger.debug("Need to login to get a valid token for {}", managementIp);
+            logger.info("Token for {} is missing or expired. Need to login.", managementIp); // Changed from DEBUG to INFO
             token = login(managementIp);
+        } else {
+            logger.debug("Using existing valid token for {}", managementIp);
         }
         return token;
     }
@@ -323,7 +317,7 @@ public class ArubaApiService implements Serializable {
                     
                     // Log the new token details before retrying
                     logger.info("Retrying addMacToBlacklist for {} with new token - Cookie: {}, CSRF: {}", 
-                        macAddress, token.getCookie(), token.getCsrfToken());
+                        macAddress, token.getRawSetCookieHeaderValue(), token.getCsrfTokenValue());
                         
                     // Try one more time with the fresh token
                     JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
@@ -396,7 +390,7 @@ public class ArubaApiService implements Serializable {
                     
                     // Log the new token details before retrying
                     logger.info("Retrying removeMacFromBlacklist for {} with new token - Cookie: {}, CSRF: {}", 
-                        macAddress, token.getCookie(), token.getCsrfToken());
+                        macAddress, token.getRawSetCookieHeaderValue(), token.getCsrfTokenValue());
 
                     // Try one more time with the fresh token
                     JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
@@ -442,7 +436,7 @@ public class ArubaApiService implements Serializable {
             String jsonBody = "{}"; // Empty JSON object for purge
             
             logger.debug("Sending purge request to URL: {}", apiUrl);
-            logger.debug("Using token: {}", token.getCsrfToken());
+            logger.debug("Using token: {}", token.getCsrfTokenValue());
             
             try {
                 JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
@@ -470,7 +464,7 @@ public class ArubaApiService implements Serializable {
                     
                     // Log the new token details before retrying
                     logger.info("Retrying purgeBlacklist for {} with new token - Cookie: {}, CSRF: {}", 
-                        managementIp, token.getCookie(), token.getCsrfToken());
+                        managementIp, token.getRawSetCookieHeaderValue(), token.getCsrfTokenValue());
 
                     // Try one more time with the fresh token
                     JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
@@ -514,15 +508,15 @@ public class ArubaApiService implements Serializable {
         connection.setRequestMethod("POST");
         connection.setRequestProperty("Content-Type", "application/json");
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("Cookie", token.getCookie());
-        connection.setRequestProperty("X-CSRF-Token", token.getCsrfToken());
+        connection.setRequestProperty("Cookie", token.getRawSetCookieHeaderValue());
+        connection.setRequestProperty("X-CSRF-Token", token.getCsrfTokenValue());
         connection.setDoOutput(true);
         connection.setConnectTimeout(30000); // 30 seconds timeout
         connection.setReadTimeout(30000);    // 30 seconds timeout
         
         // Log the headers for debugging
         logger.info("API request headers - Cookie: {}, X-CSRF-Token: {}", 
-                     token.getCookie(), token.getCsrfToken());
+                     token.getRawSetCookieHeaderValue(), token.getCsrfTokenValue());
         
         try (OutputStream os = connection.getOutputStream()) {
             byte[] input = jsonBody.getBytes("utf-8");
