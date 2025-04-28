@@ -35,6 +35,7 @@ import org.apache.wicket.AttributeModifier;
 // import com.mycom.services.EmailService; // Disabled: Email functionality temporarily removed
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import com.mycom.services.DataReloadService;
 
 @MountPath("/home")
 public class HomePage extends BasePage {
@@ -181,6 +182,10 @@ public class HomePage extends BasePage {
                 // Add the form to the target to refresh the lists
                 target.add(dataForm);
                 logger.info("Data refresh complete.");
+                
+                // Trigger data reload for other pages if they're open
+                DataReloadService.getInstance().triggerAllDataReload(target);
+                logger.info("Triggered data reload for all pages");
 
             } catch (Exception e) {
                 logger.error("Error during data refresh: {}", e.getMessage(), e);
@@ -355,6 +360,47 @@ public class HomePage extends BasePage {
     } catch (Exception e) {
         logger.error("Failed to initialize WlanController: {}", e.getMessage(), e);
     }
+
+    // Register with the DataReloadService to receive reload callbacks for WLAN data
+    DataReloadService.getInstance().registerWlanDataReloadCallback(target -> {
+        try {
+            logger.info("WLAN data reload callback triggered");
+            
+            // Re-fetch RoamData
+            List<RoamDataModel> updatedRoamData = DataHandler.getDataList();
+            
+            // Re-fetch CSV data
+            DataHandler dataHandler = new DataHandler();
+            List<CsvModel> updatedCsvData;
+            try {
+                updatedCsvData = dataHandler.getCsvData();
+            } catch (Exception e) {
+                logger.warn("Could not load CSV data for WLAN update: {}", e.getMessage());
+                updatedCsvData = Collections.emptyList();
+            }
+            
+            // Re-process WLAN User Data
+            wlanUserDataHandler wlanDataProcessor = new wlanUserDataHandler();
+            List<wlanUserData> updatedWlanData = wlanDataProcessor.handleWlanUserData(updatedRoamData, updatedCsvData);
+            if (!updatedWlanData.isEmpty()) {
+                Collections.sort(updatedWlanData, wlanUserData.getTimestampComparator());
+            }
+            
+            // Update the list view
+            updateListView("wlanlist", updatedWlanData);
+            
+            // Add the form to the target to refresh the lists
+            target.add(dataForm);
+            info("WLAN data reloaded from global trigger");
+            target.add(feedbackPanel);
+            
+            logger.info("WLAN data reload from global trigger complete");
+        } catch (Exception e) {
+            logger.error("Error reloading WLAN data from global trigger: {}", e.getMessage(), e);
+            error("Failed to reload WLAN data: " + e.getMessage());
+            target.add(feedbackPanel);
+        }
+    });
   }
 
 	private static ListView<RoamDataModel> datalistview(String markupid, List<RoamDataModel> data) {

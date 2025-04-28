@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:wicket="http://wicket.apache.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+  <title>NCloud CSV Data</title>
+  <link href='https://fonts.googleapis.com/css?family=Yanone+Kaffeesatz:regular,bold'
+        rel='stylesheet' type='text/css'/>
+  <link href="style.css" media="screen" rel="stylesheet" title="Stylesheet" type="text/css"/>
+</head>
+<body>
+<wicket:extend>
+  <div class="container" wicket:id="container">
+    <div class="section-header">NCloud CSV Data</div>
+    <div class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2" style="margin-top:30px;">
+      <form class="form-horizontal" role="form" wicket:id="dataForm">
+        <div class="refresh-button-container">
+          <button wicket:id="reloadButton" class="btn btn-primary">Reload CSV Data</button>
+        </div>
+        
+        <!-- Feedback area for displaying operation results -->
+        <div wicket:id="feedbackPanel" class="feedback-container"></div>
+        
+        <div class="input-group" style="margin-bottom: 10px">
+          <label class="section-header">CSV Data</label>
+          
+          <div wicket:id="csvlist" class="data-container">
+            <div class="csv-row">
+              <div class="data-field">
+                <span class="data-label">Source User:</span>
+                <span wicket:id="src_user" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">Source IP:</span>
+                <span wicket:id="src_ip" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">Destination IP:</span>
+                <span wicket:id="dst_ip" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">Log Time:</span>
+                <span wicket:id="log_time" class="data-value"></span>
+              </div>
+              <div class="data-field">
+                <span class="data-label">Event:</span>
+                <span wicket:id="event" class="data-value"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <style>
+    /* General styling */
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background-color: #f5f5f5;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    form {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin: 20px 0;
+    }
+    
+    /* Section styling */
+    .section-header {
+      display: block;
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #2c3e50;
+      margin: 25px 0 15px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #3498db;
+    }
+    
+    /* Data container styling */
+    .data-container {
+      margin: 10px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background-color: #fff;
+    }
+    
+    /* CSV row styling */
+    .csv-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      align-items: center;
+    }
+    
+    .csv-row:last-child {
+      border-bottom: none;
+    }
+    
+    .data-field {
+      margin: 8px 15px 8px 0;
+      min-width: 200px;
+      flex: 1 0 200px;
+    }
+    
+    .data-label {
+      font-weight: bold;
+      color: #555;
+      display: inline-block;
+      min-width: 100px;
+    }
+    
+    .data-value {
+      color: #000;
+      word-break: break-word;
+    }
+    
+    /* Zebra striping for better readability */
+    .even-row {
+      background-color: #f9f9f9;
+    }
+    
+    .odd-row {
+      background-color: #ffffff;
+    }
+    
+    /* Styles for button container and buttons */
+    .refresh-button-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    
+    .btn-primary {
+      background-color: #007bff;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background-color: #0069d9;
+    }
+    
+    /* Feedback message styling */
+    .feedback-container {
+      margin-bottom: 15px;
+    }
+    
+    .feedback-message {
+      padding: 10px 15px;
+      margin: 10px 0;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    
+    .feedback-success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .feedback-error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .feedback-warning {
+      background-color: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+    }
+    
+    /* Footer navigation */
+    .footer-nav {
+      margin-top: 30px;
+      padding-top: 15px;
+      border-top: 1px solid #ddd;
+      text-align: center;
+    }
+    
+    .footer-nav a {
+      margin: 0 10px;
+      color: #007bff;
+      text-decoration: none;
+    }
+    
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+
+  <div class="footer-nav">
+    <a href="/home">WLAN User Management</a> |
+    <a href="/ncloud-csvdata">NCloud CSV Data</a> |
+    <a href="/netflow-data">Netflow Data</a>
+  </div>
+</wicket:extend>
+</body>
+</html> 

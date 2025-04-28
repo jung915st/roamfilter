@@ -4,70 +4,19 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-  <title>Apache Wicket Quickstart</title>
+  <title>WLAN User Management</title>
   <link href='https://fonts.googleapis.com/css?family=Yanone+Kaffeesatz:regular,bold'
         rel='stylesheet' type='text/css'/>
   <link href="style.css" media="screen" rel="stylesheet" title="Stylesheet" type="text/css"/>
 </head>
 <body>
-<!--
-  <div id="hd">
-    <div id="logo">
-      <img src="logo.png" width="50px" height="50px" alt="Wicket Logo" />
-      <h1>Apache Wicket</h1>
-    </div>
-  </div>
-  <div id="bd">
-    <h2>Congratulations!</h2>
-    <p>
-      Your quick start works! This project is especially useful to
-      start developing your Wicket application or to create a test
-      case for a bug report.
-    </p>
-    <h3>Get started</h3>
-    <p>
-      You can even <a href="https://localhost:8443">switch to HTTPS</a>!
-    </p>
-    <p>
-      From here you can start hacking away at your application and
-      wow your clients:
-    </p>
-    <ul>
-      <li>work through <a href="https://wicket.apache.org/learn/examples" target="_blank" title="Hello world and friends">some examples</a></li>
-      <li>read <a href="https://wicket.apache.org/learn/books" target="_blank" title="Books about Wicket in English, German and Japanese">some books</a></li>
-    </ul>
-    <h3>Get help</h3>
-    <p>
-      We are here to help!
-    </p>
-    <ul>
-      <li>join us on IRC on <a href="irc:%23%23wicket@irc.freenode.net">&#35;&#35;wicket@irc.freenode.net</a></li>
-      <li><a href="http://wicket-users.markmail.org/" target="_blank" title="Search the mailing list archives">search</a> our mailing list archives</li>
-      <li>ask a question on the <a href="https://wicket.apache.org/help/email.html">users list</a></li>
-    </ul>
-    <h3>Reporting a bug</h3>
-    <p>
-      Help us help you:
-    </p>
-    <ol>
-      <li>reproduce the bug with the <strong>least</strong> amount of code</li>
-      <li>create a unit test that shows the bug</li>
-      <li>fix the bug and create a patch</li>
-      <li>attach the result of step 1, 2 or 3 to a <a href="https://issues.apache.org/jira/browse/WICKET" target="_blank">JIRA issue</a></li>
-      <li>profit!</li>
-    </ol>
-    <p>
-      Please mention the correct Wicket version:
-       <wicket:container wicket:id="version">1.5-SNAPSHOT</wicket:container>.
-    </p>
--->
 <wicket:extend>
   <div class="container" wicket:id="container">
-    <div>查詢資料</div>
+    <div class="section-header">WLAN User Management</div>
     <div class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2" style="margin-top:30px;">
       <form class="form-horizontal" role="form" wicket:id="dataForm">
         <div class="refresh-button-container">
-          <button wicket:id="reloadButton" class="btn btn-primary">Reload Data</button>
+          <button wicket:id="reloadButton" class="btn btn-primary">Reload All Data</button>
           <button wicket:id="addToBlacklistButton" class="btn btn-warning">Add MACs to Blacklist</button>
           <button wicket:id="purgeBlacklistButton" class="btn btn-danger">Purge Blacklist</button>
         </div>
@@ -76,21 +25,9 @@
         <div wicket:id="feedbackPanel" class="feedback-container"></div>
         
         <div class="input-group" style="margin-bottom: 10px">
-          <label>wlan-user-data</label>
+          <label class="section-header">WLAN User Data</label>
           <div wicket:id="wlanlist" class="wlan-user-info">
             <div class="user-row">
-              <div class="user-info">
-                <span class="label">Source User:</span>
-                <span wicket:id="srcUser" class="value"></span>
-                <div wicket:id="srcUserInfo" class="user-detail"></div>
-              </div>
-              <!--
-              <div class="user-info">
-                <span class="label">Destination User:</span>
-                <span wicket:id="dstUser" class="value"></span>
-                <div wicket:id="dstUserInfo" class="user-detail"></div>
-              </div>
-              -->
               <div class="user-info">
                 <span class="label">MAC Address:</span>
                 <span wicket:id="macAddress" class="value mac-address"></span>
@@ -102,85 +39,9 @@
               </div>
             </div>
           </div>
-
-          <label>ncloud-csvdata</label>
-          <div wicket:id="csvlist" class="data-container">
-            <div class="csv-row">
-              <div class="data-field">
-                <span class="data-label">來源使用者:</span>
-                <span wicket:id="src_user" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">來源IP:</span>
-                <span wicket:id="src_ip" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">目標IP:</span>
-                <span wicket:id="dst_ip" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">記錄時間:</span>
-                <span wicket:id="log_time" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">事件原因:</span>
-                <span wicket:id="event" class="data-value"></span>
-              </div>
-            </div>
-          </div>
-
-          <label>netflow-data</label>
-          <div wicket:id="datalist" class="data-container">
-            <div class="data-row">
-              <div class="data-field">
-                <span class="data-label">單位ID:</span>
-                <span wicket:id="uid" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">單位名稱:</span>
-                <span wicket:id="unitname" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">IP位址:</span>
-                <span wicket:id="ip" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">開始時間:</span>
-                <span wicket:id="sdt" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">原因:</span>
-                <span wicket:id="lk_reason" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">連線使用者名稱:</span>
-                <span wicket:id="wlan_user" class="data-value"></span>
-              </div>
-              <div class="data-field">
-                <span class="data-label">syslog記錄:</span>
-                <span wicket:id="log" class="data-value"></span>
-              </div>
-            </div>
-          </div>
-
         </div>
       </form>
     </div>
-    <!--<div wicket:id="htmLabel"></div>-->
-    <!--    <div wicket:id="utitle">
-
-          <span wicket:id="uname"></span>
-          <span wicket:id="schoolname"></span>
-          <span wicket:id="ip_addr"></span>
-          <span wicket:id="s_dt"></span>
-          <span wicket:id="e_dt"></span>
-          <span wicket:id="lk_reason"></span>
-          <span wicket:id="lk_state"></span>
-          <span wicket:id="flow"></span>
-
-        </div>-->
-
-    <span wicket:id="htmLabel"></span>
   </div>
 
   <style>
@@ -190,6 +51,12 @@
       line-height: 1.6;
       color: #333;
       background-color: #f5f5f5;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
     }
     
     form {
@@ -209,51 +76,6 @@
       margin: 25px 0 15px 0;
       padding-bottom: 8px;
       border-bottom: 2px solid #3498db;
-    }
-    
-    /* Data container styling */
-    .data-container {
-      margin: 10px 0;
-      padding: 15px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      background-color: #fff;
-    }
-    
-    .data-row {
-      display: flex;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed #eee;
-    }
-    
-    .data-field {
-      margin: 8px 15px 8px 0;
-      min-width: 200px;
-      flex: 1 0 200px;
-    }
-    
-    .data-label {
-      font-weight: bold;
-      color: #555;
-      display: inline-block;
-      min-width: 80px;
-    }
-    
-    .data-value {
-      color: #000;
-      word-break: break-word;
-    }
-    
-    /* CSV row styling */
-    .csv-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
-      padding: 10px;
-      border-bottom: 1px solid #eee;
-      align-items: center;
     }
     
     /* WLAN user info styling */
@@ -314,55 +136,7 @@
       font-family: 'Helvetica Neue', Arial, sans-serif;
     }
     
-    .user-info .user-detail {
-      color: #666;
-      margin-left: 16px;
-      padding: 8px;
-      border-radius: 4px;
-      background-color: #f9f9f9;
-      min-height: 20px;
-      display: block;
-    }
-    
-    .user-info .user-detail:empty::before {
-      content: "No information available";
-      color: #999;
-      font-style: italic;
-    }
-    
-    /* Style for error messages */
-    .error-message {
-      background-color: #fff0f0 !important;
-      color: #d32f2f !important;
-      border-left: 3px solid #d32f2f !important;
-      font-weight: 500 !important;
-    }
-    
-    .user-info .user-detail.error-info {
-      background-color: #fff0f0;
-      color: #d32f2f;
-      border-left: 3px solid #d32f2f;
-      font-weight: 500;
-    }
-    
     /* Event list styles */
-    .event-list {
-      margin: 10px 0 0 16px;
-      padding-left: 20px;
-      list-style-type: none;
-    }
-    
-    .event-list li {
-      padding: 8px 4px;
-      color: #333;
-      font-size: 0.95em;
-      border-bottom: 1px solid #eee;
-    }
-    
-    .event-list li:last-child {
-      border-bottom: none;
-    }
-    
     .event-info {
       background-color: #f8f8f8;
       border-radius: 4px;
@@ -394,12 +168,12 @@
       border: 1px solid #ffeeba;
     }
     .mac-status:empty::before {
-        content: "(Status unknown)";
-        font-style: italic;
-        color: #999;
-        background-color: transparent;
-        border: none;
-        font-weight: normal;
+      content: "(Status unknown)";
+      font-style: italic;
+      color: #999;
+      background-color: transparent;
+      border: none;
+      font-weight: normal;
     }
     
     /* Styles for button container and buttons */
@@ -407,6 +181,23 @@
       display: flex;
       gap: 10px;
       margin-bottom: 15px;
+    }
+    
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    
+    .btn-primary {
+      background-color: #007bff;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background-color: #0069d9;
     }
     
     .btn-warning {
@@ -434,6 +225,10 @@
     }
     
     /* Feedback message styling */
+    .feedback-container {
+      margin-bottom: 15px;
+    }
+    
     .feedback-message {
       padding: 10px 15px;
       margin: 10px 0;
@@ -458,14 +253,31 @@
       color: #856404;
       border: 1px solid #ffeeba;
     }
+    
+    /* Footer navigation */
+    .footer-nav {
+      margin-top: 30px;
+      padding-top: 15px;
+      border-top: 1px solid #ddd;
+      text-align: center;
+    }
+    
+    .footer-nav a {
+      margin: 0 10px;
+      color: #007bff;
+      text-decoration: none;
+    }
+    
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
   </style>
 
-</wicket:extend>
-
-<!--
-  <div id="ft">
+  <div class="footer-nav">
+    <a href="/home">WLAN User Management</a> |
+    <a href="/ncloud-csvdata">NCloud CSV Data</a> |
+    <a href="/netflow-data">Netflow Data</a>
   </div>
--->
-
+</wicket:extend>
 </body>
 </html>
