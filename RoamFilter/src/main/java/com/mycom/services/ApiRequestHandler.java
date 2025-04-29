@@ -2,7 +2,7 @@ package com.mycom.services;
 
 import com.mycom.process.CsvModel;
 import com.mycom.process.DataHandler;
-import com.mycom.process.RoamDataModel;
+import com.mycom.model.NetflowData;
 import com.mycom.utils.csvParser;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -132,7 +132,7 @@ public class ApiRequestHandler {
       return new ArrayList<>();
     }
 
-    List<RoamDataModel> netflowList = DataHandler.getDataList();
+    List<NetflowData> netflowList = DataHandler.getDataList();
     if (netflowList.isEmpty()) {
       logger.warn("No netflow data found");
       return new ArrayList<>();
@@ -141,11 +141,11 @@ public class ApiRequestHandler {
     List<CsvModel> allCsvData = new ArrayList<>();
     csvParser parser = new csvParser();
 
-    for (RoamDataModel netflow : netflowList) {
+    for (NetflowData netflow : netflowList) {
       try {
-        String srcip = netflow.getIp_addr();
-        // Extract the event type from the lk_reason, removing the [IPS] prefix if present
-        String lkReason = netflow.getLk_reason();
+        String srcip = netflow.getIpAddress();
+        // Extract the event type from the reason, removing the [IPS] prefix if present
+        String lkReason = netflow.getReason();
         String event = "";
         
         if (StringUtils.isNotEmpty(lkReason)) {

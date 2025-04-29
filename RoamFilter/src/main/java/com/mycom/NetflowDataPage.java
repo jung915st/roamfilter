@@ -9,28 +9,30 @@ import org.apache.wicket.markup.html.list.ListItem;
 import org.apache.wicket.markup.html.list.ListView;
 import org.apache.wicket.markup.html.panel.FeedbackPanel;
 import org.apache.wicket.markup.html.WebMarkupContainer;
-import org.apache.wicket.model.Model;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.apache.wicket.ajax.markup.html.form.AjaxButton;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.behavior.AttributeAppender;
+import org.apache.wicket.model.Model;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.wicketstuff.annotation.mount.MountPath;
 
+import com.mycom.model.NetflowData;
 import com.mycom.process.DataHandler;
-import com.mycom.process.RoamDataModel;
 import com.mycom.services.DataReloadService;
 
 /**
  * Page for displaying Netflow data
  */
+@MountPath("/netflow-data")
 public class NetflowDataPage extends BasePage {
     
     private static final long serialVersionUID = 1L;
     private static final Logger logger = LoggerFactory.getLogger(NetflowDataPage.class);
     
     private WebMarkupContainer container;
-    private StatelessForm<RoamDataModel> dataForm;
+    private StatelessForm<NetflowData> dataForm;
     private FeedbackPanel feedbackPanel;
     
     /**
@@ -62,7 +64,7 @@ public class NetflowDataPage extends BasePage {
             protected void onSubmit(AjaxRequestTarget target) {
                 try {
                     // Load netflow data
-                    List<RoamDataModel> netflowData = loadNetflowData();
+                    List<NetflowData> netflowData = loadNetflowData();
                     
                     // Update the list view
                     updateListView("datalist", netflowData, target);
@@ -87,7 +89,7 @@ public class NetflowDataPage extends BasePage {
         DataReloadService.getInstance().registerNetflowDataReloadCallback(target -> {
             try {
                 // Load netflow data
-                List<RoamDataModel> netflowData = loadNetflowData();
+                List<NetflowData> netflowData = loadNetflowData();
                 
                 // Update the list view
                 updateListView("datalist", netflowData, target);
@@ -103,7 +105,7 @@ public class NetflowDataPage extends BasePage {
         });
         
         // Initialize the netflow list view with empty data (will be populated on button click)
-        List<RoamDataModel> initialNetflowData = new ArrayList<>();
+        List<NetflowData> initialNetflowData = new ArrayList<>();
         dataForm.add(createNetflowListView("datalist", initialNetflowData));
     }
     
@@ -114,27 +116,37 @@ public class NetflowDataPage extends BasePage {
      * @param data The list of netflow data
      * @return The ListView component
      */
-    private ListView<RoamDataModel> createNetflowListView(String id, List<RoamDataModel> data) {
-        return new ListView<RoamDataModel>(id, data) {
+    private ListView<NetflowData> createNetflowListView(String id, List<NetflowData> data) {
+        logger.debug("Creating netflow data list view with {} records", data.size());
+        return new ListView<NetflowData>(id, data) {
             private static final long serialVersionUID = 1L;
             
             @Override
-            protected void populateItem(ListItem<RoamDataModel> item) {
-                RoamDataModel model = item.getModelObject();
+            protected void populateItem(ListItem<NetflowData> listItem) {
+                NetflowData model = listItem.getModelObject();
+                logger.trace("Populating netflow data item for user: {}", model.getUnitId());
                 
-                item.add(new Label("uid", Model.of(model.getU_id())));
-                item.add(new Label("unitname", Model.of(getUnitNameForId(model.getU_id()))));
-                item.add(new Label("ip", Model.of(model.getIp_addr())));
-                item.add(new Label("sdt", Model.of(model.getS_dt())));
-                item.add(new Label("lk_reason", Model.of(model.getLk_reason())));
-                item.add(new Label("wlan_user", Model.of(model.getWlan_user())));
-                item.add(new Label("log", Model.of(formatLogData(model.getLog()))));
+                Label uid = new Label("uid", model.getUnitId());
+                Label unitname = new Label("unitname", getUnitNameForId(model.getUnitId()));
+                Label ip = new Label("ip", model.getIpAddress());
+                Label sdt = new Label("sdt", model.getStartTimeAsString());
+                Label reason = new Label("lk_reason", model.getReason());
+                Label wlan_user = new Label("wlan_user", model.getWlanUser());
+                Label log = new Label("log", formatLogData(model.getLogEntries()));
+                
+                listItem.add(uid);
+                listItem.add(unitname);
+                listItem.add(ip);
+                listItem.add(sdt);
+                listItem.add(reason);
+                listItem.add(wlan_user);
+                listItem.add(log);
                 
                 // Add zebra striping for better readability
-                if (item.getIndex() % 2 == 0) {
-                    item.add(new AttributeAppender("class", " even-row"));
+                if (listItem.getIndex() % 2 == 0) {
+                    listItem.add(new AttributeAppender("class", " even-row"));
                 } else {
-                    item.add(new AttributeAppender("class", " odd-row"));
+                    listItem.add(new AttributeAppender("class", " odd-row"));
                 }
             }
         };
@@ -143,9 +155,10 @@ public class NetflowDataPage extends BasePage {
     /**
      * Loads netflow data from the data handler
      * 
-     * @return List of RoamDataModel objects
+     * @return List of NetflowData objects
      */
-    private List<RoamDataModel> loadNetflowData() {
+    private List<NetflowData> loadNetflowData() {
+        // Get data directly as NetflowData objects
         return DataHandler.getDataList();
     }
     
@@ -156,11 +169,10 @@ public class NetflowDataPage extends BasePage {
      * @param newData The new data to display
      * @param target The AJAX target for updating the UI
      */
-    private <T> void updateListView(String id, List<T> newData, AjaxRequestTarget target) {
+    private void updateListView(String id, List<NetflowData> newData, AjaxRequestTarget target) {
         ListView<?> oldListView = (ListView<?>) dataForm.get(id);
-        @SuppressWarnings("unchecked")
-        ListView<T> newListView = (ListView<T>) oldListView.replaceWith(
-                createNetflowListView(id, (List<RoamDataModel>) newData));
+        ListView<NetflowData> newListView = (ListView<NetflowData>) oldListView.replaceWith(
+                createNetflowListView(id, newData));
         newListView.setOutputMarkupId(true);
         target.add(dataForm);
     }
@@ -195,7 +207,8 @@ public class NetflowDataPage extends BasePage {
     private String getUnitNameForId(String unitId) {
         // This is a placeholder - in a real application, you would look up the unit name in a database
         if ("895".equals(unitId)) {
-            return "Education Bureau - Education Network Center Wireless Network";
+            //return "Education Bureau - Education Network Center Wireless Network";
+            return "教育局-教網中心無線網路";
         }
         return "Unknown Unit";
     }

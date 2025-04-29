@@ -19,22 +19,24 @@ import org.apache.wicket.markup.head.IHeaderResponse;
 import org.apache.wicket.markup.html.link.Link;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.wicketstuff.annotation.mount.MountPath;
 
 import com.mycom.process.CsvModel;
 import com.mycom.process.DataHandler;
-import com.mycom.process.RoamDataModel;
+import com.mycom.model.NetflowData;
 import com.mycom.services.DataReloadService;
 
 /**
  * Page for displaying NCloud CSV data
  */
+@MountPath("/ncloud-csvdata")
 public class NCloudCsvDataPage extends BasePage {
     
     private static final long serialVersionUID = 1L;
     private static final Logger logger = LoggerFactory.getLogger(NCloudCsvDataPage.class);
     
     private WebMarkupContainer container;
-    private StatelessForm<RoamDataModel> dataForm;
+    private StatelessForm<NetflowData> dataForm;
     private FeedbackPanel feedbackPanel;
     
     /**
@@ -119,24 +121,42 @@ public class NCloudCsvDataPage extends BasePage {
      * @return The ListView component
      */
     private ListView<CsvModel> createCsvListView(String id, List<CsvModel> data) {
+        logger.debug("Creating CSV list view with {} records", data.size());
         return new ListView<CsvModel>(id, data) {
             private static final long serialVersionUID = 1L;
             
             @Override
-            protected void populateItem(ListItem<CsvModel> item) {
-                CsvModel model = item.getModelObject();
+            protected void populateItem(ListItem<CsvModel> listItem) {
+                CsvModel model = listItem.getModelObject();
                 
-                item.add(new Label("src_user", Model.of(model.getSrc_user())));
-                item.add(new Label("src_ip", Model.of(model.getSrcIp())));
-                item.add(new Label("dst_ip", Model.of(model.getDstIp())));
-                item.add(new Label("log_time", Model.of(model.getLogTime())));
-                item.add(new Label("event", Model.of(model.getEvent())));
+                // Create safe display values, using empty string for nulls
+                String srcUser = model.getSrc_user() != null ? model.getSrc_user() : "";
+                String srcIp = model.getSrcIp() != null ? model.getSrcIp() : "";
+                String dstIp = model.getDstIp() != null ? model.getDstIp() : "";
+                String logTime = model.getLogTime() != null ? model.getLogTime() : "";
+                String event = model.getEvent() != null ? model.getEvent() : "";
+                
+                logger.trace("Populating CSV data item: src_user={}, src_ip={}, dst_ip={}, time={}", 
+                    srcUser, srcIp, dstIp, logTime);
+                
+                // Create and add labels
+                Label src_user = new Label("src_user", srcUser);
+                Label src_ip = new Label("src_ip", srcIp);
+                Label dst_ip = new Label("dst_ip", dstIp);
+                Label time = new Label("log_time", logTime);
+                Label eventLabel = new Label("event", event);
+
+                listItem.add(src_user);
+                listItem.add(src_ip);
+                listItem.add(dst_ip);
+                listItem.add(time);
+                listItem.add(eventLabel);
                 
                 // Add zebra striping for better readability
-                if (item.getIndex() % 2 == 0) {
-                    item.add(new AttributeAppender("class", " even-row"));
+                if (listItem.getIndex() % 2 == 0) {
+                    listItem.add(new AttributeAppender("class", " even-row"));
                 } else {
-                    item.add(new AttributeAppender("class", " odd-row"));
+                    listItem.add(new AttributeAppender("class", " odd-row"));
                 }
             }
         };
@@ -160,11 +180,10 @@ public class NCloudCsvDataPage extends BasePage {
      * @param newData The new data to display
      * @param target The AJAX target for updating the UI
      */
-    private <T> void updateListView(String id, List<T> newData, AjaxRequestTarget target) {
+    private void updateListView(String id, List<CsvModel> newData, AjaxRequestTarget target) {
         ListView<?> oldListView = (ListView<?>) dataForm.get(id);
-        @SuppressWarnings("unchecked")
-        ListView<T> newListView = (ListView<T>) oldListView.replaceWith(
-                createCsvListView(id, (List<CsvModel>) newData));
+        ListView<CsvModel> newListView = (ListView<CsvModel>) oldListView.replaceWith(
+                createCsvListView(id, newData));
         newListView.setOutputMarkupId(true);
         target.add(dataForm);
     }

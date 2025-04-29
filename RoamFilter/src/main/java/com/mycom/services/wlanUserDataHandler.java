@@ -17,8 +17,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.mycom.dao.WlanUserDataDao;
+import com.mycom.model.NetflowData;
 import com.mycom.process.CsvModel;
-import com.mycom.process.RoamDataModel;
 import com.mycom.process.wlanUserData;
 
 public class wlanUserDataHandler {
@@ -41,11 +41,11 @@ public class wlanUserDataHandler {
     this.wlanUserDataDao = new WlanUserDataDao("db.properties");
   }
 
-  public List<wlanUserData> handleWlanUserData(List<RoamDataModel> roamDataList,
+  public List<wlanUserData> handleWlanUserData(List<NetflowData> netflowDataList,
       List<CsvModel> csvDataList) throws Exception {
     logger.info("Starting handleWlanUserData processing");
-    logger.debug("Input data - roamDataList size: {}, csvDataList size: {}", 
-        roamDataList != null ? roamDataList.size() : 0,
+    logger.debug("Input data - netflowDataList size: {}, csvDataList size: {}", 
+        netflowDataList != null ? netflowDataList.size() : 0,
         csvDataList != null ? csvDataList.size() : 0);
 
     List<wlanUserData> wlanUsers = new ArrayList<>();
@@ -56,17 +56,17 @@ public class wlanUserDataHandler {
     // Map to track IP addresses and usernames
     Map<String, String> ipToUsernameMap = new HashMap<>(); // IP -> username
 
-    // First process any wlan_users from roamDataList and map IPs to usernames if available
-    if (roamDataList != null && !roamDataList.isEmpty()) {
-      logger.info("Processing {} roam data records for user information", roamDataList.size());
+    // First process any wlan_users from netflowDataList and map IPs to usernames if available
+    if (netflowDataList != null && !netflowDataList.isEmpty()) {
+      logger.info("Processing {} netflow data records for user information", netflowDataList.size());
       
-      for (RoamDataModel roamData : roamDataList) {
-        String ipAddr = roamData.getIp_addr();
-        String username = roamData.getWlan_user();
-        String timestamp = roamData.getS_dt();
-        String reason = roamData.getLk_reason();
+      for (NetflowData netflowData : netflowDataList) {
+        String ipAddr = netflowData.getIpAddress();
+        String username = netflowData.getWlanUser();
+        String timestamp = netflowData.getStartTimeAsString();
+        String reason = netflowData.getReason();
         
-        logger.info("Processing roam data record: IP={}, user={}, time={}, reason={}", 
+        logger.info("Processing netflow data record: IP={}, user={}, time={}, reason={}", 
             ipAddr, username, timestamp, reason);
         
         // Map IP to username for later use with CSV data

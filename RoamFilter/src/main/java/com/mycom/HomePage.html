@@ -29,6 +29,11 @@
           <div wicket:id="wlanlist" class="wlan-user-info">
             <div class="user-row">
               <div class="user-info">
+                <span class="label">Source User:</span>
+                <span wicket:id="srcUser" class="value"></span>
+                <div wicket:id="srcUserInfo" class="user-detail"></div>
+              </div>
+              <div class="user-info">
                 <span class="label">MAC Address:</span>
                 <span wicket:id="macAddress" class="value mac-address"></span>
                 <span wicket:id="macStatus" class="value mac-status"></span>
@@ -274,9 +279,9 @@
   </style>
 
   <div class="footer-nav">
-    <a href="/home">WLAN User Management</a> |
-    <a href="/ncloud-csvdata">NCloud CSV Data</a> |
-    <a href="/netflow-data">Netflow Data</a>
+    <a href="./home">WLAN User Management</a> |
+    <a href="./ncloud-csvdata">NCloud CSV Data</a> |
+    <a href="./netflow-data">Netflow Data</a>
   </div>
 </wicket:extend>
 </body>

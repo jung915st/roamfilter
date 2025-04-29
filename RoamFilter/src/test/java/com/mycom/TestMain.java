@@ -1,15 +1,13 @@
 package com.mycom;
 
-import com.mycom.process.CsvModel;
-import com.mycom.process.RoamDataModel;
-import com.mycom.services.ApiRequestHandler;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
+import com.mycom.model.NetflowData;
+import com.mycom.process.CsvModel;
+import com.mycom.services.ApiRequestHandler;
 
 public class TestMain {
 
@@ -17,7 +15,7 @@ public class TestMain {
     //private static final Logger logger = LoggerFactory.getLogger(DaoManager.class);
     verifyDbProperties();
     try {
-      List<RoamDataModel> roamData = RoamDataModel.getRoamDataByIP("120.109.249.102");
+      List<NetflowData> roamData = NetflowData.getDataByIpAddress("120.109.249.102");
       //roamData.setWlan_user("wlan_user");
 
       ApiRequestHandler apiRequest = new ApiRequestHandler();

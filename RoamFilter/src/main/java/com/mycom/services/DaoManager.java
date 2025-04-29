@@ -1,6 +1,6 @@
 package com.mycom.services;
 
-import com.mycom.process.RoamDataModel;
+import com.mycom.model.NetflowData;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
@@ -154,9 +154,9 @@ public class DaoManager {
         return this.connection;
     }
 
-    public List<RoamDataModel> CheckDataByUID(String uid) {
-        RoamDataModel rdh = new RoamDataModel();
-        List<RoamDataModel> rdhList = new ArrayList<>();
+    public List<NetflowData> CheckDataByUID(String uid) {
+        NetflowData data = new NetflowData();
+        List<NetflowData> dataList = new ArrayList<>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
         String sql = "select * from lk_ip4_in where u_id = ? ";
@@ -167,19 +167,19 @@ public class DaoManager {
             pstmt.setString(1, uid);
             result = pstmt.executeQuery();
             if (result.next()) {
-                rdh.setLk_pid_id(result.getString("lk_p_id"));
-                rdh.setIp_addr(result.getString("ip_addr"));
-                rdh.setU_id(result.getString("u_id"));
-                rdh.setS_dt(result.getString("s_dt"));
-                rdh.setE_dt(result.getString("e_dt"));
-                rdh.setLk_reason(result.getString("lk_reason"));
-                rdh.setLk_state(result.getString("lk_state"));
-                rdh.setFlow(result.getString("flow"));
-                rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
-                rdh.setL_dt(result.getString("l_dt"));
+                data.setId(result.getLong("lk_p_id"));
+                data.setIpAddress(result.getString("ip_addr"));
+                data.setUnitId(result.getString("u_id"));
+                data.setStartTime(result.getTimestamp("s_dt"));
+                data.setEndTime(result.getTimestamp("e_dt"));
+                data.setReason(result.getString("lk_reason"));
+                data.setState(result.getString("lk_state"));
+                data.setFlowCount(result.getInt("flow"));
+                data.setWlanUser(utils.ifEmpty(result.getString("wlan_user")));
+                data.setLockTime(result.getString("l_dt"));
                 String logString = utils.ifEmpty(result.getString("log"));
-                rdh.setLog(List.of(logString.split("\n")));
-                rdhList.add(rdh);
+                data.setLogEntries(List.of(logString.split("\n")));
+                dataList.add(data);
             }
 
         } catch (SQLException e) {
@@ -191,13 +191,13 @@ public class DaoManager {
                 logger.error(e.getMessage());
             }
         }
-        return rdhList;
+        return dataList;
     }
 
 
-    public List<RoamDataModel> CheckDataByIP(String ip) {
-        RoamDataModel rdh = new RoamDataModel();
-        List<RoamDataModel> rdhList = new ArrayList<>();
+    public List<NetflowData> CheckDataByIP(String ip) {
+        NetflowData data = new NetflowData();
+        List<NetflowData> dataList = new ArrayList<>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
         String sql = "select * from lk_ip4_in where u_id = 895 and ip_addr = ? ";
@@ -208,19 +208,19 @@ public class DaoManager {
             pstmt.setString(1, ip);
             result = pstmt.executeQuery();
             if (result.next()) {
-                rdh.setLk_pid_id(result.getString("lk_p_id"));
-                rdh.setIp_addr(result.getString("ip_addr"));
-                rdh.setU_id(result.getString("u_id"));
-                rdh.setS_dt(result.getString("s_dt"));
-                rdh.setE_dt(result.getString("e_dt"));
-                rdh.setLk_reason(result.getString("lk_reason"));
-                rdh.setLk_state(result.getString("lk_state"));
-                rdh.setFlow(result.getString("flow"));
-                rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
-                rdh.setL_dt(result.getString("l_dt"));
+                data.setId(result.getLong("lk_p_id"));
+                data.setIpAddress(result.getString("ip_addr"));
+                data.setUnitId(result.getString("u_id"));
+                data.setStartTime(result.getTimestamp("s_dt"));
+                data.setEndTime(result.getTimestamp("e_dt"));
+                data.setReason(result.getString("lk_reason"));
+                data.setState(result.getString("lk_state"));
+                data.setFlowCount(result.getInt("flow"));
+                data.setWlanUser(utils.ifEmpty(result.getString("wlan_user")));
+                data.setLockTime(result.getString("l_dt"));
                 String logString = utils.ifEmpty(result.getString("log"));
-                rdh.setLog(List.of(logString.split("\n")));
-                rdhList.add(rdh);
+                data.setLogEntries(List.of(logString.split("\n")));
+                dataList.add(data);
             }
 
         } catch (SQLException e) {
@@ -232,11 +232,11 @@ public class DaoManager {
                 logger.error(e.getMessage());
             }
         }
-        return rdhList;
+        return dataList;
     }
 //check the data from the current month
-    public List<RoamDataModel> CheckData() {
-        List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
+    public List<NetflowData> CheckData() {
+        List<NetflowData> dataList = new ArrayList<NetflowData>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
         String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(CURRENT_DATE()) AND MONTH(s_dt) = MONTH(CURRENT_DATE()) ORDER BY s_dt DESC";
@@ -246,20 +246,20 @@ public class DaoManager {
             pstmt = getConnection().prepareStatement(sql);
             result = pstmt.executeQuery();
             while (result.next()) {
-                RoamDataModel rdh = new RoamDataModel();
-                rdh.setLk_pid_id(result.getString("lk_p_id"));
-                rdh.setIp_addr(result.getString("ip_addr"));
-                rdh.setU_id(result.getString("u_id"));
-                rdh.setS_dt(result.getString("s_dt"));
-                rdh.setE_dt(result.getString("e_dt"));
-                rdh.setLk_reason(result.getString("lk_reason"));
-                rdh.setLk_state(result.getString("lk_state"));
-                rdh.setFlow(result.getString("flow"));
-                rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
-                rdh.setL_dt(result.getString("l_dt"));
+                NetflowData data = new NetflowData();
+                data.setId(result.getLong("lk_p_id"));
+                data.setIpAddress(result.getString("ip_addr"));
+                data.setUnitId(result.getString("u_id"));
+                data.setStartTime(result.getTimestamp("s_dt"));
+                data.setEndTime(result.getTimestamp("e_dt"));
+                data.setReason(result.getString("lk_reason"));
+                data.setState(result.getString("lk_state"));
+                data.setFlowCount(result.getInt("flow"));
+                data.setWlanUser(utils.ifEmpty(result.getString("wlan_user")));
+                data.setLockTime(result.getString("l_dt"));
                 String logString = utils.ifEmpty(result.getString("log"));
-                rdh.setLog(List.of(logString.split(" ")));
-                rdhList.add(rdh);
+                data.setLogEntries(List.of(logString.split("\n")));
+                dataList.add(data);
             }
 
         } catch (SQLException e) {
@@ -271,13 +271,13 @@ public class DaoManager {
                 logger.error(e.getMessage());
             }
         }
-        return rdhList;
+        return dataList;
     }
 
   //lk_reason is the major parameter to filter the data
   //log contains the desip
-  public List<RoamDataModel> CheckDataByReason(String reason, String ip) {
-    List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
+  public List<NetflowData> CheckDataByReason(String reason, String ip) {
+    List<NetflowData> dataList = new ArrayList<NetflowData>();
     PreparedStatement pstmt = null;
     ResultSet result = null;
     String sql = "select * from lk_ip4_in where u_id=895 and lk_reason = ? and ip_addr = ? ";
@@ -289,20 +289,20 @@ public class DaoManager {
       pstmt.setString(2, ip);
       result = pstmt.executeQuery();
       while (result.next()) {
-        RoamDataModel rdh = new RoamDataModel();
-        rdh.setLk_pid_id(result.getString("lk_p_id"));
-        rdh.setIp_addr(result.getString("ip_addr"));
-        rdh.setU_id(result.getString("u_id"));
-        rdh.setS_dt(result.getString("s_dt"));
-        rdh.setE_dt(result.getString("e_dt"));
-        rdh.setLk_reason(result.getString("lk_reason"));
-        rdh.setLk_state(result.getString("lk_state"));
-        rdh.setFlow(result.getString("flow"));
-        rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
-        rdh.setL_dt(result.getString("l_dt"));
+        NetflowData data = new NetflowData();
+        data.setId(result.getLong("lk_p_id"));
+        data.setIpAddress(result.getString("ip_addr"));
+        data.setUnitId(result.getString("u_id"));
+        data.setStartTime(result.getTimestamp("s_dt"));
+        data.setEndTime(result.getTimestamp("e_dt"));
+        data.setReason(result.getString("lk_reason"));
+        data.setState(result.getString("lk_state"));
+        data.setFlowCount(result.getInt("flow"));
+        data.setWlanUser(utils.ifEmpty(result.getString("wlan_user")));
+        data.setLockTime(result.getString("l_dt"));
         String logString = utils.ifEmpty(result.getString("log"));
-        rdh.setLog(List.of(logString.split(" ")));
-        rdhList.add(rdh);
+        data.setLogEntries(List.of(logString.split("\n")));
+        dataList.add(data);
       }
 
     } catch (SQLException e) {
@@ -314,7 +314,7 @@ public class DaoManager {
         logger.error(e.getMessage());
       }
     }
-    return rdhList;
+    return dataList;
   }
 
 }

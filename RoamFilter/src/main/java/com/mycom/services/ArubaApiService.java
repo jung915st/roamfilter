@@ -139,7 +139,7 @@ public class ArubaApiService implements Serializable {
         
         String loginUrl = String.format("https://%s:%d%s", managementIp, API_PORT, LOGIN_ENDPOINT);
         String loginData = String.format("username=%s&password=%s", API_USERNAME, API_PASSWORD);
-
+        
         URL url = new URL(loginUrl);
         HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
         connection.setRequestMethod("POST");
@@ -237,14 +237,14 @@ public class ArubaApiService implements Serializable {
             logger.error("Failed to extract CSRF token from successful login response JSON. Response: {}", 
                          (jsonResponse != null ? jsonResponse.toString() : "<No JSON Body>"));
             throw new Exception("Failed to extract CSRF token from login response JSON");
-        }
-        
+            }
+            
         // Create token without storing the cookie directly (managed by CookieManager)
         AuthToken token = new AuthToken(csrfTokenValue, jsonUidArubaValue);
-        authTokens.put(managementIp, token);
-        
-        logger.info("Successfully logged in to Aruba Controller at {}", managementIp);
-        return token;
+            authTokens.put(managementIp, token);
+            
+            logger.info("Successfully logged in to Aruba Controller at {}", managementIp);
+            return token;
     }
     
     /**
@@ -296,17 +296,17 @@ public class ArubaApiService implements Serializable {
             logger.info("Request body: {}", jsonBody);
             
             try {
-                JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
+            JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
                 logger.info("Aruba API response received for addMacToBlacklist");
                 
                 // Extract status from global result
-                JSONObject globalResult = response.getJSONObject("_global_result");
-                int status = globalResult.getInt("status");
-                
-                boolean success = (status == 0);
-                if (success) {
-                    logger.info("Successfully added MAC {} to blacklist on controller {}", macAddress, managementIp);
-                } else {
+            JSONObject globalResult = response.getJSONObject("_global_result");
+            int status = globalResult.getInt("status");
+            
+            boolean success = (status == 0);
+            if (success) {
+                logger.info("Successfully added MAC {} to blacklist on controller {}", macAddress, managementIp);
+            } else {
                     String statusStr = globalResult.optString("status_str", "Unknown error");
                     logger.info("Failed to add MAC {} to blacklist on controller {}: {}", 
                         macAddress, managementIp, statusStr);
@@ -337,9 +337,9 @@ public class ArubaApiService implements Serializable {
                         String statusStr = globalResult.optString("status_str", "Unknown error");
                         logger.info("Failed to add MAC {} to blacklist on controller {} after token refresh: {}", 
                             macAddress, managementIp, statusStr);
-                    }
-                    
-                    return success;
+            }
+            
+            return success;
                 }
                 // If not an auth error, just throw it up
                 throw e;
@@ -370,18 +370,18 @@ public class ArubaApiService implements Serializable {
             logger.debug("Request body: {}", jsonBody);
             
             try {
-                JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
+            JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
                 logger.info("Aruba API response received for removeMacFromBlacklist");
                 
-                JSONObject globalResult = response.getJSONObject("_global_result");
-                int status = globalResult.getInt("status");
-                
-                boolean success = (status == 0);
-                if (success) {
-                    logger.info("Successfully removed MAC {} from blacklist on controller {}", macAddress, managementIp);
-                } else {
+            JSONObject globalResult = response.getJSONObject("_global_result");
+            int status = globalResult.getInt("status");
+            
+            boolean success = (status == 0);
+            if (success) {
+                logger.info("Successfully removed MAC {} from blacklist on controller {}", macAddress, managementIp);
+            } else {
                     String statusStr = globalResult.optString("status_str", "Unknown error");
-                    logger.error("Failed to remove MAC {} from blacklist on controller {}: {}", 
+                logger.error("Failed to remove MAC {} from blacklist on controller {}: {}", 
                         macAddress, managementIp, statusStr);
                 }
                 
@@ -410,9 +410,9 @@ public class ArubaApiService implements Serializable {
                         String statusStr = globalResult.optString("status_str", "Unknown error");
                         logger.error("Failed to remove MAC {} from blacklist on controller {} after token refresh: {}", 
                             macAddress, managementIp, statusStr);
-                    }
-                    
-                    return success;
+            }
+            
+            return success;
                 }
                 // If not an auth error, just throw it up
                 throw e;
@@ -444,18 +444,18 @@ public class ArubaApiService implements Serializable {
             logger.debug("Using token: {}", token.getCsrfTokenValue());
             
             try {
-                JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
+            JSONObject response = makeApiRequest(apiUrl, jsonBody, token);
                 logger.info("Aruba API response received for purgeBlacklist");
                 
-                JSONObject globalResult = response.getJSONObject("_global_result");
-                int status = globalResult.getInt("status");
-                
-                boolean success = (status == 0);
-                if (success) {
-                    logger.info("Successfully purged blacklist on controller {}", managementIp);
-                } else {
+            JSONObject globalResult = response.getJSONObject("_global_result");
+            int status = globalResult.getInt("status");
+            
+            boolean success = (status == 0);
+            if (success) {
+                logger.info("Successfully purged blacklist on controller {}", managementIp);
+            } else {
                     String statusStr = globalResult.optString("status_str", "Unknown error");
-                    logger.error("Failed to purge blacklist on controller {}: {}", 
+                logger.error("Failed to purge blacklist on controller {}: {}", 
                         managementIp, statusStr);
                 }
                 
@@ -483,9 +483,9 @@ public class ArubaApiService implements Serializable {
                         String statusStr = globalResult.optString("status_str", "Unknown error");
                         logger.error("Failed to purge blacklist on controller {} after token refresh: {}", 
                             managementIp, statusStr);
-                    }
-                    
-                    return success;
+            }
+            
+            return success;
                 }
                 // If not an auth error, just throw it up
                 throw e;

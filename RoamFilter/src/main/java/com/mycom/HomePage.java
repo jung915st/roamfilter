@@ -2,7 +2,7 @@ package com.mycom;
 
 import static com.mycom.DataPage.createListView;
 import com.mycom.process.CsvModel;
-import com.mycom.process.RoamDataModel;
+import com.mycom.model.NetflowData;
 import com.mycom.process.DataHandler;
 import com.mycom.utils.eduoid;
 import com.mycom.utils.utils;
@@ -43,7 +43,7 @@ public class HomePage extends BasePage {
 	private static final Logger logger = org.slf4j.LoggerFactory.getLogger(HomePage.class);
 	private Label htmLabel;
 	private WebMarkupContainer webMarkupContainer;
-	private StatelessForm<RoamDataModel> dataForm;
+	private StatelessForm<NetflowData> dataForm;
     private transient WlanController wlanController;
     private FeedbackPanel feedbackPanel;
 
@@ -62,16 +62,16 @@ public class HomePage extends BasePage {
     webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
 
     // Fetch roam data from database
-    List<RoamDataModel> dataModel = DataHandler.getDataList();
+    List<NetflowData> dataModel = DataHandler.getDataList();
     logger.info("Retrieved {} roam data records", dataModel.size());
     
     // Log IP addresses in roam data for debugging
-    for (RoamDataModel model : dataModel) {
+    for (NetflowData model : dataModel) {
       logger.info("Roam data record: IP={}, time={}, reason={}", 
           model.getIp_addr(), model.getS_dt(), model.getLk_reason());
     }
     
-    dataForm = new StatelessForm<RoamDataModel>("dataForm");
+    dataForm = new StatelessForm<NetflowData>("dataForm");
     dataForm.setOutputMarkupId(true);
     dataForm.add(datalistview("datalist", dataModel));
 
@@ -154,7 +154,7 @@ public class HomePage extends BasePage {
             logger.info("Reload button clicked. Refreshing data...");
             try {
                 // Re-fetch RoamData
-                List<RoamDataModel> updatedRoamData = DataHandler.getDataList();
+                List<NetflowData> updatedRoamData = DataHandler.getDataList();
                 logger.debug("Refreshed RoamData: {} records", updatedRoamData.size());
                 updateListView("datalist", updatedRoamData);
 
@@ -351,7 +351,7 @@ public class HomePage extends BasePage {
     */
 
     // Log that email functionality is disabled
-    logger.info("Email functionality is temporarily disabled");
+    //logger.info("Email functionality is temporarily disabled");
 
     // Initialize WlanController for blacklist operations
     try {
@@ -367,7 +367,7 @@ public class HomePage extends BasePage {
             logger.info("WLAN data reload callback triggered");
             
             // Re-fetch RoamData
-            List<RoamDataModel> updatedRoamData = DataHandler.getDataList();
+            List<NetflowData> updatedRoamData = DataHandler.getDataList();
             
             // Re-fetch CSV data
             DataHandler dataHandler = new DataHandler();
@@ -403,12 +403,12 @@ public class HomePage extends BasePage {
     });
   }
 
-	private static ListView<RoamDataModel> datalistview(String markupid, List<RoamDataModel> data) {
+	private static ListView<NetflowData> datalistview(String markupid, List<NetflowData> data) {
 		logger.debug("Creating datalistview with {} records", data.size());
-		return new ListView<RoamDataModel>(markupid, data) {
+		return new ListView<NetflowData>(markupid, data) {
 			@Override
-			protected void populateItem(ListItem<RoamDataModel> listItem) {
-				RoamDataModel model = listItem.getModelObject();
+			protected void populateItem(ListItem<NetflowData> listItem) {
+				NetflowData model = listItem.getModelObject();
 				logger.trace("Populating roam data item for user: {}", model.getU_id());
 				Label uid = new Label("uid", model.getU_id());
 				Label unitname = new Label("unitname", "教育局-教網中心無線網路");
@@ -567,6 +567,9 @@ public class HomePage extends BasePage {
 						srcUserInfoText = "No source user specified";
 						logger.info("No source user specified in the model");
 					}
+                    Label srcUserInfo = new Label("srcUserInfo", srcUserInfoText);
+                    srcUserInfo.setEscapeModelStrings(false);
+					listItem.add(srcUserInfo);
 					
 					// Handle destination user info
 					if (model.getDstUser() != null && !model.getDstUser().isEmpty()) {
@@ -602,30 +605,22 @@ public class HomePage extends BasePage {
 							logger.info("No user info available for destination user: {}", model.getDstUser());
 						}
 					}
+                    Label dstUserInfo = new Label("dstUserInfo", dstUserInfoText);
+                    dstUserInfo.setEscapeModelStrings(false);
+					listItem.add(dstUserInfo);
 					
-					// Create and configure labels
-					Label srcUserInfo = new Label("srcUserInfo", srcUserInfoText);
-					//Label dstUserInfo = new Label("dstUserInfo", dstUserInfoText);
 					
-					// Set encoding for the labels
-					srcUserInfo.setEscapeModelStrings(false);
-					//dstUserInfo.setEscapeModelStrings(false);
-					
-					listItem.add(srcUserInfo);
-					//listItem.add(dstUserInfo);
-					
-					logger.info("Rendered user info - src: {}", srcUserInfoText);
 				} catch (Exception e) {
-					logger.error("Error in wlanlistview: {}", e.getMessage(), e);
-					listItem.add(new Label("srcUserInfo", "Error processing user information"));
-					//listItem.add(new Label("dstUserInfo", "Error processing user information"));
+					logger.error("Error processing in wlan-user-data: {}", e.getMessage(), e);
+                    listItem.add(new Label("srcUserInfo","Error processing user info"));
+                    //listItem.add(new Label("dstUserInfo","Error processing user info"));
 				}
-				
-				listItem.add(srcUser);
-				//listItem.add(dstUser);
-				listItem.add(macAddress); // Add the MAC address label
-				listItem.add(macStatus);  // Add the MAC status label
-				listItem.add(event);
+                // Add the constructed labels to the list item
+                listItem.add(srcUser);
+                
+                listItem.add(macAddress);
+                listItem.add(macStatus);
+                listItem.add(event);
 			}
 		};
 	}
@@ -664,13 +659,13 @@ public class HomePage extends BasePage {
     /*
      * DISABLED: Email functionality temporarily disabled
      *
-    private void addNotificationButtons(StatelessForm<RoamDataModel> dataForm, List<wlanUserData> wlanUserDataList, wlanUserDataHandler wlanHandler) {
+    private void addNotificationButtons(StatelessForm<NetflowData> dataForm, List<wlanUserData> wlanUserDataList, wlanUserDataHandler wlanHandler) {
         // Implementation of addNotificationButtons method
     }
     */
     
     // Placeholder for the disabled addNotificationButtons method
-    private void addNotificationButtons(StatelessForm<RoamDataModel> dataForm, List<wlanUserData> wlanUserDataList, wlanUserDataHandler wlanHandler) {
+    private void addNotificationButtons(StatelessForm<NetflowData> dataForm, List<wlanUserData> wlanUserDataList, wlanUserDataHandler wlanHandler) {
         // Method temporarily disabled - email functionality removed
         logger.info("Email notification buttons disabled");
     }
@@ -694,12 +689,7 @@ public class HomePage extends BasePage {
      */
     private WlanController getWlanController() {
         if (wlanController == null) {
-            try {
-                wlanController = new WlanController();
-                logger.info("WlanController initialized successfully");
-            } catch (Exception e) {
-                logger.error("Failed to initialize WlanController: {}", e.getMessage(), e);
-            }
+            wlanController = new WlanController();
         }
         return wlanController;
     }
