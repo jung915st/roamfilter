@@ -116,7 +116,7 @@ public class ApiRequestHandler {
         }
         String errorMsg = "API Error";
         try {
-          JSONObject errorJson = new JSONObject(errorResponse.toString());
+        JSONObject errorJson = new JSONObject(errorResponse.toString());
           errorMsg = errorJson.optString("msg", "Unknown error occurred");
         } catch (Exception e) {
           errorMsg = errorResponse.toString();
@@ -168,9 +168,9 @@ public class ApiRequestHandler {
 
         // Step 1: Find dst_ip using netflow ip as srcip
         JSONObject step1Request = new JSONObject()
-            .put("stime", stime)
-            .put("etime", etime)
-            .put("type", 1)
+          .put("stime", stime)
+          .put("etime", etime)
+          .put("type", 1)
             .put("devip", IPS_DEVIP)
             .put("srcip", srcip);
             
@@ -203,7 +203,7 @@ public class ApiRequestHandler {
           }
         }
 
-        List<CsvModel> step1CsvData = parser.parseCsvResponse(step1Response);
+      List<CsvModel> step1CsvData = parser.parseCsvResponse(step1Response);
         if (step1CsvData.isEmpty()) {
           logger.error("No data found in step 1 for srcip: {}", srcip);
           continue;
@@ -222,16 +222,16 @@ public class ApiRequestHandler {
             
             // Step 2: Use dst_ip to find WLAN user information
             JSONObject step2Request = new JSONObject()
-                .put("stime", stime)
-                .put("etime", etime)
-                .put("type", 1)
+          .put("stime", stime)
+          .put("etime", etime)
+          .put("type", 1)
                 .put("devip", VDOM_DEVIP)
-                .put("dstip", dstIp)
+          .put("dstip", dstIp)
                 .put("group_id", 0);
 
             logger.info("Step 2 request for dstIP {}: {}", dstIp, step2Request);
             logger.info("Step 2 request string: {}", step2Request);
-            
+
             String step2Response = sendPostRequest(API_BASE_URL, step2Request.toString());
 
             if (StringUtils.isEmpty(step2Response)) {
@@ -239,7 +239,7 @@ public class ApiRequestHandler {
               continue;
             }
             logger.info("Step 2 response string: {}", step2Response);
-            List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
+      List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
             if (!step2CsvData.isEmpty()) {
               logger.info("Found {} records in step 2 for dstIP: {}", step2CsvData.size(), dstIp);
               allCsvData.addAll(step2CsvData);
@@ -266,8 +266,8 @@ public class ApiRequestHandler {
     try {
       if (StringUtils.isEmpty(timeStr)) {
         logger.error("Empty time string provided");
-        return null;
-      }
+              return null;
+            }
 
       LocalDateTime dateTime = LocalDateTime.parse(timeStr, DATE_FORMATTER);
       LocalDateTime newDateTime = dateTime.plus(seconds, ChronoUnit.SECONDS);
@@ -275,6 +275,6 @@ public class ApiRequestHandler {
     } catch (Exception e) {
       logger.error("Error adding {} seconds to time {}: {}", seconds, timeStr, e.getMessage());
       return null;
-    }
+  }
   }
 }

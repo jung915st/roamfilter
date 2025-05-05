@@ -36,6 +36,7 @@ import org.apache.wicket.AttributeModifier;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import com.mycom.services.DataReloadService;
+import com.mycom.utils.DataCache;
 
 @MountPath("/home")
 public class HomePage extends BasePage {
@@ -43,6 +44,7 @@ public class HomePage extends BasePage {
 	private static final Logger logger = org.slf4j.LoggerFactory.getLogger(HomePage.class);
 	private Label htmLabel;
 	private WebMarkupContainer webMarkupContainer;
+	private WebMarkupContainer loadingOverlay;
 	private StatelessForm<NetflowData> dataForm;
     private transient WlanController wlanController;
     private FeedbackPanel feedbackPanel;
@@ -60,6 +62,12 @@ public class HomePage extends BasePage {
     //add(new Label("version", getApplication().getFrameworkSettings().getVersion()));
     htmLabel = new Label("htmLabel");
     webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
+
+    // Add loading overlay, initially hidden
+    loadingOverlay = new WebMarkupContainer("loadingOverlay");
+    loadingOverlay.setOutputMarkupPlaceholderTag(true);
+    loadingOverlay.setVisible(false);
+    add(loadingOverlay);
 
     // Fetch roam data from database
     List<NetflowData> dataModel = DataHandler.getDataList();
@@ -366,35 +374,36 @@ public class HomePage extends BasePage {
         try {
             logger.info("WLAN data reload callback triggered");
             
-            // Re-fetch RoamData
-            List<NetflowData> updatedRoamData = DataHandler.getDataList();
+            // Show loading overlay
+            showLoadingOverlay(target);
             
-            // Re-fetch CSV data
-            DataHandler dataHandler = new DataHandler();
-            List<CsvModel> updatedCsvData;
             try {
-                updatedCsvData = dataHandler.getCsvData();
-            } catch (Exception e) {
-                logger.warn("Could not load CSV data for WLAN update: {}", e.getMessage());
-                updatedCsvData = Collections.emptyList();
+                // Re-fetch RoamData
+                List<NetflowData> updatedRoamData = loadRoamData();
+                
+                // Re-fetch CSV data
+                List<CsvModel> updatedCsvData = loadCsvData();
+                
+                // Re-process WLAN User Data
+                wlanUserDataHandler wlanDataProcessor = new wlanUserDataHandler();
+                List<wlanUserData> updatedWlanData = wlanDataProcessor.handleWlanUserData(updatedRoamData, updatedCsvData);
+                if (!updatedWlanData.isEmpty()) {
+                    Collections.sort(updatedWlanData, wlanUserData.getTimestampComparator());
+                }
+                
+                // Update the list view
+                updateListView("wlanlist", updatedWlanData);
+                
+                // Add the form to the target to refresh the lists
+                target.add(dataForm);
+                info("WLAN data reloaded from global trigger");
+                target.add(feedbackPanel);
+                
+                logger.info("WLAN data reload from global trigger complete");
+            } finally {
+                // Hide loading overlay regardless of success or failure
+                hideLoadingOverlay(target);
             }
-            
-            // Re-process WLAN User Data
-            wlanUserDataHandler wlanDataProcessor = new wlanUserDataHandler();
-            List<wlanUserData> updatedWlanData = wlanDataProcessor.handleWlanUserData(updatedRoamData, updatedCsvData);
-            if (!updatedWlanData.isEmpty()) {
-                Collections.sort(updatedWlanData, wlanUserData.getTimestampComparator());
-            }
-            
-            // Update the list view
-            updateListView("wlanlist", updatedWlanData);
-            
-            // Add the form to the target to refresh the lists
-            target.add(dataForm);
-            info("WLAN data reloaded from global trigger");
-            target.add(feedbackPanel);
-            
-            logger.info("WLAN data reload from global trigger complete");
         } catch (Exception e) {
             logger.error("Error reloading WLAN data from global trigger: {}", e.getMessage(), e);
             error("Failed to reload WLAN data: " + e.getMessage());
@@ -708,4 +717,406 @@ public class HomePage extends BasePage {
         logger.info("HomePage deserialized - wlanController will be initialized when needed");
     }
 
+    /**
+     * Shows the loading overlay
+     * @param target AjaxRequestTarget to add the overlay to
+     */
+    private void showLoadingOverlay(AjaxRequestTarget target) {
+        if (loadingOverlay != null) {
+            loadingOverlay.setVisible(true);
+            target.add(loadingOverlay);
+            logger.debug("Loading overlay shown");
+        }
+    }
+    
+    /**
+     * Hides the loading overlay
+     * @param target AjaxRequestTarget to add the overlay to
+     */
+    private void hideLoadingOverlay(AjaxRequestTarget target) {
+        if (loadingOverlay != null) {
+            loadingOverlay.setVisible(false);
+            target.add(loadingOverlay);
+            logger.debug("Loading overlay hidden");
+        }
+    }
+
+    /**
+     * Loads all initial data for the page, using cache if available.
+     * This method handles both first-time loads and revisits.
+     */
+    private void loadInitialData() {
+        logger.info("Loading initial data");
+        
+        // 1. Netflow Data
+        List<NetflowData> dataModel = loadRoamData();
+        
+        // 2. CSV Data
+        List<CsvModel> csvModel = loadCsvData();
+        
+        // 3. WLAN User Data
+        List<wlanUserData> wlanUserDataList = processWlanUserData(dataModel, csvModel);
+        
+        // Add the ListView components to the form
+        dataForm.add(datalistview("datalist", dataModel));
+        dataForm.add(csvlistview("csvlist", csvModel));
+        dataForm.add(wlanlistview("wlanlist", wlanUserDataList));
+        
+        // Add reload button and other controls
+        addFormButtons(dataForm);
+        
+        logger.info("Initial data loading complete");
+    }
+
+    /**
+     * Load roam data, using cache if available
+     * @return List of NetflowData objects
+     */
+    private List<NetflowData> loadRoamData() {
+        // Try to get from cache first
+        DataCache cache = DataCache.getInstance();
+        List<NetflowData> dataModel = cache.getNetflowData();
+        
+        if (dataModel == null) {
+            logger.info("Cache miss or expired for Netflow data. Loading from source.");
+            try {
+                dataModel = DataHandler.getDataList();
+                cache.setNetflowData(dataModel); // Update cache
+                logger.info("Retrieved {} roam data records from source", dataModel.size());
+            } catch (Exception e) {
+                logger.error("Error loading Netflow data from source: {}", e.getMessage(), e);
+                dataModel = Collections.emptyList();
+            }
+        } else {
+            logger.info("Using cached Netflow data ({} records)", dataModel.size());
+        }
+        
+        // Log some debug info
+        if (dataModel != null && !dataModel.isEmpty()) {
+            int recordsToLog = Math.min(dataModel.size(), 3);
+            for (int i = 0; i < recordsToLog; i++) {
+                NetflowData model = dataModel.get(i);
+                logger.debug("Roam data record {}: IP={}, time={}, reason={}", 
+                    i+1, model.getIp_addr(), model.getS_dt(), model.getLk_reason());
+            }
+        }
+        
+        return dataModel;
+    }
+
+    /**
+     * Load CSV data, using cache if available
+     * @return List of CsvModel objects
+     */
+    private List<CsvModel> loadCsvData() {
+        // Try to get from cache first
+        DataCache cache = DataCache.getInstance();
+        List<CsvModel> csvModel = cache.getCsvData();
+        
+        if (csvModel == null) {
+            logger.info("Cache miss or expired for CSV data. Loading from source.");
+            DataHandler handler = new DataHandler();
+            try {
+                logger.info("Starting CSV data retrieval process");
+                csvModel = handler.getCsvData();
+                if (csvModel == null || csvModel.isEmpty()) {
+                    logger.error("CSV data from source is empty");
+                    csvModel = Collections.emptyList();
+                } else {
+                    logger.debug("Retrieved {} CSV records from source", csvModel.size());
+                    // Log some records
+                    int recordsToLog = Math.min(csvModel.size(), 3);
+                    for (int i = 0; i < recordsToLog; i++) {
+                        CsvModel record = csvModel.get(i);
+                        logger.debug("CSV record {}: src_user={}, src_ip={}, time={}", 
+                            i+1, record.getSrc_user(), record.getSrcIp(), record.getLogTime());
+                    }
+                    // Update cache
+                    cache.setCsvData(csvModel);
+                }
+            } catch (Exception e) {
+                logger.error("Error getting CSV data from source", e);
+                csvModel = Collections.emptyList();
+            }
+        } else {
+            logger.info("Using cached CSV data ({} records)", csvModel.size());
+        }
+        
+        return csvModel;
+    }
+
+    /**
+     * Process WLAN user data, using cache if available
+     * @param dataModel Netflow data for processing
+     * @param csvModel CSV data for processing
+     * @return List of wlanUserData objects
+     */
+    private List<wlanUserData> processWlanUserData(List<NetflowData> dataModel, List<CsvModel> csvModel) {
+        // Try to get from cache first
+        DataCache cache = DataCache.getInstance();
+        List<wlanUserData> wlanUserDataList = cache.getWlanData();
+        
+        if (wlanUserDataList == null) {
+            logger.info("Cache miss or expired for WLAN User data. Processing.");
+            wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
+            try {
+                logger.info("Starting wlan user data processing");
+                wlanUserDataList = wlanHandler.handleWlanUserData(dataModel, csvModel);
+                if (wlanUserDataList == null) {
+                    wlanUserDataList = Collections.emptyList();
+                    logger.warn("WLAN data handler returned null list");
+                }
+                
+                if (!wlanUserDataList.isEmpty()) {
+                    logger.debug("Sorting {} wlan user records by timestamp (latest first)", wlanUserDataList.size());
+                    Collections.sort(wlanUserDataList, wlanUserData.getTimestampComparator());
+                    // Log some records
+                    int recordsToLog = Math.min(wlanUserDataList.size(), 3);
+                    for (int i = 0; i < recordsToLog; i++) {
+                        wlanUserData user = wlanUserDataList.get(i);
+                        logger.debug("WLAN user {}: srcUser={}, event count={}", 
+                            i+1, user.getSrcUser(), user.getEventTimeMap().size());
+                    }
+                }
+                
+                logger.info("Successfully processed wlan user data: {} records", wlanUserDataList.size());
+                logWlanData(wlanUserDataList);
+                
+                // Update cache
+                cache.setWlanData(wlanUserDataList);
+            } catch (Exception e) {
+                logger.error("Error processing WLAN User data: {}", e.getMessage(), e);
+                wlanUserDataList = Collections.emptyList();
+            }
+        } else {
+            logger.info("Using cached WLAN user data ({} records)", wlanUserDataList.size());
+            // Ensure sorting even when loaded from cache
+            if (!wlanUserDataList.isEmpty()) {
+                Collections.sort(wlanUserDataList, wlanUserData.getTimestampComparator());
+                logger.debug("Sorted cached WLAN data by timestamp.");
+            }
+        }
+        
+        return wlanUserDataList;
+    }
+
+    /**
+     * Adds the reload, blacklist, and purge buttons to the form
+     * @param dataForm The form to add buttons to
+     */
+    private void addFormButtons(StatelessForm<NetflowData> dataForm) {
+        // Add the reload button
+        AjaxLink<Void> reloadButton = new AjaxLink<Void>("reloadButton") {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void onClick(AjaxRequestTarget target) {
+                logger.info("Reload button clicked. Clearing cache and refreshing data...");
+                
+                // Show loading overlay
+                showLoadingOverlay(target);
+                
+                try {
+                    // 1. Clear Cache
+                    DataCache.getInstance().clearAllCaches();
+
+                    // 2. Reload all data
+                    List<NetflowData> updatedRoamData = loadRoamData();
+                    List<CsvModel> updatedCsvData = loadCsvData();
+                    List<wlanUserData> updatedWlanData = processWlanUserData(updatedRoamData, updatedCsvData);
+                    
+                    // 3. Update the list views
+                    updateListView("datalist", updatedRoamData);
+                    updateListView("csvlist", updatedCsvData);
+                    updateListView("wlanlist", updatedWlanData);
+                    
+                    // 4. Add the form to the target to refresh the lists
+                    target.add(dataForm);
+                    logger.info("Data refresh complete.");
+                    
+                    // 5. Trigger data reload for other pages if they're open
+                    DataReloadService.getInstance().triggerAllDataReload(target);
+                    logger.info("Triggered data reload for all pages");
+
+                } catch (Exception e) {
+                    logger.error("Error during data refresh: {}", e.getMessage(), e);
+                    error("Error refreshing data: " + e.getMessage());
+                    target.add(feedbackPanel);
+                } finally {
+                    // Hide loading overlay
+                    hideLoadingOverlay(target);
+                }
+            }
+        };
+        dataForm.add(reloadButton);
+
+        // Add the "Add to Blacklist" button
+        AjaxLink<Void> addToBlacklistButton = new AjaxLink<Void>("addToBlacklistButton") {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void onClick(AjaxRequestTarget target) {
+                logger.info("Add to blacklist button clicked");
+                
+                // Show loading overlay
+                showLoadingOverlay(target);
+                
+                try {
+                    // Get the WLAN controller
+                    WlanController controller = getWlanController();
+                    if (controller == null) {
+                        error("Failed to initialize WLAN controller for blacklisting");
+                        target.add(feedbackPanel);
+                        return;
+                    }
+                    
+                    // Get the current wlanUserData list from the list view
+                    ListView<wlanUserData> wlanListView = (ListView<wlanUserData>) dataForm.get("wlanlist");
+                    if (wlanListView == null) {
+                        error("Could not find WLAN user list");
+                        target.add(feedbackPanel);
+                        return;
+                    }
+                    
+                    @SuppressWarnings("unchecked")
+                    List<wlanUserData> wlanUsers = (List<wlanUserData>) wlanListView.getDefaultModelObject();
+                    if (wlanUsers == null || wlanUsers.isEmpty()) {
+                        warn("No WLAN users found to blacklist");
+                        target.add(feedbackPanel);
+                        return;
+                    }
+                    
+                    // Extract MAC addresses
+                    Map<String, String> macAddresses = new HashMap<>();
+                    for (wlanUserData user : wlanUsers) {
+                        if (user.getMacAddress() != null && !user.getMacAddress().isEmpty()) {
+                            macAddresses.put(user.getMacAddress(), user.getSrcUser());
+                        }
+                    }
+                    
+                    if (macAddresses.isEmpty()) {
+                        warn("No MAC addresses found to add to blacklist");
+                        target.add(feedbackPanel);
+                        return;
+                    }
+                    
+                    // Get the wlanUserDataDao
+                    WlanUserDataDao wlanUserDataDao = getWlanUserDataDao();
+                    
+                    // Add to blacklist
+                    Map<String, String> macStatusMap = controller.updateArubaBlacklistsWithStatus();
+                    logger.debug("Black: " + macStatusMap);
+                    
+                    // Update blacklist status in database and UI
+                    if (wlanUsers != null && !wlanUsers.isEmpty() && wlanUserDataDao != null) {
+                        List<wlanUserData> updatedWlanUsers = wlanUserDataDao.updateBlacklistStatus(wlanUsers, macStatusMap);
+                        logger.debug("Updated blacklist status for {} wlanUserData objects", updatedWlanUsers.size());
+                        
+                        // Update the cache with the modified status
+                        DataCache.getInstance().setWlanData(updatedWlanUsers);
+                        
+                        // Update the list view with the updated users
+                        updateListView("wlanlist", updatedWlanUsers);
+                        target.add(dataForm);
+                    } else {
+                        logger.warn("Could not update blacklist status in UI or cache");
+                    }
+                    
+                    // Process results and show appropriate message
+                    long successCount = macStatusMap.values().stream().filter(s -> "success".equals(s)).count();
+                    long failureCount = macStatusMap.values().stream().filter(s -> "failure".equals(s)).count();
+                    
+                    if (failureCount == 0 && successCount > 0) {
+                        info("Successfully added all " + successCount + " MAC addresses to blacklist");
+                        logger.info("All MAC addresses added to blacklist successfully");
+                    } else if (successCount == 0 && failureCount > 0) {
+                        error("Failed to add any MAC addresses to blacklist. Check logs for details.");
+                        logger.warn("Failed to add any MAC addresses to blacklist");
+                    } else if (successCount > 0 && failureCount > 0) {
+                        warn("Added " + successCount + " MAC addresses to blacklist, " + failureCount + " failed. Check logs for details.");
+                        logger.warn("Some MAC addresses failed to be added to blacklist");
+                    } else {
+                        // Case where map was not empty but no success/failure (shouldn't happen with current logic)
+                        warn("Blacklist operation completed with unclear results. Check logs.");
+                        logger.warn("Blacklist status map contained unexpected values: " + macStatusMap);
+                    }
+                } catch (Exception e) {
+                    error("Failed to update blacklist: " + e.getMessage());
+                    logger.error("Error updating blacklist: {}", e.getMessage(), e);
+                } finally {
+                    // Hide loading overlay
+                    hideLoadingOverlay(target);
+                    target.add(feedbackPanel); // Ensure feedback is always updated
+                }
+            }
+        };
+        dataForm.add(addToBlacklistButton);
+
+        // Add purgeblacklist button
+        AjaxLink<Void> purgeBlacklistButton = new AjaxLink<Void>("purgeBlacklistButton") {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void onClick(AjaxRequestTarget target) {
+                logger.info("Purge blacklist button clicked");
+                
+                // Show loading overlay
+                showLoadingOverlay(target);
+                
+                try {
+                    boolean purgeSuccess = getWlanController().purgeAllControllerBlacklists();
+                    
+                    if (purgeSuccess) {
+                        info("Successfully purged blacklists on all controllers");
+                        logger.info("Successfully purged all blacklists");
+                        
+                        // After purging, clear the status in the cache and UI
+                        List<wlanUserData> currentWlanData = DataCache.getInstance().getWlanData();
+                        if(currentWlanData != null && !currentWlanData.isEmpty()) {
+                            for (wlanUserData user : currentWlanData) {
+                                user.setBlacklistStatus(null); // Clear status
+                            }
+                            DataCache.getInstance().setWlanData(currentWlanData); // Update cache
+                            updateListView("wlanlist", currentWlanData);
+                            target.add(dataForm);
+                        }
+                    } else {
+                        error("Some errors occurred while purging blacklists. Check logs for details.");
+                        logger.warn("Errors occurred while purging blacklists");
+                    }
+                } catch (Exception e) {
+                    error("Failed to purge blacklist: " + e.getMessage());
+                    logger.error("Error purging blacklist: {}", e.getMessage(), e);
+                } finally {
+                    // Hide loading overlay
+                    hideLoadingOverlay(target);
+                    target.add(feedbackPanel); // Ensure feedback is always updated
+                }
+            }
+        };
+        dataForm.add(purgeBlacklistButton);
+    }
+
+    /**
+     * Gets the WlanUserDataDao instance, either from controller or creating a new one
+     * @return WlanUserDataDao instance or null if creation fails
+     */
+    private WlanUserDataDao getWlanUserDataDao() {
+        WlanUserDataDao wlanUserDataDao = null;
+        try {
+            wlanUserDataDao = getWlanController().getWlanUserDataDao();
+        } catch (Exception e) {
+            logger.error("Failed to get WlanUserDataDao from controller: {}", e.getMessage(), e);
+        }
+        
+        if (wlanUserDataDao == null) {
+            try {
+                wlanUserDataDao = new WlanUserDataDao("db.properties");
+            } catch (Exception e) {
+                logger.error("Failed to create WlanUserDataDao: {}", e.getMessage(), e);
+            }
+        }
+        
+        return wlanUserDataDao;
+    }
 }

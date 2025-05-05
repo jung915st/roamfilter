@@ -50,7 +50,7 @@ public class DataPage extends BasePage {
     htmLabel.setEscapeModelStrings(false);
     ListView<NetflowData> listView = new ListView<NetflowData>("utitle", data) {
 
-      @Override
+          @Override
       protected void populateItem(ListItem<NetflowData> listItem) {
         NetflowData itemModel = listItem.getModelObject();
         /*        List<eduoid> eduoidList = NetflowData.SchoolInfo(itemModel.getUnitId());
@@ -66,7 +66,7 @@ public class DataPage extends BasePage {
         listItem.add(uid);
 
         Label sdt = new Label("sdt", itemModel.getStartTimeAsString());
-        listItem.add(sdt);
+            listItem.add(sdt);
         listItem.add(
             new Label("ip", itemModel.getIpAddress()));
         listItem.add(
