@@ -65,7 +65,7 @@ public class NCloudCsvDataPage extends BasePage implements Serializable {
         loadingOverlay = new WebMarkupContainer("loadingOverlay");
         loadingOverlay.setOutputMarkupPlaceholderTag(true);
         loadingOverlay.setVisible(false);
-        add(loadingOverlay);
+        container.add(loadingOverlay);
         
         // Create form for controls
         dataForm = new StatelessForm<>("dataForm");

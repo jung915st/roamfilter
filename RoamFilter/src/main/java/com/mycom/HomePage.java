@@ -67,7 +67,7 @@ public class HomePage extends BasePage {
     loadingOverlay = new WebMarkupContainer("loadingOverlay");
     loadingOverlay.setOutputMarkupPlaceholderTag(true);
     loadingOverlay.setVisible(false);
-    add(loadingOverlay);
+    webMarkupContainer.add(loadingOverlay);
 
     // Fetch roam data from database
     List<NetflowData> dataModel = DataHandler.getDataList();

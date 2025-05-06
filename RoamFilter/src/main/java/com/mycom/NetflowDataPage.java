@@ -63,7 +63,7 @@ public class NetflowDataPage extends BasePage implements Serializable {
         loadingOverlay = new WebMarkupContainer("loadingOverlay");
         loadingOverlay.setOutputMarkupPlaceholderTag(true);
         loadingOverlay.setVisible(false);
-        add(loadingOverlay);
+        container.add(loadingOverlay);
         
         // Create the form
         dataForm = new StatelessForm<>("dataForm");
