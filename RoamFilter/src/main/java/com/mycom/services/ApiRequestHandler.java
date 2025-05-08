@@ -143,122 +143,136 @@ public class ApiRequestHandler {
 
     for (NetflowData netflow : netflowList) {
       try {
-        String srcip = netflow.getIpAddress();
-        // Extract the event type from the reason, removing the [IPS] prefix if present
+        String srcipFromNetflow = netflow.getIpAddress();
         String lkReason = netflow.getReason();
-        String event = "";
+        String eventKeyword = "";
         
         if (StringUtils.isNotEmpty(lkReason)) {
-            // Handle patterns like "[IPS]Malware.Sinkhole"
             if (lkReason.contains("[IPS]")) {
-                event = lkReason.replace("[IPS]", "").trim();
-                logger.debug("Extracted event '{}' from lk_reason '{}'", event, lkReason);
+                eventKeyword = lkReason.replace("[IPS]", "").trim();
             } else {
-                event = lkReason.trim();
+                eventKeyword = lkReason.trim();
             }
+            logger.debug("Extracted event keyword '{}' from lk_reason '{}'", eventKeyword, lkReason);
         }
 
-        if (StringUtils.isEmpty(srcip)) {
-          logger.warn("Skipping record with empty source IP");
+        if (StringUtils.isEmpty(srcipFromNetflow)) {
+          logger.warn("Skipping netflow record with empty source IP for lk_reason: {}", lkReason);
           continue;
         }
 
-        logger.info("Processing netflow record: IP={}, event={}, stime={}, etime={}", 
-                    srcip, event, stime, etime);
+        logger.info("Processing netflow record: IP={}, eventKeyword={}, stime={}, etime={}", 
+                    srcipFromNetflow, eventKeyword, stime, etime);
 
-        // Step 1: Find dst_ip using netflow ip as srcip
-        JSONObject step1Request = new JSONObject()
+        // Step 1: Call IPS device
+        JSONObject ipsRequest = new JSONObject()
           .put("stime", stime)
           .put("etime", etime)
           .put("type", 1)
-            .put("devip", IPS_DEVIP)
-            .put("srcip", srcip);
+          .put("devip", IPS_DEVIP)
+          .put("srcip", srcipFromNetflow);
             
-        // Only add keyword if event is not empty
-        if (StringUtils.isNotEmpty(event)) {
-            step1Request.put("keyword", event);
+        if (StringUtils.isNotEmpty(eventKeyword)) {
+            ipsRequest.put("keyword", eventKeyword);
         }
-        step1Request.put("group_id", 0);
+        ipsRequest.put("group_id", 0);
         
-        logger.info("Step 1 request for IP {}: {}", srcip, step1Request);
-        logger.info("Step 1 request string: {}", step1Request);
-
-        String step1Response = sendPostRequest(API_BASE_URL, step1Request.toString());
+        logger.info("IPS device request for srcIP {}: {}", srcipFromNetflow, ipsRequest.toString());
+        String ipsResponse = "";
+        try {
+            ipsResponse = sendPostRequest(API_BASE_URL, ipsRequest.toString());
+        } catch (Exception e) {
+            logger.error("Error calling IPS device for srcIP {}: {}. Attempting without keyword if applicable.", srcipFromNetflow, e.getMessage());
+            if (StringUtils.isNotEmpty(eventKeyword)) {
+                ipsRequest.remove("keyword");
+                logger.info("Retrying IPS device request without keyword for srcIP {}: {}", srcipFromNetflow, ipsRequest.toString());
+                try {
+                    ipsResponse = sendPostRequest(API_BASE_URL, ipsRequest.toString());
+                } catch (Exception e2) {
+                    logger.error("Error on retry calling IPS device for srcIP {}: {}", srcipFromNetflow, e2.getMessage());
+                    continue; // Skip to next netflow record if IPS call fails completely
+                }
+            } else {
+                logger.info("No keyword to remove for srcIP {}. Skipping to next netflow record.", srcipFromNetflow);
+                continue; // Skip to next netflow record if IPS call fails and no keyword to remove
+            }
+        }
         
-        if (StringUtils.isEmpty(step1Response)) {
-          logger.warn("Empty response received for step 1 request for IP: {}", srcip);
-          // Try without keyword if we got an empty response and had a keyword
-          if (StringUtils.isNotEmpty(event)) {
-              logger.info("Retrying step 1 without keyword for IP: {}", srcip);
-              step1Request.remove("keyword");
-              step1Response = sendPostRequest(API_BASE_URL, step1Request.toString());
-              
-              if (StringUtils.isEmpty(step1Response)) {
-                  logger.warn("Empty response received on retry for IP: {}", srcip);
-                  continue;
-              }
-              logger.info("Step 1 response string: {}", step1Response);
-          } else {
-              continue;
-          }
+        if (StringUtils.isEmpty(ipsResponse)) {
+          logger.warn("Empty response from IPS device for srcIP: {}. Event: '{}'", srcipFromNetflow, eventKeyword);
+          continue; 
         }
 
-      List<CsvModel> step1CsvData = parser.parseCsvResponse(step1Response);
-        if (step1CsvData.isEmpty()) {
-          logger.error("No data found in step 1 for srcip: {}", srcip);
-          continue;
+        List<CsvModel> ipsDeviceResults = parser.parseCsvResponse(ipsResponse);
+        if (ipsDeviceResults.isEmpty()) {
+          logger.warn("No data parsed from IPS device response for srcIP: {}. Event: '{}'", srcipFromNetflow, eventKeyword);
+          // continue; // Decided not to continue here, as VDOM might still yield results if dst_ip was somehow populated or if the logic changes.
+                       // For now, if IPS has no results, we effectively skip to the next netflow item.
         }
+        logger.info("Found {} records from IPS device for srcIP: {}", ipsDeviceResults.size(), srcipFromNetflow);
 
-        logger.info("Found {} records in step 1 for srcip: {}", step1CsvData.size(), srcip);
-        logger.info("Step 1 CSV data: {}", step1CsvData);
-        // Process all destination IPs from step 1, not just the first one
-        for (CsvModel csvModel : step1CsvData) {
-            String dstIp = csvModel.getDstIp();
-            
-            if (StringUtils.isEmpty(dstIp)) {
-                logger.debug("Skipping record with empty dstIP in step 1 results");
-                continue;
+        for (CsvModel ipsRecord : ipsDeviceResults) {
+            // Ensure essential fields from IPS log are carried over or initialized
+            ipsRecord.setSrcIp(ipsRecord.getSrcIp() != null ? ipsRecord.getSrcIp() : srcipFromNetflow); // Prefer IPS src_ip, fallback to netflow's
+            ipsRecord.setEvent(ipsRecord.getEvent() != null ? ipsRecord.getEvent() : eventKeyword); // Prefer IPS event, fallback to parsed lk_reason
+            ipsRecord.setLogTime(ipsRecord.getLogTime() != null ? ipsRecord.getLogTime() : stime); // Fallback to query start time if not in log
+
+            if (StringUtils.isEmpty(ipsRecord.getSrc_user()) && StringUtils.isNotEmpty(ipsRecord.getDstIp())) {
+                logger.info("Src_user missing for IPS record (srcIP: {}, dstIP: {}). Querying VDOM device.", ipsRecord.getSrcIp(), ipsRecord.getDstIp());
+                
+                JSONObject vdomRequest = new JSONObject()
+                    .put("stime", stime)
+                    .put("etime", etime)
+                    .put("type", 1)
+                    .put("devip", VDOM_DEVIP)
+                    .put("dstip", ipsRecord.getDstIp())
+                    .put("group_id", 0);
+                // Per README, VDOM query for src_user does not use srcip or event keyword from the initial IPS phase.
+
+                logger.info("VDOM device request for dstIP {}: {}", ipsRecord.getDstIp(), vdomRequest.toString());
+                String vdomResponse = "";
+                try {
+                    vdomResponse = sendPostRequest(API_BASE_URL, vdomRequest.toString());
+                } catch (Exception e) {
+                    logger.error("Error calling VDOM device for dstIP {}: {}", ipsRecord.getDstIp(), e.getMessage());
+                    allCsvData.add(ipsRecord); // Add the IPS record even if VDOM call fails
+                    continue; // Next IPS record
+                }
+
+                if (StringUtils.isNotEmpty(vdomResponse)) {
+                    List<CsvModel> vdomDeviceResults = parser.parseCsvResponse(vdomResponse);
+                    if (!vdomDeviceResults.isEmpty()) {
+                        CsvModel vdomRecord = vdomDeviceResults.get(0); // Assuming the first VDOM record is the most relevant
+                        logger.info("Found src_user '{}' from VDOM for original srcIP {}, dstIP {}", 
+                                    vdomRecord.getSrc_user(), ipsRecord.getSrcIp(), ipsRecord.getDstIp());
+                        ipsRecord.setSrc_user(vdomRecord.getSrc_user());
+                        // Optionally update other fields from VDOM if necessary, e.g., a more precise src_ip or log_time
+                        if (StringUtils.isNotEmpty(vdomRecord.getSrcIp()) && !vdomRecord.getSrcIp().equals(ipsRecord.getSrcIp())) {
+                            logger.info("VDOM src_ip {} differs from IPS src_ip {}. Updating.", vdomRecord.getSrcIp(), ipsRecord.getSrcIp());
+                            ipsRecord.setSrcIp(vdomRecord.getSrcIp());
+                        }
+                         if (StringUtils.isNotEmpty(vdomRecord.getLogTime())) {
+                            ipsRecord.setLogTime(vdomRecord.getLogTime());
+                        }
+                        // If VDOM provided an event description and IPS didn't, or if it's more specific.
+                        if (StringUtils.isEmpty(ipsRecord.getEvent()) && StringUtils.isNotEmpty(vdomRecord.getEvent())) {
+                           ipsRecord.setEvent(vdomRecord.getEvent());
+                        }
+
+                    } else {
+                        logger.warn("No data parsed from VDOM device response for dstIP: {}", ipsRecord.getDstIp());
+                    }
+                } else {
+                    logger.warn("Empty response from VDOM device for dstIP: {}", ipsRecord.getDstIp());
+                }
             }
-            
-            // Step 2: Use dst_ip to find WLAN user information
-            JSONObject step2Request = new JSONObject()
-          .put("stime", stime)
-          .put("etime", etime)
-          .put("type", 1)
-                .put("devip", VDOM_DEVIP)
-          .put("dstip", dstIp)
-                .put("group_id", 0);
-
-            logger.info("Step 2 request for dstIP {}: {}", dstIp, step2Request);
-            logger.info("Step 2 request string: {}", step2Request);
-
-            String step2Response = sendPostRequest(API_BASE_URL, step2Request.toString());
-
-            if (StringUtils.isEmpty(step2Response)) {
-              logger.warn("Empty response received for step 2 request for dstIP: {}", dstIp);
-              continue;
-            }
-            logger.info("Step 2 response string: {}", step2Response);
-      List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
-            if (!step2CsvData.isEmpty()) {
-              logger.info("Found {} records in step 2 for dstIP: {}", step2CsvData.size(), dstIp);
-              allCsvData.addAll(step2CsvData);
-              
-              logger.info("step2CsvData: {}", step2CsvData);
-              logger.info("All CSV data: {}", allCsvData);
-            }
+            allCsvData.add(ipsRecord);
         }
       } catch (Exception e) {
-        logger.error("Error processing netflow record: {}", e.getMessage(), e);
+        logger.error("Error processing netflow record with IP {}: {}", netflow.getIpAddress(), e.getMessage(), e);
       }
     }
-
-    if (allCsvData.isEmpty()) {
-      logger.warn("No CSV data collected from any netflow records");
-    } else {
-      logger.info("Successfully collected {} CSV records", allCsvData.size());
-    }
-
+    logger.info("Total CSV records retrieved and processed: {}", allCsvData.size());
     return allCsvData;
   }
 
@@ -278,3 +292,4 @@ public class ApiRequestHandler {
   }
   }
 }
+
