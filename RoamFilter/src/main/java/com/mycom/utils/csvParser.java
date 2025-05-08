@@ -64,6 +64,7 @@ public class csvParser {
                     model.setSrcIntf(getValueOrEmpty(record, "src_intf"));
                     model.setPolicyId(parseIntSafely(record, "policy_id"));
                     model.setSrcMac(getValueOrEmpty(record, "src_mac"));
+                    logger.debug("Parsed src_mac: '{}' for record with src_ip: {}", model.getSrcMac(), model.getSrcIp());
                     model.setStatus(getValueOrEmpty(record, "status"));
                     model.setSrcHost(getValueOrEmpty(record, "src_host"));
                     model.setSrc_user(getValueOrEmpty(record, "src_user"));

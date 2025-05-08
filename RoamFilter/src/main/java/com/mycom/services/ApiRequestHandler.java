@@ -181,6 +181,7 @@ public class ApiRequestHandler {
         String ipsResponse = "";
         try {
             ipsResponse = sendPostRequest(API_BASE_URL, ipsRequest.toString());
+            logger.debug("Raw IPS Response for srcIP {}: {}\n{}", srcipFromNetflow, eventKeyword, ipsResponse);
         } catch (Exception e) {
             logger.error("Error calling IPS device for srcIP {}: {}. Attempting without keyword if applicable.", srcipFromNetflow, e.getMessage());
             if (StringUtils.isNotEmpty(eventKeyword)) {
@@ -188,6 +189,7 @@ public class ApiRequestHandler {
                 logger.info("Retrying IPS device request without keyword for srcIP {}: {}", srcipFromNetflow, ipsRequest.toString());
                 try {
                     ipsResponse = sendPostRequest(API_BASE_URL, ipsRequest.toString());
+                    logger.debug("Raw IPS Response (retry) for srcIP {}: {}\n{}", srcipFromNetflow, eventKeyword, ipsResponse);
                 } catch (Exception e2) {
                     logger.error("Error on retry calling IPS device for srcIP {}: {}", srcipFromNetflow, e2.getMessage());
                     continue; // Skip to next netflow record if IPS call fails completely
@@ -233,6 +235,7 @@ public class ApiRequestHandler {
                 String vdomResponse = "";
                 try {
                     vdomResponse = sendPostRequest(API_BASE_URL, vdomRequest.toString());
+                    logger.debug("Raw VDOM Response for dstIP {}: {}\n{}", ipsRecord.getDstIp(), eventKeyword, vdomResponse);
                 } catch (Exception e) {
                     logger.error("Error calling VDOM device for dstIP {}: {}", ipsRecord.getDstIp(), e.getMessage());
                     allCsvData.add(ipsRecord); // Add the IPS record even if VDOM call fails

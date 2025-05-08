@@ -32,6 +32,7 @@ import org.apache.wicket.model.Model;
 import org.apache.wicket.feedback.FeedbackMessage;
 import org.apache.wicket.markup.html.panel.FeedbackPanel;
 import org.apache.wicket.AttributeModifier;
+import org.apache.commons.lang3.StringUtils;
 // import com.mycom.services.EmailService; // Disabled: Email functionality temporarily removed
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -493,7 +494,9 @@ public class HomePage extends BasePage {
 				//Label dstUser = new Label("dstUser", model.getDstUser() != null ? model.getDstUser() : "");
 				
 				// Create a label for MAC address
-				Label macAddress = new Label("macAddress", model.getMacAddress() != null ? model.getMacAddress() : "");
+                String macAddressValue = model.getMacAddress();
+                Label macAddress = new Label("macAddress", 
+                    (StringUtils.isBlank(macAddressValue)) ? macAddressValue : "no mac address logged");
 				
 				// Add a label for the MAC status
 				String status = model.getBlacklistStatus();

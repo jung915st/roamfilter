@@ -92,7 +92,7 @@ public class NCloudCsvDataPage extends BasePage implements Serializable {
                     List<CsvModel> updatedData = loadCsvData();
                     
                     // Update the list view
-                    updateListView("datalist", updatedData);
+                    updateListView("csvlist", updatedData);
                     
                     // Add the form to the target to refresh the list
                     target.add(dataForm);
@@ -146,7 +146,7 @@ public class NCloudCsvDataPage extends BasePage implements Serializable {
         List<CsvModel> dataModel = loadCsvData();
         
         // Add the ListView to the form
-        dataForm.add(datalistview("datalist", dataModel));
+        dataForm.add(datalistview("csvlist", dataModel));
         
         // Add the reload button
         addReloadButton();
@@ -210,7 +210,7 @@ public class NCloudCsvDataPage extends BasePage implements Serializable {
                     List<CsvModel> updatedData = loadCsvData();
                     
                     // Update the list view
-                    updateListView("datalist", updatedData);
+                    updateListView("csvlist", updatedData);
                     
                     // Add the form to the target to refresh the list
                     target.add(dataForm);
