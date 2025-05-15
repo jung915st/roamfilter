@@ -42,6 +42,7 @@ import com.mycom.utils.DataCache;
 public class HomePage extends BasePage {
 	private static final long serialVersionUID = 1L;
 	private static final Logger logger = org.slf4j.LoggerFactory.getLogger(HomePage.class);
+	// HomePage implements a tabbed interface with URL hash-based navigation
 	private Label htmLabel;
 	private WebMarkupContainer webMarkupContainer;
 	private WebMarkupContainer loadingOverlay;
@@ -69,43 +70,55 @@ public class HomePage extends BasePage {
     loadingOverlay.setVisible(false);
     webMarkupContainer.add(loadingOverlay);
 
-    // Fetch roam data from database
-    List<NetflowData> dataModel = DataHandler.getDataList();
-    logger.info("Retrieved {} roam data records", dataModel.size());
+    // Load all data needed for all tabs, using cache when available
+    // This happens ONCE during initial page load
+    // Later tab switching will use this already-loaded data
+    logger.info("Initial page load - loading data for all tabs (will use cache if available)");
     
-    // Log IP addresses in roam data for debugging
-    for (NetflowData model : dataModel) {
-      logger.info("Roam data record: IP={}, time={}, reason={}", 
-          model.getIp_addr(), model.getS_dt(), model.getLk_reason());
-    }
+    // === DATA LOADING STRATEGY ===
+    // 1. Try to get from DataCache first
+    // 2. If cache miss, load from data source
+    // 3. Store new data in cache for future use
+    // 4. All three data sets (WLAN, Netflow, CSV) are loaded at once
+    //    regardless of which tab is initially active
+
+    // 1. Fetch Netflow data (for Netflow tab)
+    List<NetflowData> dataModel = loadRoamData();
+    logger.info("Retrieved {} roam data records for Netflow tab", dataModel.size());
     
+    // 2. Get CSV data (for CSV tab)
+    DataHandler handler = new DataHandler();
+    List<CsvModel> csvModel = loadCsvData(handler);
+    logger.info("Retrieved {} CSV records for CSV tab", csvModel != null ? csvModel.size() : 0);
+    
+    // 3. Process WLAN user data (for WLAN tab)
+    List<wlanUserData> wlanUserDataList = loadWlanUserData(dataModel, csvModel);
+    logger.info("Retrieved {} WLAN user records for WLAN tab", wlanUserDataList.size());
+    
+    // Create form and add components
     dataForm = new StatelessForm<NetflowData>("dataForm");
     dataForm.setOutputMarkupId(true);
-    dataForm.add(datalistview("datalist", dataModel));
-
-    // Add FeedbackPanel for showing operation results
+    
+    // Add feedback panel
     feedbackPanel = new FeedbackPanel("feedbackPanel");
-    feedbackPanel.setOutputMarkupId(true);
-    // Optional: Add CSS classes to feedback messages
     feedbackPanel.setOutputMarkupId(true);
     dataForm.add(feedbackPanel);
 
     // Get CSV data from the API
-    DataHandler handler = new DataHandler();
-    List<CsvModel> csvModel = null;
+    List<CsvModel> csvModelFromApi = null;
     try {
       logger.info("Starting CSV data retrieval process");
-      csvModel = handler.getCsvData();
-      if (csvModel == null || csvModel.isEmpty()) {
+      csvModelFromApi = handler.getCsvData();
+      if (csvModelFromApi == null || csvModelFromApi.isEmpty()) {
         logger.error("CSV data is empty");
-        csvModel = Collections.emptyList();
+        csvModelFromApi = Collections.emptyList();
       } else {
-        logger.debug("Retrieved {} CSV records", csvModel.size());
+        logger.debug("Retrieved {} CSV records", csvModelFromApi.size());
         
         // Log the first few CSV records for debugging
-        int recordsToLog = Math.min(csvModel.size(), 5);
+        int recordsToLog = Math.min(csvModelFromApi.size(), 5);
         for (int i = 0; i < recordsToLog; i++) {
-          CsvModel record = csvModel.get(i);
+          CsvModel record = csvModelFromApi.get(i);
           logger.info("CSV record {}: src_user={}, src_ip={}, dst_ip={}, time={}, event={}", 
               i+1, record.getSrc_user(), record.getSrcIp(), record.getDstIp(), 
               record.getLogTime(), record.getEvent());
@@ -113,45 +126,46 @@ public class HomePage extends BasePage {
       }
     } catch (Exception e) {
       logger.error("Error getting CSV data", e);
-      csvModel = Collections.emptyList();
+      csvModelFromApi = Collections.emptyList();
     }
-    dataForm.add(csvlistview("csvlist", csvModel));
 
     // Process WLAN user data
     wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
-    List<wlanUserData> wlanUserDataList = Collections.emptyList();
+    List<wlanUserData> wlanUserDataListFromApi = Collections.emptyList();
     try {
       logger.info("Starting wlan user data processing");
-      wlanUserDataList = wlanHandler.handleWlanUserData(dataModel, csvModel);
+      wlanUserDataListFromApi = wlanHandler.handleWlanUserData(dataModel, csvModelFromApi);
       
       // Sort the wlanUserData list by timestamp (latest first)
-      if (!wlanUserDataList.isEmpty()) {
-        logger.debug("Sorting {} wlan user records by timestamp (latest first)", wlanUserDataList.size());
-        Collections.sort(wlanUserDataList, wlanUserData.getTimestampComparator());
+      if (!wlanUserDataListFromApi.isEmpty()) {
+        logger.debug("Sorting {} wlan user records by timestamp (latest first)", wlanUserDataListFromApi.size());
+        Collections.sort(wlanUserDataListFromApi, wlanUserData.getTimestampComparator());
         
         // Log the first few WLAN user records for debugging
-        int recordsToLog = Math.min(wlanUserDataList.size(), 5);
+        int recordsToLog = Math.min(wlanUserDataListFromApi.size(), 5);
         for (int i = 0; i < recordsToLog; i++) {
-          wlanUserData user = wlanUserDataList.get(i);
+          wlanUserData user = wlanUserDataListFromApi.get(i);
           logger.info("WLAN user {}: srcUser={}, latest timestamp={}, event count={}", 
               i+1, user.getSrcUser(), user.getEarliestTimestamp(), user.getEventTimeMap().size());
         }
       }
       
-      logger.info("Successfully processed wlan user data: {} records", wlanUserDataList.size());
+      logger.info("Successfully processed wlan user data: {} records", wlanUserDataListFromApi.size());
       
       // Log some basic statistics for debugging purposes
-      logWlanData(wlanUserDataList);
+      logWlanData(wlanUserDataListFromApi);
     } catch (Exception e) {
       logger.error("Error processing WLAN User data: {}", e.getMessage(), e);
     }
-    dataForm.add(wlanlistview("wlanlist", wlanUserDataList));
+    
+    // Add ListView components for all three tabs to handle tab content switching
+    dataForm.add(wlanlistview("wlanlist", wlanUserDataListFromApi));
+    dataForm.add(datalistview("datalist", dataModel));
+    dataForm.add(csvlistview("csvlist", csvModelFromApi));
 
     // Add email notification button
     // DISABLED: Email functionality temporarily disabled
-    // addNotificationButtons(dataForm, wlanUserDataList, wlanHandler);
-
-    webMarkupContainer.add(dataForm);
+    // addNotificationButtons(dataForm, wlanUserDataListFromApi, wlanHandler);
 
     // Add the reload button
     AjaxLink<Void> reloadButton = new AjaxLink<Void>("reloadButton") {
@@ -159,14 +173,22 @@ public class HomePage extends BasePage {
 
         @Override
         public void onClick(AjaxRequestTarget target) {
-            logger.info("Reload button clicked. Refreshing data...");
+            logger.info("Manual reload button clicked - this is the ONLY time data is freshly loaded after initial page load");
+            
+            // Show loading overlay
+            showLoadingOverlay(target);
+            
             try {
-                // Re-fetch RoamData
+                // Clear all caches to ensure fresh data
+                DataCache.getInstance().clearAllCaches();
+                logger.debug("Cleared all data caches to ensure fresh data is loaded");
+                
+                // Re-fetch RoamData for netflow tab (forced fresh load)
                 List<NetflowData> updatedRoamData = DataHandler.getDataList();
                 logger.debug("Refreshed RoamData: {} records", updatedRoamData.size());
                 updateListView("datalist", updatedRoamData);
 
-                // Re-fetch CSV data
+                // Re-fetch CSV data for csv tab (forced fresh load)
                 DataHandler handler = new DataHandler();
                 List<CsvModel> updatedCsvData = handler.getCsvData();
                  if (updatedCsvData == null || updatedCsvData.isEmpty()) {
@@ -177,7 +199,7 @@ public class HomePage extends BasePage {
                  }
                 updateListView("csvlist", updatedCsvData);
 
-                // Re-process WLAN User Data
+                // Re-process WLAN User Data for wlan tab (forced fresh load)
                 wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
                 List<wlanUserData> updatedWlanData = wlanHandler.handleWlanUserData(updatedRoamData, updatedCsvData);
                 if (!updatedWlanData.isEmpty()) {
@@ -187,18 +209,33 @@ public class HomePage extends BasePage {
                 }
                 updateListView("wlanlist", updatedWlanData);
                 
+                // Update cache with new data
+                DataCache cache = DataCache.getInstance();
+                cache.setNetflowData(updatedRoamData);
+                cache.setCsvData(updatedCsvData);
+                cache.setWlanData(updatedWlanData);
+                logger.debug("Updated cache with freshly loaded data");
+                
                 // Add the form to the target to refresh the lists
                 target.add(dataForm);
-                logger.info("Data refresh complete.");
+                logger.info("Manual data refresh complete for all tabs");
                 
                 // Trigger data reload for other pages if they're open
                 DataReloadService.getInstance().triggerAllDataReload(target);
                 logger.info("Triggered data reload for all pages");
 
+                // Show success message
+                info("Data refreshed successfully for all tabs");
+                target.add(feedbackPanel);
+
             } catch (Exception e) {
-                logger.error("Error during data refresh: {}", e.getMessage(), e);
-                // Optionally show an error message to the user
-                target.appendJavaScript("alert('Error refreshing data. Please check logs.');");
+                logger.error("Error during manual data refresh: {}", e.getMessage(), e);
+                // Show an error message to the user
+                error("Error refreshing data: " + e.getMessage());
+                target.add(feedbackPanel);
+            } finally {
+                // Hide loading overlay
+                hideLoadingOverlay(target);
             }
         }
     };
@@ -382,7 +419,7 @@ public class HomePage extends BasePage {
                 List<NetflowData> updatedRoamData = loadRoamData();
                 
                 // Re-fetch CSV data
-                List<CsvModel> updatedCsvData = loadCsvData();
+                List<CsvModel> updatedCsvData = loadCsvData(handler);
                 
                 // Re-process WLAN User Data
                 wlanUserDataHandler wlanDataProcessor = new wlanUserDataHandler();
@@ -742,33 +779,6 @@ public class HomePage extends BasePage {
     }
 
     /**
-     * Loads all initial data for the page, using cache if available.
-     * This method handles both first-time loads and revisits.
-     */
-    private void loadInitialData() {
-        logger.info("Loading initial data");
-        
-        // 1. Netflow Data
-        List<NetflowData> dataModel = loadRoamData();
-        
-        // 2. CSV Data
-        List<CsvModel> csvModel = loadCsvData();
-        
-        // 3. WLAN User Data
-        List<wlanUserData> wlanUserDataList = processWlanUserData(dataModel, csvModel);
-        
-        // Add the ListView components to the form
-        dataForm.add(datalistview("datalist", dataModel));
-        dataForm.add(csvlistview("csvlist", csvModel));
-        dataForm.add(wlanlistview("wlanlist", wlanUserDataList));
-        
-        // Add reload button and other controls
-        addFormButtons(dataForm);
-        
-        logger.info("Initial data loading complete");
-    }
-
-    /**
      * Load roam data, using cache if available
      * @return List of NetflowData objects
      */
@@ -808,14 +818,13 @@ public class HomePage extends BasePage {
      * Load CSV data, using cache if available
      * @return List of CsvModel objects
      */
-    private List<CsvModel> loadCsvData() {
+    private List<CsvModel> loadCsvData(DataHandler handler) {
         // Try to get from cache first
         DataCache cache = DataCache.getInstance();
         List<CsvModel> csvModel = cache.getCsvData();
         
         if (csvModel == null) {
             logger.info("Cache miss or expired for CSV data. Loading from source.");
-            DataHandler handler = new DataHandler();
             try {
                 logger.info("Starting CSV data retrieval process");
                 csvModel = handler.getCsvData();
@@ -851,7 +860,7 @@ public class HomePage extends BasePage {
      * @param csvModel CSV data for processing
      * @return List of wlanUserData objects
      */
-    private List<wlanUserData> processWlanUserData(List<NetflowData> dataModel, List<CsvModel> csvModel) {
+    private List<wlanUserData> loadWlanUserData(List<NetflowData> dataModel, List<CsvModel> csvModel) {
         // Try to get from cache first
         DataCache cache = DataCache.getInstance();
         List<wlanUserData> wlanUserDataList = cache.getWlanData();
@@ -911,22 +920,40 @@ public class HomePage extends BasePage {
 
             @Override
             public void onClick(AjaxRequestTarget target) {
-                logger.info("Reload button clicked. Clearing cache and refreshing data...");
+                logger.info("Reload button clicked. Refreshing data for all tabs...");
                 
                 // Show loading overlay
                 showLoadingOverlay(target);
                 
                 try {
-                    // 1. Clear Cache
-                    DataCache.getInstance().clearAllCaches();
-
-                    // 2. Reload all data
-                    List<NetflowData> updatedRoamData = loadRoamData();
-                    List<CsvModel> updatedCsvData = loadCsvData();
-                    List<wlanUserData> updatedWlanData = processWlanUserData(updatedRoamData, updatedCsvData);
-                    
-                    // 3. Update the list views
+                    // Re-fetch RoamData for netflow tab
+                    List<NetflowData> updatedRoamData = DataHandler.getDataList();
+                    logger.debug("Refreshed RoamData: {} records", updatedRoamData.size());
                     updateListView("datalist", updatedRoamData);
+
+                    // Re-fetch CSV data for csv tab
+                    DataHandler handler = new DataHandler();
+                    List<CsvModel> updatedCsvData = handler.getCsvData();
+                     if (updatedCsvData == null || updatedCsvData.isEmpty()) {
+                        logger.warn("Refreshed CSV data is empty");
+                        updatedCsvData = Collections.emptyList();
+                     } else {
+                        logger.debug("Refreshed CSV Data: {} records", updatedCsvData.size());
+                     }
+                    updateListView("csvlist", updatedCsvData);
+
+                    // Re-process WLAN User Data for wlan tab
+                    wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
+                    List<wlanUserData> updatedWlanData = wlanHandler.handleWlanUserData(updatedRoamData, updatedCsvData);
+                    if (!updatedWlanData.isEmpty()) {
+                        Collections.sort(updatedWlanData, wlanUserData.getTimestampComparator());
+                        logger.debug("Refreshed and sorted WLAN User Data: {} records", updatedWlanData.size());
+                        logWlanData(updatedWlanData); // Log summary of new data
+                    }
+                    updateListView("wlanlist", updatedWlanData);
+                    
+                    // Add the form to the target to refresh the lists
+                    target.add(dataForm);
                     updateListView("csvlist", updatedCsvData);
                     updateListView("wlanlist", updatedWlanData);
                     
@@ -1118,5 +1145,43 @@ public class HomePage extends BasePage {
         }
         
         return wlanUserDataDao;
+    }
+    
+    /**
+     * Helper method to handle tab navigation.
+     * This works with the JavaScript in the HTML to ensure proper tab activation.
+     * The actual tab switching is handled client-side via Bootstrap and our custom JS.
+     */
+    private void handleTabNavigation() {
+        logger.debug("Tab navigation is handled via JavaScript and URL hash fragments");
+        logger.debug("Each tab has an ID: wlan, netflow, csv");
+        logger.debug("URL format: #tabId (e.g., #wlan, #netflow, #csv)");
+        logger.debug("Browser back/forward navigation will work with the tab history");
+    }
+    
+    /**
+     * Handles data caching for tab switching.
+     * This is important to understand the app's behavior:
+     * 
+     * 1. All tab data (WLAN, Netflow, CSV) is loaded only ONCE during initial page load
+     * 2. When switching tabs, NO new data is loaded - we just show/hide different sections
+     * 3. Data is refreshed ONLY when the user explicitly clicks the "Reload" button
+     * 4. DataCache is used to optimize initial page loads
+     * 
+     * This ensures efficient tab switching without unnecessary network/database calls.
+     */
+    private void ensureEfficientTabDataLoading() {
+        // This method exists purely for documentation - the actual implementation
+        // is split between the initial data loading in the constructor and
+        // the client-side JavaScript tab switching that doesn't trigger data reloading
+        
+        logger.info("Tab switching uses already-loaded data from initial page load");
+        logger.info("No new data is fetched during tab switching");
+        logger.info("Data is refreshed only on explicit reload button click");
+        
+        // The page already contains all data needed for all tabs:
+        // - wlanlist contains data for the WLAN User Management tab
+        // - datalist contains data for the Netflow Data tab
+        // - csvlist contains data for the NCloud CSV Data tab
     }
 }

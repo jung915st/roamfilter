@@ -4,48 +4,156 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-  <title>WLAN User Management</title>
+  <title>RoamFilter Dashboard</title>
   <link href='https://fonts.googleapis.com/css?family=Yanone+Kaffeesatz:regular,bold'
         rel='stylesheet' type='text/css'/>
   <link href="style.css" media="screen" rel="stylesheet" title="Stylesheet" type="text/css"/>
+  <!-- Add Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <wicket:extend>
   <div class="container" wicket:id="container">
-    <div class="section-header">WLAN User Management</div>
-    <div class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2" style="margin-top:30px;">
-      <form class="form-horizontal" role="form" wicket:id="dataForm">
-        <div class="refresh-button-container">
-          <button wicket:id="reloadButton" class="btn btn-primary">Reload All Data</button>
-          <button wicket:id="addToBlacklistButton" class="btn btn-warning">Add MACs to Blacklist</button>
-          <button wicket:id="purgeBlacklistButton" class="btn btn-danger">Purge Blacklist</button>
+    <!-- Page Header -->
+    <header>
+      <span class="logo">
+        <strong>RoamFilter Dashboard</strong>
+      </span>
+      <!-- Tab Navigation -->
+      <ul class="nav nav-tabs" id="mainTab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="wlan-tab" data-bs-toggle="tab" 
+            data-bs-target="#wlan" type="button" role="tab">WLAN User Management</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="netflow-tab" data-bs-toggle="tab" 
+            data-bs-target="#netflow" type="button" role="tab">Netflow Data</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="csv-tab" data-bs-toggle="tab" 
+            data-bs-target="#csv" type="button" role="tab">NCloud CSV Data</button>
+        </li>
+      </ul>
+    </header>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="mainTabContent">
+      <!-- WLAN User Management Tab -->
+      <div class="tab-pane fade show active" id="wlan" role="tabpanel">
+        <div class="section-header">WLAN User Management</div>
+        <div class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2" style="margin-top:30px;">
+          <form class="form-horizontal" role="form" wicket:id="dataForm">
+            <div class="refresh-button-container">
+              <button wicket:id="reloadButton" class="btn btn-primary">Reload All Data</button>
+              <button wicket:id="addToBlacklistButton" class="btn btn-warning">Add MACs to Blacklist</button>
+              <button wicket:id="purgeBlacklistButton" class="btn btn-danger">Purge Blacklist</button>
+            </div>
+            
+            <!-- Feedback area for displaying operation results -->
+            <div wicket:id="feedbackPanel" class="feedback-container"></div>
+            
+            <div class="input-group" style="margin-bottom: 10px">
+              <label class="section-header">WLAN User Data</label>
+              <div wicket:id="wlanlist" class="wlan-user-info">
+                <div class="user-row">
+                  <div class="user-info">
+                    <span class="label">Source User:</span>
+                    <span wicket:id="srcUser" class="value"></span>
+                    <div wicket:id="srcUserInfo" class="user-detail"></div>
+                  </div>
+                  <div class="user-info">
+                    <span class="label">MAC Address:</span>
+                    <span wicket:id="macAddress" class="value mac-address"></span>
+                    <span wicket:id="macStatus" class="value mac-status"></span>
+                  </div>
+                  <div class="user-info event-info">
+                    <span class="label">Events (Latest First):</span>
+                    <span wicket:id="event" class="value"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
         </div>
-        
-        <!-- Feedback area for displaying operation results -->
-        <div wicket:id="feedbackPanel" class="feedback-container"></div>
-        
-        <div class="input-group" style="margin-bottom: 10px">
-          <label class="section-header">WLAN User Data</label>
-          <div wicket:id="wlanlist" class="wlan-user-info">
-            <div class="user-row">
-              <div class="user-info">
-                <span class="label">Source User:</span>
-                <span wicket:id="srcUser" class="value"></span>
-                <div wicket:id="srcUserInfo" class="user-detail"></div>
-              </div>
-              <div class="user-info">
-                <span class="label">MAC Address:</span>
-                <span wicket:id="macAddress" class="value mac-address"></span>
-                <span wicket:id="macStatus" class="value mac-status"></span>
-              </div>
-              <div class="user-info event-info">
-                <span class="label">Events (Latest First):</span>
-                <span wicket:id="event" class="value"></span>
+      </div>
+      
+      <!-- Netflow Data Tab -->
+      <div class="tab-pane fade" id="netflow" role="tabpanel">
+        <div class="section-header">Netflow Data</div>
+        <div class="mainbox col-md-12" style="margin-top:30px;">
+          <div class="input-group" style="margin-bottom: 10px">
+            <div wicket:id="datalist" class="data-container">
+              <div class="data-row">
+                <div class="data-field">
+                  <span class="data-label">Unit ID:</span>
+                  <span wicket:id="uid" class="data-value"></span>
+                </div>
+                <div class="data-field">
+                  <span class="data-label">Unit Name:</span>
+                  <span wicket:id="unitname" class="data-value"></span>
+                </div>
+                <div class="data-field">
+                  <span class="data-label">IP Address:</span>
+                  <span wicket:id="ip" class="data-value"></span>
+                </div>
+                <div class="data-field">
+                  <span class="data-label">Start Time:</span>
+                  <span wicket:id="sdt" class="data-value"></span>
+                </div>
+                <div class="data-field">
+                  <span class="data-label">Reason:</span>
+                  <span wicket:id="lk_reason" class="data-value"></span>
+                </div>
+                <div class="data-field">
+                  <span class="data-label">WLAN User:</span>
+                  <span wicket:id="wlan_user" class="data-value"></span>
+                </div>
+                <div class="data-field">
+                  <span class="data-label">Log Time:</span>
+                  <span wicket:id="l_dt" class="data-value"></span>
+                </div>
+                <div class="data-field full-width">
+                  <span class="data-label">Log Data:</span>
+                  <span wicket:id="log" class="data-value"></span>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </form>
+      </div>
+      
+      <!-- NCloud CSV Data Tab -->
+      <div class="tab-pane fade" id="csv" role="tabpanel">
+        <div class="section-header">NCloud CSV Data</div>
+        <div class="mainbox col-md-12" style="margin-top:30px;">
+          <div class="input-group" style="margin-bottom: 10px">
+            <div wicket:id="csvlist" class="data-container">
+              <div class="csv-row">
+                <div class="data-field">
+                  <span class="data-label">Source User:</span>
+                  <span wicket:id="src_user" class="data-value"></span>
+                </div>
+                <div class="data-field">
+                  <span class="data-label">Source IP:</span>
+                  <span wicket:id="src_ip" class="data-value"></span>
+                </div>
+                <div class="data-field">
+                  <span class="data-label">Destination IP:</span>
+                  <span wicket:id="dst_ip" class="data-value"></span>
+                </div>
+                <div class="data-field">
+                  <span class="data-label">Log Time:</span>
+                  <span wicket:id="log_time" class="data-value"></span>
+                </div>
+                <div class="data-field">
+                  <span class="data-label">Event:</span>
+                  <span wicket:id="event" class="data-value"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     
     <!-- Loading Overlay -->
@@ -78,6 +186,47 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
       padding: 20px;
       margin: 20px 0;
+    }
+    
+    /* Header and Navigation styling */
+    header {
+      position: relative;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+    }
+    
+    .logo {
+      font-size: 1.5em;
+      font-weight: bold;
+      display: block;
+      margin-bottom: 15px;
+      color: #49487a;
+    }
+    
+    /* Tab styling */
+    .nav-tabs {
+      border-bottom: 1px solid #dee2e6;
+    }
+    
+    .nav-tabs .nav-link {
+      color: #495057;
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      margin-right: 3px;
+    }
+    
+    .nav-tabs .nav-link.active {
+      color: #495057;
+      background-color: #fff;
+      border-color: #dee2e6 #dee2e6 #fff;
+    }
+    
+    .tab-content {
+      padding: 20px;
+      background-color: #fff;
+      border: 1px solid #dee2e6;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
     }
     
     /* Section styling */
@@ -129,6 +278,45 @@
       color: #333;
       margin-left: 16px;
       font-weight: 500;
+    }
+    
+    /* Data container styling */
+    .data-container {
+      margin: 10px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background-color: #fff;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    }
+    
+    .data-row, .csv-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .data-field {
+      flex: 1 1 calc(33% - 10px);
+      min-width: 220px;
+      padding: 5px;
+    }
+    
+    .data-field.full-width {
+      flex: 1 1 100%;
+    }
+    
+    .data-label {
+      font-weight: bold;
+      color: #2c3e50;
+      display: block;
+      margin-bottom: 3px;
+    }
+    
+    .data-value {
+      color: #333;
     }
     
     /* MAC address styling */
@@ -299,31 +487,55 @@
       100% { transform: rotate(360deg); }
     }
     /* End Loading Overlay Styles */
-    
-    /* Footer navigation */
-    .footer-nav {
-      margin-top: 30px;
-      padding-top: 15px;
-      border-top: 1px solid #ddd;
-      text-align: center;
-    }
-    
-    .footer-nav a {
-      margin: 0 10px;
-      color: #007bff;
-      text-decoration: none;
-    }
-    
-    .footer-nav a:hover {
-      text-decoration: underline;
-    }
   </style>
 
-  <div class="footer-nav">
-    <a href="./home">WLAN User Management</a> |
-    <a href="./ncloud-csvdata">NCloud CSV Data</a> |
-    <a href="./netflow-data">Netflow Data</a>
-  </div>
+  <!-- Add Bootstrap JS and custom tab-switching script -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Get all tab IDs for checking valid tabs
+    const tabIds = ['wlan', 'netflow', 'csv'];
+    
+    // Add event listeners to tabs to update URL hash when tab is clicked
+    // This only changes the UI and updates URL hash - NO data reloading occurs during tab switch
+    document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(btn => {
+      btn.addEventListener('shown.bs.tab', function (e) {
+        // Extract the tab ID from the data-bs-target attribute and update URL hash
+        const tabId = e.target.getAttribute('data-bs-target').replace('#', '');
+        location.hash = '#' + tabId;
+        
+        // We intentionally don't do any AJAX calls or data reloading here
+        // All tabs already have their data from initial page load or manual reload
+        console.log('Tab switched to: ' + tabId + ' (using cached data)');
+      });
+    });
+    
+    // Function to activate the correct tab based on URL hash
+    // This function only changes the visible tab, without reloading data
+    function activateTabFromHash() {
+      // Get the hash from URL, remove the # character, default to 'wlan' if empty
+      const hash = location.hash.replace('#', '') || 'wlan';
+      
+      // Check if the hash corresponds to a valid tab
+      if (!tabIds.includes(hash)) return;
+      
+      // Find the tab button for this hash and show it if it's not already active
+      const tabBtn = document.querySelector(`button[data-bs-target="#${hash}"]`);
+      if (tabBtn && !tabBtn.classList.contains('active')) {
+        // This only changes which tab is visible - no data reloading
+        new bootstrap.Tab(tabBtn).show();
+        console.log('Tab activated from hash: ' + hash + ' (using cached data)');
+      }
+    }
+    
+    // Listen for hash changes to handle browser back/forward buttons
+    window.addEventListener('hashchange', activateTabFromHash);
+    
+    // On initial page load, activate the correct tab based on URL hash
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Page loaded - activating initial tab');
+      activateTabFromHash();
+    });
+  </script>
 </wicket:extend>
 </body>
 </html>
