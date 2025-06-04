@@ -1,0 +1,31 @@
+{
+  "name": "ncloud-api-test",
+  "version": "1.0.0",
+  "description": "A JavaScript-based unit testing tool for testing the NCloud API endpoints, parsing CSV responses, and analyzing data types.",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "serve": "python3 -m http.server 8080",
+    "test": "echo \"Open http://localhost:8080 in your browser to run tests\""
+  },
+  "keywords": [
+    "ncloud",
+    "api",
+    "test",
+    "csv",
+    "parser",
+    "javascript",
+    "unit-test"
+  ],
+  "author": "RoamFilter Project",
+  "license": "MIT",
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-repo/roamfilter"
+  },
+  "homepage": ".",
+  "engines": {
+    "node": ">=12.0.0"
+  }
+} 

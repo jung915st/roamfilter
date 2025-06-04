@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCloud API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        h1, h2 {
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .response-container {
+            display: none;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .column-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .data-type {
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .test-buttons {
+            margin-top: 15px;
+        }
+        
+        .test-buttons button {
+            margin-right: 10px;
+            margin-bottom: 10px;
+            background-color: #28a745;
+        }
+        
+        .test-buttons button:hover {
+            background-color: #218838;
+        }
+        
+        .raw-response {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>NCloud API Test Tool</h1>
+    
+    <div class="container">
+        <h2>API Configuration</h2>
+        <form id="apiForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="stime">Start Time:</label>
+                    <input type="datetime-local" id="stime" name="stime" required>
+                </div>
+                <div class="form-group">
+                    <label for="etime">End Time:</label>
+                    <input type="datetime-local" id="etime" name="etime" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="type">Type:</label>
+                    <select id="type" name="type">
+                        <option value="1">1 - Default</option>
+                        <option value="0">0 - Alternative</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="group_id">Group ID:</label>
+                    <input type="number" id="group_id" name="group_id" value="0">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="srcip">Source IP:</label>
+                    <input type="text" id="srcip" name="srcip" placeholder="e.g., 120.109.250.123">
+                </div>
+                <div class="form-group">
+                    <label for="dstip">Destination IP:</label>
+                    <input type="text" id="dstip" name="dstip" placeholder="e.g., 34.227.7.138">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="devip">Device IP:</label>
+                <input type="text" id="devip" name="devip" placeholder="e.g., 163.17.40.32 or 163.17.38.95">
+            </div>
+            
+            <div class="form-group">
+                <label for="event">Event (optional):</label>
+                <input type="text" id="event" name="event" placeholder="Leave empty for general search">
+            </div>
+            
+            <button type="submit" id="submitBtn">
+                <span id="loadingSpinner" class="loading" style="display: none;"></span>
+                Test API Call
+            </button>
+        </form>
+        
+        <div class="test-buttons">
+            <h3>Pre-configured Test Cases</h3>
+            <button type="button" onclick="loadTestCase1()">Test Case 1: IPS Detection (srcip)</button>
+            <button type="button" onclick="loadTestCase2()">Test Case 2: IPS Attack Detection (devip + srcip)</button>
+            <button type="button" onclick="loadTestCase3()">Test Case 3: VDOM Traffic (devip + dstip)</button>
+        </div>
+    </div>
+    
+    <div class="container response-container" id="responseContainer">
+        <h2>API Response</h2>
+        <div id="responseStatus"></div>
+        
+        <h3>Raw Response</h3>
+        <div class="raw-response" id="rawResponse"></div>
+        
+        <h3>Parsed Data</h3>
+        <div id="parsedData"></div>
+        
+        <h3>Column Information</h3>
+        <div id="columnInfo"></div>
+    </div>
+
+    <div class="container">
+        <h2>Unit Tests</h2>
+        <p>Run unit tests to verify the functionality of CSV parsing and data type detection.</p>
+        <button type="button" onclick="runUnitTestsInBrowser()" style="background-color: #6f42c1;">
+            Run Unit Tests
+        </button>
+        <div id="testResults" style="margin-top: 15px;"></div>
+    </div>
+
+    <script src="ncloud-api-test.js"></script>
+    <script src="unit-tests.js"></script>
+    <script>
+        // Function to run unit tests in browser and display results
+        function runUnitTestsInBrowser() {
+            const testResultsDiv = document.getElementById('testResults');
+            testResultsDiv.innerHTML = '<div class="loading"></div> Running tests...';
+            
+            setTimeout(() => {
+                try {
+                    const results = runUnitTests();
+                    displayTestResults(results);
+                } catch (error) {
+                    testResultsDiv.innerHTML = `
+                        <div class="error">
+                            <strong>Test execution failed:</strong> ${error.message}
+                        </div>
+                    `;
+                }
+            }, 100);
+        }
+        
+        // Function to display test results in the UI
+        function displayTestResults(results) {
+            const testResultsDiv = document.getElementById('testResults');
+            const passed = results.filter(r => r.status === 'PASS').length;
+            const failed = results.filter(r => r.status === 'FAIL').length;
+            const total = passed + failed;
+            const successRate = ((passed / total) * 100).toFixed(1);
+            
+            let html = `
+                <div class="${failed === 0 ? 'success' : 'error'}">
+                    <strong>Test Results:</strong>
+                    <br>Total: ${total} | Passed: ${passed} | Failed: ${failed} | Success Rate: ${successRate}%
+                </div>
+                <div style="margin-top: 10px;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Test</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            results.forEach(result => {
+                const statusIcon = result.status === 'PASS' ? '✅' : '❌';
+                html += `
+                    <tr>
+                        <td>${statusIcon} ${result.status}</td>
+                        <td>${result.message}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            testResultsDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html> 
