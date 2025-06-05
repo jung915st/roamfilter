@@ -334,6 +334,21 @@ function displayParsedData(parsedData, container) {
     
     let html = `
         <p><strong>Found ${parsedData.rowCount} data row(s) with ${parsedData.headers.length} columns.</strong></p>
+        <div class="data-type-legend">
+            <h4>NCloud API Data Types:</h4>
+            <span class="legend-item">
+                <span class="data-type primary-type">String</span> - Text data (Primary type)
+            </span>
+            <span class="legend-item">
+                <span class="data-type primary-type">Integer</span> - Whole numbers (-2,147,483,648 to 2,147,483,647)
+            </span>
+            <span class="legend-item">
+                <span class="data-type primary-type">Number</span> - Decimal numbers and scientific notation
+            </span>
+            <span class="legend-item">
+                <span class="data-type additional-type">Additional</span> - DateTime, IP Address, MAC Address, URL/Path, Empty
+            </span>
+        </div>
         <div style="overflow-x: auto;">
             <table class="data-table">
                 <thead>
@@ -358,11 +373,16 @@ function displayParsedData(parsedData, container) {
         parsedData.headers.forEach(header => {
             const value = row[header] || '';
             const dataType = detectDataType(value);
+            const isPrimaryType = ['String', 'Integer', 'Number'].includes(dataType);
+            const typeClass = isPrimaryType ? 'primary-type' : 'additional-type';
+            
             html += `
                 <td>
-                    ${escapeHtml(value)}
+                    <div class="cell-content">
+                        ${escapeHtml(value)}
+                    </div>
                     <div class="column-info">
-                        Type: <span class="data-type">${dataType}</span>
+                        Type: <span class="data-type ${typeClass}">${dataType}</span>
                     </div>
                 </td>
             `;
@@ -388,13 +408,15 @@ function displayParsedData(parsedData, container) {
  */
 function displayColumnInfo(parsedData, container) {
     let html = `
+        <h3>Column Data Type Analysis</h3>
         <table class="data-table">
             <thead>
                 <tr>
                     <th>Column Name</th>
                     <th>Sample Values</th>
-                    <th>Data Types</th>
+                    <th>Data Types Distribution</th>
                     <th>Null/Empty Count</th>
+                    <th>Primary Type</th>
                 </tr>
             </thead>
             <tbody>
@@ -404,16 +426,51 @@ function displayColumnInfo(parsedData, container) {
         const columnData = parsedData.data.map(row => row[header] || '');
         const analysis = analyzeColumn(columnData);
         
+        // Determine primary type (most common among NCloud API types)
+        const primaryTypes = ['String', 'Integer', 'Number'];
+        let dominantPrimaryType = 'String'; // default
+        let maxCount = 0;
+        
+        Object.entries(analysis.types).forEach(([type, count]) => {
+            if (primaryTypes.includes(type) && count > maxCount) {
+                dominantPrimaryType = type;
+                maxCount = count;
+            }
+        });
+        
+        // If no primary types found, use the most common type
+        if (maxCount === 0) {
+            const mostCommonType = Object.entries(analysis.types)
+                .reduce((a, b) => a[1] > b[1] ? a : b)?.[0] || 'String';
+            dominantPrimaryType = primaryTypes.includes(mostCommonType) ? mostCommonType : 'String';
+        }
+        
         html += `
             <tr>
                 <td><strong>${escapeHtml(header)}</strong></td>
-                <td>${analysis.samples.map(s => escapeHtml(s)).join('<br>')}</td>
-                <td>
-                    ${Object.entries(analysis.types).map(([type, count]) => 
-                        `<span class="data-type">${type}</span>: ${count}`
-                    ).join('<br>')}
+                <td class="sample-values">
+                    ${analysis.samples.map(s => `<code>${escapeHtml(s)}</code>`).join('<br>')}
                 </td>
-                <td>${analysis.nullCount} / ${columnData.length}</td>
+                <td>
+                    ${Object.entries(analysis.types)
+                        .sort(([,a], [,b]) => b - a)
+                        .map(([type, count]) => {
+                            const isPrimaryType = primaryTypes.includes(type);
+                            const typeClass = isPrimaryType ? 'primary-type' : 'additional-type';
+                            const percentage = ((count / columnData.length) * 100).toFixed(1);
+                            return `<div class="type-distribution">
+                                <span class="data-type ${typeClass}">${type}</span>: 
+                                <span class="count">${count} (${percentage}%)</span>
+                            </div>`;
+                        }).join('')}
+                </td>
+                <td>
+                    <span class="null-count">${analysis.nullCount} / ${columnData.length}</span>
+                    <div class="null-percentage">(${((analysis.nullCount / columnData.length) * 100).toFixed(1)}%)</div>
+                </td>
+                <td>
+                    <span class="data-type primary-type dominant">${dominantPrimaryType}</span>
+                </td>
             </tr>
         `;
     });
@@ -421,6 +478,12 @@ function displayColumnInfo(parsedData, container) {
     html += `
             </tbody>
         </table>
+        <div class="analysis-summary">
+            <h4>Analysis Summary:</h4>
+            <p>This analysis shows data type distribution according to NCloud API specification.</p>
+            <p><strong>Primary Types:</strong> String, Integer, Number are the main data types supported by NCloud API.</p>
+            <p><strong>Additional Types:</strong> DateTime, IP Address, MAC Address, URL/Path, and Empty are identified for better data understanding.</p>
+        </div>
     `;
     
     container.innerHTML = html;
@@ -457,7 +520,9 @@ function analyzeColumn(values) {
 }
 
 /**
- * Detect data type of a value
+ * Detect data type of a value according to NCloud API specification
+ * NCloud API supports: String, Integer, Number
+ * Additional types for better analysis: DateTime, IP Address, MAC Address, URL/Path, Empty
  */
 function detectDataType(value) {
     if (!value || value.trim() === '') {
@@ -466,37 +531,52 @@ function detectDataType(value) {
     
     const trimmed = value.trim();
     
-    // Check for integer
+    // Check for integer (whole numbers)
     if (/^-?\d+$/.test(trimmed)) {
-        return 'Integer';
+        // Additional validation to ensure it's within reasonable integer range
+        const num = parseInt(trimmed, 10);
+        if (num >= -2147483648 && num <= 2147483647) {
+            return 'Integer';
+        } else {
+            // Very large numbers are treated as strings
+            return 'String';
+        }
     }
     
-    // Check for float/double
-    if (/^-?\d*\.\d+$/.test(trimmed)) {
-        return 'Double';
+    // Check for number (includes decimals) - this covers float/double
+    if (/^-?\d*\.\d+$/.test(trimmed) || /^-?\d+\.\d*$/.test(trimmed)) {
+        return 'Number';
     }
     
-    // Check for datetime
+    // Check for scientific notation numbers
+    if (/^-?\d+(\.\d+)?[eE][+-]?\d+$/.test(trimmed)) {
+        return 'Number';
+    }
+    
+    // Check for datetime (useful for log analysis)
     if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(trimmed)) {
         return 'DateTime';
     }
     
-    // Check for IP address
+    // Check for IP address (common in network logs)
     if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(trimmed)) {
-        return 'IP Address';
+        const parts = trimmed.split('.');
+        if (parts.every(part => parseInt(part, 10) >= 0 && parseInt(part, 10) <= 255)) {
+            return 'IP Address';
+        }
     }
     
-    // Check for MAC address
+    // Check for MAC address (common in network logs)
     if (/^[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}$/.test(trimmed)) {
         return 'MAC Address';
     }
     
-    // Check for URL
-    if (/^https?:\/\//.test(trimmed) || trimmed.includes('/')) {
+    // Check for URL/Path (common in web logs)
+    if (/^https?:\/\//.test(trimmed) || /^\/[^\/]/.test(trimmed)) {
         return 'URL/Path';
     }
     
-    // Default to string
+    // Default to string for everything else
     return 'String';
 }
 

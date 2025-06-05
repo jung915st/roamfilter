@@ -3,6 +3,14 @@
  * Tests CSV parsing and data type detection functions
  */
 
+// Import functions for Node.js environment
+if (typeof window === 'undefined') {
+    // Include the required functions from ncloud-api-test.js
+    eval(`
+        ${require('fs').readFileSync('./ncloud-api-test.js', 'utf8')}
+    `);
+}
+
 // Mock test data based on README.md examples
 const MOCK_CSV_RESPONSE = `time,device,hit_count,event_type,event,severity,protocol,src_ip,src_loc,src_port,dst_ip,dst_loc,dst_port,action,session,packet,byte,src_nat_ip,dst_nat_ip,src_nat_port,dst_nat_port,src_intf,dst_intf,policy_id,session_id,auth_user,src_mac,dst_mac,status,src_host,dst_host,path,argument,src_user,dst_user,application,ap_ssid,ap_station,mail_from,mail_to,agent,category,vlan,response_time,src_as,dst_as,mpls_label,log_time,counter1,counter2,counter3,url,device_name,http_method,rule_id,src_zone,dst_zone,response_code,rssi,risk,ext1,ext2,ext3,ext4,ext5,ext6,ext7,ext8,ext9,ext10,ext11,ext12,ext13,ext14,ext15,ext16,ext17,ext18,ext19,ext20,src_segment_id,dst_segment_id,reputation_category,reputation_score
 "2025-01-07 17:03:10","FortiGate3700D-VDOM","1","traffic","","Notice","TCP","10.255.145.230","  ","47390","163.17.40.1","TW","53","1","1","6/5","367/1009","120.109.250.123","","47390","0","Eduroam","WAN-WiFi","15","2919869832","","00:08:22:86:F6:FB","","close;snat","android-fd5a646e86ef4964","","","","","","DNS:DNS","","","","","Android","forward ; Network.Service","0","0","0","0","0","2025-01-07 17:03:10","2","0","0","","VDOM-FGT3700D","","","lan","wan","","","elevated","vd=WiFi-VDOM","level=notice","","","applist=default","eventtime=1736240589651456089","policyname=Eduroam-Private-NAT2","","","","","policytype=policy","","","","","appid=16195","appact=detected","","srchwvendor=InPro Comm srcswversion=7.0 ","2923","1","","0"`;
@@ -69,33 +77,63 @@ const TestSuite = {
         this.assertEquals(detectDataType('123'), 'Integer', 'Should detect positive integer');
         this.assertEquals(detectDataType('-456'), 'Integer', 'Should detect negative integer');
         this.assertEquals(detectDataType('0'), 'Integer', 'Should detect zero');
+        this.assertEquals(detectDataType('2147483647'), 'Integer', 'Should detect max 32-bit integer');
+        this.assertEquals(detectDataType('-2147483648'), 'Integer', 'Should detect min 32-bit integer');
         
-        // Test Double detection
-        this.assertEquals(detectDataType('123.45'), 'Double', 'Should detect positive double');
-        this.assertEquals(detectDataType('-67.89'), 'Double', 'Should detect negative double');
-        this.assertEquals(detectDataType('0.0'), 'Double', 'Should detect zero double');
+        // Test Number detection (NCloud API spec: includes decimals)
+        this.assertEquals(detectDataType('123.45'), 'Number', 'Should detect positive number');
+        this.assertEquals(detectDataType('-67.89'), 'Number', 'Should detect negative number');
+        this.assertEquals(detectDataType('0.0'), 'Number', 'Should detect zero number');
+        this.assertEquals(detectDataType('3.14159'), 'Number', 'Should detect decimal number');
+        this.assertEquals(detectDataType('1.23e10'), 'Number', 'Should detect scientific notation');
+        this.assertEquals(detectDataType('-2.5E-3'), 'Number', 'Should detect negative scientific notation');
+        
+        // Test large numbers (should be treated as strings)
+        this.assertEquals(detectDataType('9223372036854775808'), 'String', 'Should treat very large numbers as strings');
+        this.assertEquals(detectDataType('-9223372036854775809'), 'String', 'Should treat very large negative numbers as strings');
         
         // Test DateTime detection
         this.assertEquals(detectDataType('2025-01-07 17:03:10'), 'DateTime', 'Should detect datetime format');
+        this.assertEquals(detectDataType('2025-01-14 10:01:45'), 'DateTime', 'Should detect another datetime format');
         
         // Test IP Address detection
         this.assertEquals(detectDataType('120.109.250.123'), 'IP Address', 'Should detect IP address');
         this.assertEquals(detectDataType('10.255.145.230'), 'IP Address', 'Should detect private IP');
+        this.assertEquals(detectDataType('163.17.40.1'), 'IP Address', 'Should detect another IP address');
+        this.assertEquals(detectDataType('34.227.7.138'), 'IP Address', 'Should detect public IP address');
+        
+        // Test invalid IP (should be string)
+        this.assertEquals(detectDataType('999.999.999.999'), 'String', 'Should treat invalid IP as string');
+        this.assertEquals(detectDataType('192.168.1'), 'String', 'Should treat incomplete IP as string');
         
         // Test MAC Address detection
         this.assertEquals(detectDataType('00:08:22:86:F6:FB'), 'MAC Address', 'Should detect MAC address');
+        this.assertEquals(detectDataType('3A:CE:5A:8A:67:82'), 'MAC Address', 'Should detect another MAC address');
+        this.assertEquals(detectDataType('C8:21:58:EC:5B:CB'), 'MAC Address', 'Should detect mixed case MAC address');
         
         // Test URL/Path detection
         this.assertEquals(detectDataType('/detail/getOfferListNew'), 'URL/Path', 'Should detect path');
+        this.assertEquals(detectDataType('/nocache/LiveInfo.txt'), 'URL/Path', 'Should detect another path');
         this.assertEquals(detectDataType('https://example.com'), 'URL/Path', 'Should detect URL');
+        this.assertEquals(detectDataType('http://imgcdn.ptvcdn.net'), 'URL/Path', 'Should detect HTTP URL');
         
-        // Test String detection
+        // Test String detection (NCloud API primary type)
         this.assertEquals(detectDataType('FortiGate3700D-VDOM'), 'String', 'Should detect string');
         this.assertEquals(detectDataType('TCP'), 'String', 'Should detect protocol string');
+        this.assertEquals(detectDataType('app-ctrl'), 'String', 'Should detect event type string');
+        this.assertEquals(detectDataType('Information'), 'String', 'Should detect severity string');
+        this.assertEquals(detectDataType('US'), 'String', 'Should detect country code string');
+        this.assertEquals(detectDataType('  TW  '), 'String', 'Should detect location string with spaces');
         
         // Test Empty detection
         this.assertEquals(detectDataType(''), 'Empty', 'Should detect empty string');
         this.assertEquals(detectDataType('   '), 'Empty', 'Should detect whitespace as empty');
+        this.assertEquals(detectDataType('  '), 'Empty', 'Should detect spaces as empty');
+        
+        // Test edge cases
+        this.assertEquals(detectDataType('1736820105748331328'), 'String', 'Should detect eventtime as string (too large for integer)');
+        this.assertEquals(detectDataType('2923'), 'Integer', 'Should detect port numbers as integer');
+        this.assertEquals(detectDataType('15893'), 'Integer', 'Should detect app ID as integer');
     },
 
     // Test CSV parsing

@@ -9,6 +9,7 @@ node_modules/
 *.log
 *.txt
 *.csv
+*.pdf
 
 # Ignore build directories
 dist/
