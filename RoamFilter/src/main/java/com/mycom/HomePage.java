@@ -159,9 +159,11 @@ public class HomePage extends BasePage {
     }
     
     // Add ListView components for all three tabs to handle tab content switching
+    // wlanlist goes in dataForm (inside the form in WLAN tab)
     dataForm.add(wlanlistview("wlanlist", wlanUserDataListFromApi));
-    dataForm.add(datalistview("datalist", dataModel));
-    dataForm.add(csvlistview("csvlist", csvModelFromApi));
+    // datalist and csvlist go in webMarkupContainer (outside the form in their respective tabs)
+    webMarkupContainer.add(datalistview("datalist", dataModel));
+    webMarkupContainer.add(csvlistview("csvlist", csvModelFromApi));
 
     // Add email notification button
     // DISABLED: Email functionality temporarily disabled
@@ -349,6 +351,9 @@ public class HomePage extends BasePage {
     };
     dataForm.add(purgeBlacklistButton);
 
+    // Add the dataForm to the webMarkupContainer
+    webMarkupContainer.add(dataForm);
+    
     add(webMarkupContainer.setEscapeModelStrings(false));
 
     /* 
@@ -717,7 +722,15 @@ public class HomePage extends BasePage {
     }
 
     private void updateListView(String id, List<?> newData) {
-        ListView<?> listView = (ListView<?>) dataForm.get(id);
+        ListView<?> listView = null;
+        
+        // wlanlist is in dataForm, datalist and csvlist are in webMarkupContainer
+        if ("wlanlist".equals(id)) {
+            listView = (ListView<?>) dataForm.get(id);
+        } else if ("datalist".equals(id) || "csvlist".equals(id)) {
+            listView = (ListView<?>) webMarkupContainer.get(id);
+        }
+        
         if (listView != null) {
             // Update the model's underlying list
             listView.setDefaultModelObject(newData);

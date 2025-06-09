@@ -29,7 +29,7 @@ class CORSHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         """Log requests with custom format"""
         print(f"[{self.log_date_time_string()}] {format % args}")
 
-def run_server(port=8080):
+def run_server(port):
     """Run the HTTP server on specified port"""
     
     # Change to the directory containing the HTML files
@@ -59,7 +59,7 @@ def run_server(port=8080):
 
 if __name__ == "__main__":
     # Get port from command line argument or use default
-    port = 8080
+    port = 8888
     if len(sys.argv) > 1:
         try:
             port = int(sys.argv[1])
