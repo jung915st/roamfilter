@@ -240,10 +240,10 @@ public class DaoManager {
         PreparedStatement pstmt = null;
         ResultSet result = null;
         //get the data from the current month
-        //String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(CURRENT_DATE()) AND MONTH(s_dt) = MONTH(CURRENT_DATE()) ORDER BY s_dt DESC";
+        String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(CURRENT_DATE()) AND MONTH(s_dt) = MONTH(CURRENT_DATE()) ORDER BY s_dt DESC";
         
         //get the data from the last month for testing
-        String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(CURRENT_DATE() - INTERVAL 2 MONTH) AND MONTH(s_dt) = MONTH(CURRENT_DATE() - INTERVAL 2 MONTH) ORDER BY s_dt DESC";
+        //String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(CURRENT_DATE() - INTERVAL 2 MONTH) AND MONTH(s_dt) = MONTH(CURRENT_DATE() - INTERVAL 2 MONTH) ORDER BY s_dt DESC";
         try {
             open();
             // Do something with the connection
