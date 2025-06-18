@@ -16,6 +16,8 @@ public class DataHandler {
   private static final Logger logger = LoggerFactory.getLogger(DataHandler.class);
   private List<CsvModel> csvData;
   private ApiRequestHandler requestHandler;
+  private static final int FETCH_WINDOW_BEFORE_SECONDS = 60; // seconds before netflow timestamp
+  private static final int FETCH_WINDOW_AFTER_SECONDS = 60;  // seconds after netflow timestamp
 
   public DataHandler() {
     this.csvData = new ArrayList<>();
@@ -63,7 +65,13 @@ public class DataHandler {
     int successfulRecords = 0;
     
     for (NetflowData raw : data) {
-      String stime = raw.getStartTimeAsString();
+      String stimeOriginal = raw.getStartTimeAsString();
+      // Start the query earlier than the netflow timestamp to compensate for clock skew
+      String stime = requestHandler.addSecondsToTime(stimeOriginal, -FETCH_WINDOW_BEFORE_SECONDS);
+      if (stime == null) {
+        // Fallback to original timestamp if parsing failed
+        stime = stimeOriginal;
+      }
       String etime = null;
       
       if (StringUtils.isEmpty(stime)) {
@@ -78,8 +86,8 @@ public class DataHandler {
       processedRecords++;
       
       try {
-        // Add 60 seconds instead of 50 to ensure we capture all relevant events
-        etime = requestHandler.addSecondsToTime(stime, 60);
+        // End time is AFTER the original netflow timestamp
+        etime = requestHandler.addSecondsToTime(stimeOriginal, FETCH_WINDOW_AFTER_SECONDS);
         if (etime == null) {
           logger.error("Failed to calculate end time for start time: {}", stime);
           continue;
@@ -95,9 +103,9 @@ public class DataHandler {
           logger.warn("No CSV data found for IP={}, reason={}, time={}", 
               raw.getIpAddress(), raw.getReason(), stime);
           
-          // If we failed with the 60 second window, try with a larger window (5 minutes)
+          // If we failed with the initial window, try with a larger window (5 minutes)
           logger.info("Retrying with a 5-minute window for IP={}", raw.getIpAddress());
-          String etimeExtended = requestHandler.addSecondsToTime(stime, 300);
+          String etimeExtended = requestHandler.addSecondsToTime(stimeOriginal, 300);
           if (etimeExtended != null) {
             List<CsvModel> extendedData = requestHandler.retrieveCsvData(stime, etimeExtended);
             if (extendedData != null && !extendedData.isEmpty()) {
@@ -131,14 +139,19 @@ public class DataHandler {
 
     List<CsvModel> allApiData = new ArrayList<>();
     for (NetflowData raw : netflow) {
-      String stime = raw.getStartTimeAsString();
+      String stimeOriginal = raw.getStartTimeAsString();
+      String stime = requestHandler.addSecondsToTime(stimeOriginal, -FETCH_WINDOW_BEFORE_SECONDS);
+      if (stime == null) {
+        stime = stimeOriginal;
+      }
+      
       if (StringUtils.isEmpty(stime)) {
         logger.warn("Skipping record with empty start time: {}", raw.getId());
         continue;
       }
       
       try {
-        String etime = requestHandler.addSecondsToTime(stime, 60); // Increased from 50 to 60 seconds
+        String etime = requestHandler.addSecondsToTime(stimeOriginal, FETCH_WINDOW_AFTER_SECONDS); // window ends after original timestamp
         if (etime == null) {
           logger.error("Failed to calculate end time for record {}", raw.getId());
           continue;
