@@ -31,6 +31,7 @@ public class CsvModel implements Serializable {
   private String logTime;
   private String counter1;
   private String deviceName;
+  private String netflowReason; // Store netflow lk_reason for fallback when event is empty
 
   public String getSrc_user() {
     return src_user;
@@ -248,6 +249,14 @@ public class CsvModel implements Serializable {
     this.deviceName = deviceName;
   }
 
+  public String getNetflowReason() {
+    return netflowReason;
+  }
+
+  public void setNetflowReason(String netflowReason) {
+    this.netflowReason = netflowReason;
+  }
+
   public String toString() {
     return
         "CsvModel [time=" + time + ", device=" + device + ", hitCount=" + hitCount
@@ -260,7 +269,7 @@ public class CsvModel implements Serializable {
             + ", srcIntf=" + srcIntf + ", policyId=" + policyId + ", srcMac=" + srcMac + ", status="
             + status + ", srcHost=" + srcHost
             + ", application=" + application + ", agent=" + agent + ", logTime=" + logTime
-            + ", counter1=" + counter1 + ", deviceName=" + deviceName + "]";
+            + ", counter1=" + counter1 + ", deviceName=" + deviceName + ", netflowReason=" + netflowReason + "]";
   }
 
 

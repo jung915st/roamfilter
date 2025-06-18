@@ -242,6 +242,12 @@ public class ApiRequestHandler {
             List<CsvModel> step2CsvData = parser.parseCsvResponse(step2Response);
             if (!step2CsvData.isEmpty()) {
               logger.info("Found {} records in step 2 for dstIP: {}", step2CsvData.size(), dstIp);
+              
+              // Set the netflow lk_reason on all CSV records for fallback when event is empty
+              for (CsvModel csvRecord : step2CsvData) {
+                csvRecord.setNetflowReason(lkReason);
+              }
+              
               allCsvData.addAll(step2CsvData);
               
               logger.info("step2CsvData: {}", step2CsvData);

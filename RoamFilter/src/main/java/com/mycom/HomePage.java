@@ -35,6 +35,7 @@ import org.apache.wicket.AttributeModifier;
 // import com.mycom.services.EmailService; // Disabled: Email functionality temporarily removed
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import org.apache.commons.lang3.StringUtils;
 
 @MountPath("/home")
 public class HomePage extends BasePage {
@@ -405,6 +406,12 @@ public class HomePage extends BasePage {
 				String dstIp = model.getDstIp() != null ? model.getDstIp() : "";
 				String logTime = model.getLogTime() != null ? model.getLogTime() : "";
 				String event = model.getEvent() != null ? model.getEvent() : "";
+				
+				// Use netflow lk_reason as fallback when event is empty
+				if (StringUtils.isEmpty(event) && StringUtils.isNotEmpty(model.getNetflowReason())) {
+					event = "[Netflow] " + model.getNetflowReason();
+					logger.debug("Using netflow reason as event fallback: {}", event);
+				}
 				
 				logger.trace("Populating CSV data item: src_user={}, src_ip={}, dst_ip={}, time={}", 
 				    srcUser, srcIp, dstIp, logTime);

@@ -140,8 +140,14 @@ public class wlanUserDataHandler {
         String event = csvData.getEvent();
         String srcMac = csvData.getSrcMac(); // Extract MAC address
         
-        logger.info("Processing CSV record: src_user={}, src_ip={}, dst_ip={}, mac={}, time={}", 
-            srcUser, srcIp, csvData.getDstIp(), srcMac, logTime);
+        // Use netflow lk_reason as fallback when event is empty
+        if (StringUtils.isEmpty(event) && StringUtils.isNotEmpty(csvData.getNetflowReason())) {
+          event = "[Netflow] " + csvData.getNetflowReason();
+          logger.debug("Using netflow reason as event fallback: {}", event);
+        }
+        
+        logger.info("Processing CSV record: src_user={}, src_ip={}, dst_ip={}, mac={}, time={}, event={}", 
+            srcUser, srcIp, csvData.getDstIp(), srcMac, logTime, event);
         
         // If we have an IP but no username, check our IP to username map
         if (StringUtils.isEmpty(srcUser) && StringUtils.isNotEmpty(srcIp) && ipToUsernameMap.containsKey(srcIp)) {
