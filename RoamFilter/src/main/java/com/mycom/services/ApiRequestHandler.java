@@ -27,6 +27,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import org.apache.commons.lang3.StringUtils;
+import javax.net.ssl.SSLSocketFactory;
 
 public class ApiRequestHandler {
   private static final Logger logger = LoggerFactory.getLogger(ApiRequestHandler.class);
@@ -34,6 +35,7 @@ public class ApiRequestHandler {
   private static final String IPS_DEVIP = "163.17.40.32";
   private static final String VDOM_DEVIP = "163.17.38.95";
   private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+  private static SSLSocketFactory INSECURE_FACTORY;
   
   static {
     // Initialize SSL trust all certificates once for the entire application
@@ -42,7 +44,7 @@ public class ApiRequestHandler {
       TrustManager[] trustAllCerts = new TrustManager[]{
           new X509TrustManager() {
             public X509Certificate[] getAcceptedIssuers() {
-              return null;
+              return new X509Certificate[0];
             }
             public void checkClientTrusted(X509Certificate[] certs, String authType) {
             }
@@ -51,20 +53,16 @@ public class ApiRequestHandler {
           }
       };
 
-      // Create all-trusting host name verifier
-      HostnameVerifier allHostsValid = new HostnameVerifier() {
-        public boolean verify(String hostname, SSLSession session) {
-          return true;
-        }
-      };
-
-      // Install the all-trusting trust manager and hostname verifier
+      // Create all-trusting SSL context
       SSLContext sc = SSLContext.getInstance("TLS");
       sc.init(null, trustAllCerts, new SecureRandom());
-      HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
-      HttpsURLConnection.setDefaultHostnameVerifier(allHostsValid);
-      
-      logger.info("SSL verification disabled for internal LAN usage");
+      INSECURE_FACTORY = sc.getSocketFactory();
+
+      // Install the all-trusting settings globally as a fallback
+      HttpsURLConnection.setDefaultSSLSocketFactory(INSECURE_FACTORY);
+      HttpsURLConnection.setDefaultHostnameVerifier((hostname, session) -> true);
+
+      logger.info("SSL verification disabled for internal LAN usage (global and per-connection)");
     } catch (Exception e) {
       logger.error("Failed to disable SSL verification: {}", e.getMessage());
       throw new RuntimeException("Failed to initialize SSL settings", e);
@@ -83,12 +81,19 @@ public class ApiRequestHandler {
     URL url = new URL(urlString);
     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
     
+    // Ensure SSL verification is skipped for HTTPS connections (defence in depth)
+    if (connection instanceof HttpsURLConnection) {
+      HttpsURLConnection httpsConn = (HttpsURLConnection) connection;
+      httpsConn.setSSLSocketFactory(INSECURE_FACTORY);
+      httpsConn.setHostnameVerifier((hostname, session) -> true);
+    }
+
     connection.setRequestMethod("POST");
     connection.setRequestProperty("Content-Type", "application/json");
     connection.setRequestProperty("Accept", "text/csv");
     connection.setDoOutput(true);
-    connection.setConnectTimeout(60000); // Increased timeout to 60 seconds
-    connection.setReadTimeout(60000);    // Increased timeout to 60 seconds
+    connection.setConnectTimeout(60000); // 60 seconds
+    connection.setReadTimeout(60000);
 
     try (var os = connection.getOutputStream()) {
       byte[] input = jsonInputString.getBytes(StandardCharsets.UTF_8);

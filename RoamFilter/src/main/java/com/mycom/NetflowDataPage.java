@@ -79,6 +79,11 @@ public class NetflowDataPage extends BasePage implements Serializable {
         
         // Register with DataReloadService to receive reload callbacks
         DataReloadService.getInstance().registerNetflowDataReloadCallback(target -> {
+            // Guard: avoid cross-page component updates
+            if (target == null || target.getPage() != NetflowDataPage.this) {
+                logger.debug("Skipping Netflow reload callback UI updates: target page does not match this NetflowDataPage instance");
+                return;
+            }
             try {
                 logger.info("Netflow data reload callback triggered");
                 

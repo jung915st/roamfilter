@@ -81,6 +81,11 @@ public class NCloudCsvDataPage extends BasePage implements Serializable {
         
         // Register with DataReloadService to receive reload callbacks
         DataReloadService.getInstance().registerCsvDataReloadCallback(target -> {
+            // Guard to prevent cross-page updates
+            if (target == null || target.getPage() != NCloudCsvDataPage.this) {
+                logger.debug("Skipping CSV reload callback UI updates: target page does not match this NCloudCsvDataPage instance");
+                return;
+            }
             try {
                 logger.info("CSV data reload callback triggered");
                 

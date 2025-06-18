@@ -413,6 +413,12 @@ public class HomePage extends BasePage {
 
     // Register with the DataReloadService to receive reload callbacks for WLAN data
     DataReloadService.getInstance().registerWlanDataReloadCallback(target -> {
+        // Guard: ensure we are operating on the correct page instance
+        if (target == null || target.getPage() != HomePage.this) {
+            // Skip UI updates when the AjaxRequestTarget originates from another page
+            logger.debug("Skipping WLAN reload callback UI updates: target page does not match this HomePage instance");
+            return;
+        }
         try {
             logger.info("WLAN data reload callback triggered");
             
