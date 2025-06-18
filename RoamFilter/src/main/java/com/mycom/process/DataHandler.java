@@ -17,7 +17,7 @@ public class DataHandler {
   private List<CsvModel> csvData;
   private ApiRequestHandler requestHandler;
   private static final int FETCH_WINDOW_BEFORE_SECONDS = 60; // seconds before netflow timestamp
-  private static final int FETCH_WINDOW_AFTER_SECONDS = 60;  // seconds after netflow timestamp
+  private static final int FETCH_WINDOW_AFTER_SECONDS = 300;  // seconds after netflow timestamp
 
   public DataHandler() {
     this.csvData = new ArrayList<>();

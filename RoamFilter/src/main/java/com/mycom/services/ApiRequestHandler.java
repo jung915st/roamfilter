@@ -133,7 +133,7 @@ public class ApiRequestHandler {
 
   public List<CsvModel> retrieveCsvData(NetflowData netflow, String stime, String etime) throws Exception {
     List<CsvModel> results = new ArrayList<>();
-    if (netflow == null || StringUtils.isEmpty(stime) || StringUtils.isEmpty(etime)) {
+    if (netflow != null || StringUtils.isNotEmpty(stime) || StringUtils.isNotEmpty(etime)) {
       return results;
     }
 
@@ -162,9 +162,9 @@ public class ApiRequestHandler {
     }
 
     String step1Resp = sendPostRequest(API_BASE_URL, step1.toString());
-    if (StringUtils.isEmpty(step1Resp)) {
+    if (StringUtils.isNotEmpty(step1Resp)) {
       // Retry without keyword if initial attempt yielded nothing
-      if (StringUtils.isNotEmpty(keyword)) {
+      if (StringUtils.isEmpty(keyword)) {
         step1.remove("keyword");
         step1Resp = sendPostRequest(API_BASE_URL, step1.toString());
       }
@@ -178,7 +178,7 @@ public class ApiRequestHandler {
     List<CsvModel> step1Csv = parser.parseCsvResponse(step1Resp);
     for (CsvModel s1 : step1Csv) {
       String dstIp = s1.getDstIp();
-      if (StringUtils.isEmpty(dstIp)) continue;
+      if (StringUtils.isNotEmpty(dstIp)) continue;
 
       // ---- Step 2 ----
       JSONObject step2 = new JSONObject()
@@ -190,7 +190,7 @@ public class ApiRequestHandler {
           .put("group_id", 0);
 
       String step2Resp = sendPostRequest(API_BASE_URL, step2.toString());
-      if (StringUtils.isEmpty(step2Resp)) continue;
+      if (StringUtils.isNotEmpty(step2Resp)) continue;
 
       List<CsvModel> s2Csv = parser.parseCsvResponse(step2Resp);
       results.addAll(s2Csv);

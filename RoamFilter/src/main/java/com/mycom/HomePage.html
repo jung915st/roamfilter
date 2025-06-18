@@ -19,24 +19,12 @@
       <span class="logo">
         <strong>RoamFilter Dashboard</strong>
       </span>
-      <!-- Tab Navigation -->
-      <ul class="nav nav-tabs" id="mainTab" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button class="nav-link active" id="wlan-tab" data-bs-toggle="tab" 
-            data-bs-target="#wlan" type="button" role="tab" 
-            aria-controls="wlan" aria-selected="true">WLAN User Management</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="netflow-tab" data-bs-toggle="tab" 
-            data-bs-target="#netflow" type="button" role="tab"
-            aria-controls="netflow" aria-selected="false">Netflow Data</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="csv-tab" data-bs-toggle="tab" 
-            data-bs-target="#csv" type="button" role="tab"
-            aria-controls="csv" aria-selected="false">NCloud CSV Data</button>
-        </li>
-      </ul>
+      <!-- Simple anchor navigation -->
+      <nav class="section-nav">
+        <a href="#wlan">WLAN User Management</a> |
+        <a href="#netflow">Netflow Data</a> |
+        <a href="#csv">NCloud CSV Data</a>
+      </nav>
       
       <!-- Additional Navigation Links -->
       <div class="additional-nav">
@@ -47,10 +35,9 @@
     </header>
 
     <!-- Tab Content -->
-    <div class="tab-content" id="mainTabContent">
+    <div class="content-sections">
       <!-- WLAN User Management Tab -->
-      <div class="tab-pane fade show active" id="wlan" role="tabpanel" 
-           aria-labelledby="wlan-tab" tabindex="0">
+      <section id="wlan">
         <div class="section-header">WLAN User Management</div>
         <div class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2" style="margin-top:30px;">
           <form class="form-horizontal" role="form" wicket:id="dataForm">
@@ -86,11 +73,10 @@
             </div>
           </form>
         </div>
-      </div>
+      </section>
       
       <!-- Netflow Data Tab -->
-      <div class="tab-pane fade" id="netflow" role="tabpanel" 
-           aria-labelledby="netflow-tab" tabindex="0">
+      <section id="netflow">
         <div class="section-header">Netflow Data</div>
         <div class="mainbox col-md-12" style="margin-top:30px;">
           <div class="input-group" style="margin-bottom: 10px">
@@ -132,11 +118,10 @@
             </div>
           </div>
         </div>
-      </div>
+      </section>
       
       <!-- NCloud CSV Data Tab -->
-      <div class="tab-pane fade" id="csv" role="tabpanel" 
-           aria-labelledby="csv-tab" tabindex="0">
+      <section id="csv">
         <div class="section-header">NCloud CSV Data</div>
         <div class="mainbox col-md-12" style="margin-top:30px;">
           <div class="input-group" style="margin-bottom: 10px">
@@ -166,7 +151,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
     
     <!-- Loading Overlay -->
@@ -550,166 +535,11 @@
     /* End Loading Overlay Styles */
   </style>
 
-  <!-- Add Bootstrap JS and enhanced tab-switching script -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Scroll-to-top helper -->
   <script>
-    // Enhanced SPA Tab Navigation System
-    console.log('Initializing enhanced SPA tab navigation...');
-    
-    // Configuration
-    const tabConfig = {
-      defaultTab: 'wlan',
-      validTabs: ['wlan', 'netflow', 'csv'],
-      debug: true
-    };
-    
-    // Debug logging function
-    function debugLog(message, data = null) {
-      if (tabConfig.debug) {
-        console.log('[SPA Navigation]', message, data || '');
-      }
-    }
-    
-    // Enhanced tab activation function
-    function activateTab(tabId, updateHash = true) {
-      debugLog('Attempting to activate tab:', tabId);
-      
-      // Validate tab ID
-      if (!tabConfig.validTabs.includes(tabId)) {
-        debugLog('Invalid tab ID, using default:', tabConfig.defaultTab);
-        tabId = tabConfig.defaultTab;
-      }
-      
-      // Find the tab button and content
-      const tabButton = document.querySelector(`button[data-bs-target="#${tabId}"]`);
-      const tabContent = document.querySelector(`#${tabId}`);
-      
-      if (!tabButton || !tabContent) {
-        debugLog('Tab elements not found:', { button: !!tabButton, content: !!tabContent });
-        return false;
-      }
-      
-      // Check if tab is already active to avoid unnecessary operations
-      if (tabButton.classList.contains('active')) {
-        debugLog('Tab already active:', tabId);
-        return true;
-      }
-      
-      try {
-        // Use Bootstrap's Tab API to show the tab
-        const bsTab = new bootstrap.Tab(tabButton);
-        bsTab.show();
-        
-        // Update URL hash if requested
-        if (updateHash && location.hash !== `#${tabId}`) {
-          history.replaceState(null, null, `#${tabId}`);
-          debugLog('Updated URL hash to:', `#${tabId}`);
-        }
-        
-        debugLog('Successfully activated tab:', tabId);
-        return true;
-      } catch (error) {
-        console.error('[SPA Navigation] Error activating tab:', error);
-        return false;
-      }
-    }
-    
-    // Function to get current tab from URL hash
-    function getCurrentTabFromHash() {
-      const hash = location.hash.replace('#', '');
-      return hash || tabConfig.defaultTab;
-    }
-    
-    // Initialize tab navigation on page load
-    function initializeTabNavigation() {
-      debugLog('Initializing tab navigation system...');
-      
-      // Add click event listeners to all tab buttons
-      document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(button => {
-        button.addEventListener('click', function(e) {
-          const targetId = this.getAttribute('data-bs-target').replace('#', '');
-          debugLog('Tab button clicked:', targetId);
-          
-          // Let Bootstrap handle the tab switching, we'll update hash in the shown event
-        });
-        
-        // Add shown.bs.tab event listener for hash updates
-        button.addEventListener('shown.bs.tab', function(e) {
-          const targetId = e.target.getAttribute('data-bs-target').replace('#', '');
-          
-          // Update URL hash without triggering hashchange event
-          if (location.hash !== `#${targetId}`) {
-            history.replaceState(null, null, `#${targetId}`);
-            debugLog('Hash updated on tab shown:', targetId);
-          }
-        });
-      });
-      
-      // Handle browser back/forward navigation
-      window.addEventListener('hashchange', function() {
-        const newTabId = getCurrentTabFromHash();
-        debugLog('Hash changed, activating tab:', newTabId);
-        activateTab(newTabId, false); // Don't update hash again
-      });
-      
-      // Activate initial tab based on URL hash
-      const initialTab = getCurrentTabFromHash();
-      debugLog('Activating initial tab:', initialTab);
-      
-      // Use setTimeout to ensure DOM is fully ready
-      setTimeout(() => {
-        activateTab(initialTab, true);
-      }, 100);
-    }
-    
-    // Enhanced page load handling
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initializeTabNavigation);
-    } else {
-      // Document is already loaded
-      initializeTabNavigation();
-    }
-    
-    // Add window load event as fallback
-    window.addEventListener('load', function() {
-      debugLog('Window load event - ensuring tabs are properly initialized');
-      
-      // Double-check that the correct tab is active
-      const currentTab = getCurrentTabFromHash();
-      const activeButton = document.querySelector('button[data-bs-toggle="tab"].active');
-      
-      if (activeButton) {
-        const activeTabId = activeButton.getAttribute('data-bs-target').replace('#', '');
-        if (activeTabId !== currentTab) {
-          debugLog('Correcting tab mismatch - hash:', currentTab, 'active:', activeTabId);
-          activateTab(currentTab, false);
-        }
-      }
+    document.querySelectorAll('.section-nav a').forEach(a => {
+      a.addEventListener('click', () => window.scrollTo({behavior:'smooth', top:0}));
     });
-    
-    // Export functions for debugging (available in browser console)
-    window.SpaNavigation = {
-      activateTab: activateTab,
-      getCurrentTab: getCurrentTabFromHash,
-      config: tabConfig,
-      debug: {
-        showActiveTab: () => {
-          const active = document.querySelector('button[data-bs-toggle="tab"].active');
-          console.log('Currently active tab:', active ? active.getAttribute('data-bs-target') : 'none');
-        },
-        listTabs: () => {
-          const tabs = Array.from(document.querySelectorAll('button[data-bs-toggle="tab"]'))
-            .map(btn => ({
-              id: btn.getAttribute('data-bs-target'),
-              active: btn.classList.contains('active'),
-              text: btn.textContent.trim()
-            }));
-          console.table(tabs);
-        }
-      }
-    };
-    
-    debugLog('SPA Navigation system initialized');
   </script>
 </wicket:extend>
 </body>
