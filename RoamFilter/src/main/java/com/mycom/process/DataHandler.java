@@ -93,7 +93,7 @@ public class DataHandler {
           continue;
         }
         
-        List<CsvModel> recordData = requestHandler.retrieveCsvData(stime, etime);
+        List<CsvModel> recordData = requestHandler.retrieveCsvData(raw, stime, etime);
         if (recordData != null && !recordData.isEmpty()) {
           allCsvData.addAll(recordData);
           successfulRecords++;
@@ -107,7 +107,7 @@ public class DataHandler {
           logger.info("Retrying with a 5-minute window for IP={}", raw.getIpAddress());
           String etimeExtended = requestHandler.addSecondsToTime(stimeOriginal, 300);
           if (etimeExtended != null) {
-            List<CsvModel> extendedData = requestHandler.retrieveCsvData(stime, etimeExtended);
+            List<CsvModel> extendedData = requestHandler.retrieveCsvData(raw, stime, etimeExtended);
             if (extendedData != null && !extendedData.isEmpty()) {
               allCsvData.addAll(extendedData);
               successfulRecords++;
@@ -158,7 +158,7 @@ public class DataHandler {
         }
         
         logger.info("Retrieving API data for IP={}, time={}", raw.getIpAddress(), stime);
-        List<CsvModel> apiData = requestHandler.retrieveCsvData(stime, etime);
+        List<CsvModel> apiData = requestHandler.retrieveCsvData(raw, stime, etime);
         if (apiData != null && !apiData.isEmpty()) {
           allApiData.addAll(apiData);
           logger.info("Successfully retrieved {} API records for IP={}", 
