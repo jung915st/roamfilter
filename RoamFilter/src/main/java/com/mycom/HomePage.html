@@ -70,6 +70,7 @@
           <button wicket:id="reloadButton" class="btn btn-primary">Reload Data</button>
           <button wicket:id="addToBlacklistButton" class="btn btn-warning">Add MACs to Blacklist</button>
           <button wicket:id="purgeBlacklistButton" class="btn btn-danger">Purge Blacklist</button>
+          <a href="/ncloud-api-test" class="btn btn-info">NCloud API Data Type Test</a>
         </div>
         
         <!-- Feedback area for displaying operation results -->
@@ -431,6 +432,24 @@
       background-color: #c82333;
       border-color: #bd2130;
       color: #fff;
+    }
+    
+    .btn-info {
+      background-color: #17a2b8;
+      border-color: #17a2b8;
+      color: #fff;
+      text-decoration: none;
+      display: inline-block;
+      padding: 6px 12px;
+      font-size: 14px;
+      border-radius: 4px;
+    }
+    
+    .btn-info:hover {
+      background-color: #138496;
+      border-color: #117a8b;
+      color: #fff;
+      text-decoration: none;
     }
     
     /* Feedback message styling */
