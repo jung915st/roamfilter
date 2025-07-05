@@ -235,6 +235,7 @@ public class DaoManager {
         return rdhList;
     }
 //check the data from the current month
+//sql2 is the sql for the previous month
     public List<RoamDataModel> CheckData() {
         List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
         PreparedStatement pstmt = null;
@@ -246,7 +247,7 @@ public class DaoManager {
         try {
             open();
             // Do something with the connection
-            pstmt = getConnection().prepareStatement(sql2);
+            pstmt = getConnection().prepareStatement(sql);
             result = pstmt.executeQuery();
             while (result.next()) {
                 RoamDataModel rdh = new RoamDataModel();
