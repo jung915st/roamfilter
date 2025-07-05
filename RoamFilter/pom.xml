@@ -382,7 +382,7 @@
 		<!-- REMOVE Existing com.sun.mail:jakarta.mail dependencies -->
 		<!--
 		<dependency>
-			<groupId>com.sun.mail</groupId>
+			<groupId>com.sun.mail</_groupid>
 			<artifactId>jakarta.mail</artifactId>
 			<version>2.0.1</version>
 		</dependency>

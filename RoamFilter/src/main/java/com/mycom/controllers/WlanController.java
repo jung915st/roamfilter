@@ -384,4 +384,73 @@ public class WlanController implements Serializable {
         return this.wlanUserDataDao;
     }
 
+    /**
+     * Removes a specific MAC address from the blacklist by purging and selectively re-adding
+     * 
+     * @param targetMac The MAC address to remove from blacklist
+     * @return Map with result status and messages
+     */
+    public Map<String, String> removeSpecificMacFromBlacklist(String targetMac) {
+        Map<String, String> result = new HashMap<>();
+        logger.info("Processing removal request for MAC: {}", targetMac);
+        
+        try {
+            // Step 1: Check if MAC exists in database and update status
+            boolean macExists = wlanUserDataDao.markMacForRemoval(targetMac);
+            
+            if (!macExists) {
+                result.put("not_found", "MAC address not found in database");
+                return result;
+            }
+            
+            // Step 2: Get list of MACs that should remain in blacklist
+            List<String> macsToKeep = wlanUserDataDao.getMacAddressesToKeepInBlacklist();
+            logger.info("Found {} MAC addresses to keep in blacklist after removal", macsToKeep.size());
+            
+            // Step 3: Purge blacklist on all controllers
+            boolean purgeSuccess = purgeAllControllerBlacklists();
+            if (!purgeSuccess) {
+                result.put("error", "Failed to purge blacklists on some controllers");
+                return result;
+            }
+            
+            // Step 4: Re-add all MACs except the target one
+            boolean addSuccess = true;
+            for (String controllerIp : ARUBA_CONTROLLER_IPS) {
+                for (String macToKeep : macsToKeep) {
+                    boolean addResult = arubaApiService.addMacToBlacklist(macToKeep, controllerIp);
+                    if (!addResult) {
+                        addSuccess = false;
+                        logger.error("Failed to re-add MAC {} to controller {}", macToKeep, controllerIp);
+                    }
+                }
+            }
+            
+            // Step 5: Update database with final status
+            String finalStatus = addSuccess ? "success" : "partial_failure";
+            wlanUserDataDao.updateMacRemovalStatus(targetMac, true, finalStatus);
+            
+            result.put("success", "MAC removal processed successfully");
+            return result;
+            
+        } catch (Exception e) {
+            logger.error("Error removing MAC {} from blacklist: {}", targetMac, e.getMessage(), e);
+            result.put("error", e.getMessage());
+            return result;
+        }
+    }
+
+    // Helper method to purge and selectively add MACs
+    public boolean purgeAndAddMacsExcept(String excludeMac) {
+        // This method is effectively implemented within removeSpecificMacFromBlacklist
+        // and can be called from there if needed as a separate helper.
+        return false;
+    }
+
+    // Check if MAC exists in database and update status
+    public boolean processMacRemovalRequest(String macAddress) {
+        // This logic is also part of removeSpecificMacFromBlacklist
+        return wlanUserDataDao.markMacForRemoval(macAddress);
+    }
+
 } 

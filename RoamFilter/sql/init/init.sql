@@ -31,3 +31,12 @@ CREATE INDEX idx_event_timestamp ON wlan_user_events(event_timestamp);
 
 -- Note: user_identifier in both tables will store the srcUser or 'ip-<ip_address>' value 
 -- from wlanUserDataHandler to uniquely identify the record set. 
+
+-- Add new columns to existing wlan_user_data table
+ALTER TABLE wlan_user_data 
+ADD COLUMN blacklist_removal_status VARCHAR(20) DEFAULT NULL COMMENT 'Status of removal request: pending, success, failure',
+ADD COLUMN is_removal_requested BOOLEAN DEFAULT FALSE COMMENT 'Flag indicating if removal was requested for this MAC',
+ADD COLUMN removal_requested_at TIMESTAMP NULL DEFAULT NULL COMMENT 'When removal was requested';
+
+-- Add index for efficient removal status queries
+CREATE INDEX idx_removal_requested ON wlan_user_data(is_removal_requested, blacklist_removal_status); 

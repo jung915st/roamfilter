@@ -31,6 +31,7 @@ import org.apache.wicket.ajax.markup.html.AjaxLink;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.feedback.FeedbackMessage;
 import org.apache.wicket.markup.html.panel.FeedbackPanel;
+import org.apache.wicket.markup.html.form.TextField;
 import org.apache.wicket.AttributeModifier;
 // import com.mycom.services.EmailService; // Disabled: Email functionality temporarily removed
 import java.io.IOException;
@@ -46,6 +47,8 @@ public class HomePage extends BasePage {
 	private StatelessForm<RoamDataModel> dataForm;
     private transient WlanController wlanController;
     private FeedbackPanel feedbackPanel;
+    private TextField<String> cleanMacInput;
+    private AjaxLink<Void> removeMacButton;
 
 	public HomePage(final PageParameters parameters) {
     super(parameters);
@@ -300,6 +303,61 @@ public class HomePage extends BasePage {
     };
     dataForm.add(purgeBlacklistButton);
 
+    // Add Clean MAC input field
+    cleanMacInput = new TextField<String>("cleanMacInput", Model.of(""));
+    cleanMacInput.setOutputMarkupId(true);
+    dataForm.add(cleanMacInput);
+
+    // Add "Remove MAC" button
+    removeMacButton = new AjaxLink<Void>("removeMacButton") {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void onClick(AjaxRequestTarget target) {
+            String macAddress = cleanMacInput.getModelObject();
+            logger.info("Remove MAC button clicked with input: {}", macAddress);
+            
+            // Validate input
+            if (StringUtils.isBlank(macAddress)) {
+                error("Please enter a MAC address to remove");
+                target.add(feedbackPanel);
+                return;
+            }
+            
+            // Validate MAC address format
+            if (!isValidMacAddress(macAddress)) {
+                error("Invalid MAC address format. Please use format: XX:XX:XX:XX:XX:XX");
+                target.add(feedbackPanel);
+                return;
+            }
+            
+            try {
+                // Process MAC removal request
+                Map<String, String> result = getWlanController().removeSpecificMacFromBlacklist(macAddress.toUpperCase());
+                
+                if (result.containsKey("success")) {
+                    info("Successfully processed removal request for MAC: " + macAddress);
+                    cleanMacInput.setModelObject(""); // Clear input
+                } else if (result.containsKey("not_found")) {
+                    warn("MAC address " + macAddress + " not found in database");
+                } else if (result.containsKey("error")) {
+                    error("Failed to process removal request: " + result.get("error"));
+                }
+                
+                // Refresh data to show updated statuses
+                // Trigger data reload logic here...
+                
+            } catch (Exception e) {
+                error("Error processing MAC removal: " + e.getMessage());
+                logger.error("Error processing MAC removal for {}: {}", macAddress, e.getMessage(), e);
+            }
+            
+            target.add(feedbackPanel);
+            target.add(cleanMacInput);
+        }
+    };
+    dataForm.add(removeMacButton);
+
     add(webMarkupContainer.setEscapeModelStrings(false));
 
     /* 
@@ -444,26 +502,43 @@ public class HomePage extends BasePage {
 				Label srcUser = new Label("srcUser", model.getSrcUser() != null ? model.getSrcUser() : "");
 				//Label dstUser = new Label("dstUser", model.getDstUser() != null ? model.getDstUser() : "");
 				
-				// Create a label for MAC address
 				Label macAddress = new Label("macAddress", model.getMacAddress() != null ? model.getMacAddress() : "");
-				
-				// Add a label for the MAC status
-				String status = model.getBlacklistStatus();
-				Label macStatus = new Label("macStatus", status != null ? status : "");
-				
-				// Add appropriate CSS class based on the status
-				if (status != null) {
-					String cssClass = "value mac-status";
-					if ("success".equals(status)) {
+
+				// Enhanced MAC status display including removal status
+				String addStatus = model.getBlacklistStatus();
+				String removalStatus = model.getBlacklistRemovalStatus();
+				boolean isRemovalRequested = model.isRemovalRequested();
+
+				String displayStatus = "";
+				String cssClass = "value mac-status";
+
+				if (isRemovalRequested) {
+					if ("success".equals(removalStatus)) {
+						displayStatus = "Removed";
+						cssClass += " removed";
+					} else if ("pending".equals(removalStatus)) {
+						displayStatus = "Removal Pending";
+						cssClass += " removal-pending";
+					} else if ("failure".equals(removalStatus)) {
+						displayStatus = "Removal Failed";
+						cssClass += " removal-failed";
+					}
+				} else if (addStatus != null) {
+					displayStatus = addStatus;
+					if ("success".equals(addStatus)) {
 						cssClass += " success";
-					} else if ("failure".equals(status)) {
+					} else if ("failure".equals(addStatus)) {
 						cssClass += " failure";
-					} else if ("pending".equals(status)) {
+					} else if ("pending".equals(addStatus)) {
 						cssClass += " pending";
 					}
-					macStatus.add(AttributeModifier.replace("class", cssClass));
 				}
-				
+
+				Label macStatus = new Label("macStatus", displayStatus);
+				macStatus.add(AttributeModifier.replace("class", cssClass));
+
+
+
 				// Create event list HTML
 				StringBuilder eventsHtml = new StringBuilder("<ul class=\"event-list\">");
 				List<String> formattedEvents = model.getFormattedEventTimeList();
@@ -677,6 +752,15 @@ public class HomePage extends BasePage {
         // The wlanController field is transient, so it will be null after deserialization
         // No need to initialize it here as it's lazily initialized in getWlanController()
         logger.info("HomePage deserialized - wlanController will be initialized when needed");
+    }
+
+    /**
+     * Validates MAC address format (XX:XX:XX:XX:XX:XX)
+     */
+    private boolean isValidMacAddress(String macAddress) {
+        if (macAddress == null) return false;
+        String pattern = "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$";
+        return macAddress.matches(pattern);
     }
 
 }

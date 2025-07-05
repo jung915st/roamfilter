@@ -362,4 +362,68 @@ public class WlanUserDataDao implements Serializable {
         
         return wlanUsers;
     }
+
+    // Method to update the removal status of a MAC address
+    public boolean updateMacRemovalStatus(String macAddress, boolean isRequested, String status) {
+        String sql = "UPDATE wlan_user_data SET is_removal_requested = ?, blacklist_removal_status = ?, removal_requested_at = ? WHERE mac_address = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setBoolean(1, isRequested);
+            pstmt.setString(2, status);
+            pstmt.setTimestamp(3, new Timestamp(System.currentTimeMillis()));
+            pstmt.setString(4, macAddress);
+            int affectedRows = pstmt.executeUpdate();
+            return affectedRows > 0;
+        } catch (SQLException e) {
+            logger.error("Error updating MAC removal status for {}: {}", macAddress, e.getMessage(), e);
+            return false;
+        }
+    }
+
+    // Method to get all MAC addresses that should remain in the blacklist
+    public List<String> getMacAddressesToKeepInBlacklist() {
+        List<String> macsToKeep = new ArrayList<>();
+        String sql = "SELECT mac_address FROM wlan_user_data WHERE is_removal_requested = FALSE";
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                macsToKeep.add(rs.getString("mac_address"));
+            }
+        } catch (SQLException e) {
+            logger.error("Error getting MAC addresses to keep in blacklist: {}", e.getMessage(), e);
+        }
+        return macsToKeep;
+    }
+
+    // Method to mark a MAC address for removal
+    public boolean markMacForRemoval(String macAddress) {
+        String sql = "UPDATE wlan_user_data SET is_removal_requested = TRUE, blacklist_removal_status = 'pending', removal_requested_at = ? WHERE mac_address = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
+            pstmt.setString(2, macAddress);
+            int affectedRows = pstmt.executeUpdate();
+            return affectedRows > 0;
+        } catch (SQLException e) {
+            logger.error("Error marking MAC for removal {}: {}", macAddress, e.getMessage(), e);
+            return false;
+        }
+    }
+
+    // Method to get the removal status of a MAC address
+    public String getMacRemovalStatus(String macAddress) {
+        String sql = "SELECT blacklist_removal_status FROM wlan_user_data WHERE mac_address = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, macAddress);
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()) {
+                return rs.getString("blacklist_removal_status");
+            }
+        } catch (SQLException e) {
+            logger.error("Error getting MAC removal status for {}: {}", macAddress, e.getMessage(), e);
+        }
+        return null;
+    }
 } 

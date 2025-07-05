@@ -31,6 +31,9 @@ public class wlanUserData implements Serializable {
   // New fields to store multiple events with timestamps
   private Map<String, String> eventTimeMap = new LinkedHashMap<>(); // event -> timestamp
   private String blacklistStatus; // Added for tracking blacklist status
+  private String blacklistRemovalStatus; // "pending", "success", "failure", null
+  private boolean isRemovalRequested;    // Flag for removal request
+  private LocalDateTime removalRequestedAt; // Timestamp of removal request
   
   public wlanUserData() {
   }
@@ -239,10 +242,10 @@ public class wlanUserData implements Serializable {
   @Override
   public String toString() {
     return "WlanUserData{" +
-        "wlanUser='" + wlanUser + '\'' +
-        ", srcUser='" + srcUser + '\'' +
-        ", dstUser='" + dstUser + '\'' +
-        ", macAddress='" + macAddress + '\'' +
+        "wlanUser='" + wlanUser + "'" +
+        ", srcUser='" + srcUser + "'" +
+        ", dstUser='" + dstUser + "'" +
+        ", macAddress='" + macAddress + "'" +
         '}';
   }
 
@@ -261,6 +264,30 @@ public class wlanUserData implements Serializable {
 
   public void setBlacklistStatus(String blacklistStatus) {
     this.blacklistStatus = blacklistStatus;
+  }
+
+  public String getBlacklistRemovalStatus() {
+    return blacklistRemovalStatus;
+  }
+
+  public void setBlacklistRemovalStatus(String blacklistRemovalStatus) {
+    this.blacklistRemovalStatus = blacklistRemovalStatus;
+  }
+
+  public boolean isRemovalRequested() {
+    return isRemovalRequested;
+  }
+
+  public void setRemovalRequested(boolean isRemovalRequested) {
+    this.isRemovalRequested = isRemovalRequested;
+  }
+
+  public LocalDateTime getRemovalRequestedAt() {
+    return removalRequestedAt;
+  }
+
+  public void setRemovalRequestedAt(LocalDateTime removalRequestedAt) {
+    this.removalRequestedAt = removalRequestedAt;
   }
 
 }

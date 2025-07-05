@@ -71,6 +71,15 @@
           <button wicket:id="addToBlacklistButton" class="btn btn-warning">Add MACs to Blacklist</button>
           <button wicket:id="purgeBlacklistButton" class="btn btn-danger">Purge Blacklist</button>
           <a href="/ncloud-api-test" class="btn btn-info">NCloud API Data Type Test</a>
+          
+          <!-- NEW: Clean MAC functionality -->
+          <div class="clean-mac-container">
+            <label for="cleanMacInput" class="clean-mac-label">Clean MAC:</label>
+            <input wicket:id="cleanMacInput" type="text" class="form-control mac-input" 
+                   placeholder="Enter MAC address (e.g., 28:C2:DD:84:A4:AD)" 
+                   maxlength="17" />
+            <button wicket:id="removeMacButton" class="btn btn-secondary">Remove</button>
+          </div>
         </div>
         
         <!-- Feedback area for displaying operation results -->
@@ -476,6 +485,86 @@
       background-color: #fff3cd;
       color: #856404;
       border: 1px solid #ffeeba;
+    }
+
+    /* Clean MAC container styling */
+    .clean-mac-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px;
+      background-color: #f8f9fa;
+      border-radius: 4px;
+      border: 1px dashed #dee2e6;
+    }
+
+    .clean-mac-label {
+      font-weight: bold;
+      color: #495057;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .mac-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 6px 12px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 14px;
+    }
+
+    .mac-input:focus {
+      border-color: #80bdff;
+      outline: 0;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+      border-color: #6c757d;
+      color: #fff;
+      padding: 6px 16px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5a6268;
+      border-color: #545b62;
+      color: #fff;
+    }
+
+    /* Update MAC status display for removal status */
+    .mac-status.removed {
+      background-color: #e6f3ff;
+      color: #0066cc;
+      border: 1px solid #b3d9ff;
+    }
+
+    .mac-status.removal-pending {
+      background-color: #fff9e6;
+      color: #ff9900;
+      border: 1px solid #ffcc99;
+    }
+
+    .mac-status.removal-failed {
+      background-color: #ffe6e6;
+      color: #cc0000;
+      border: 1px solid #ff9999;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .clean-mac-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      
+      .mac-input {
+        min-width: auto;
+      }
     }
   </style>
 
