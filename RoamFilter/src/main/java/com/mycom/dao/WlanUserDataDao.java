@@ -365,65 +365,179 @@ public class WlanUserDataDao implements Serializable {
 
     // Method to update the removal status of a MAC address
     public boolean updateMacRemovalStatus(String macAddress, boolean isRequested, String status) {
+        long startTime = System.currentTimeMillis();
         String sql = "UPDATE wlan_user_data SET is_removal_requested = ?, blacklist_removal_status = ?, removal_requested_at = ? WHERE mac_address = ?";
+        
+        logger.info("DB UPDATE: Starting MAC removal status update | MAC: '{}' | Requested: {} | Status: '{}'", 
+            macAddress, isRequested, status);
+        
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            Timestamp currentTime = new Timestamp(System.currentTimeMillis());
             pstmt.setBoolean(1, isRequested);
             pstmt.setString(2, status);
-            pstmt.setTimestamp(3, new Timestamp(System.currentTimeMillis()));
+            pstmt.setTimestamp(3, currentTime);
             pstmt.setString(4, macAddress);
+            
+            logger.debug("DB UPDATE: Executing SQL | MAC: '{}' | SQL: '{}' | Params: [{}, '{}', {}, '{}']", 
+                macAddress, sql, isRequested, status, currentTime, macAddress);
+            
             int affectedRows = pstmt.executeUpdate();
-            return affectedRows > 0;
+            long processingTime = System.currentTimeMillis() - startTime;
+            
+            if (affectedRows > 0) {
+                logger.info("DB UPDATE SUCCESS: MAC removal status updated | MAC: '{}' | Affected rows: {} | Time: {}ms", 
+                    macAddress, affectedRows, processingTime);
+                return true;
+            } else {
+                logger.warn("DB UPDATE WARNING: No rows affected | MAC: '{}' | Time: {}ms", 
+                    macAddress, processingTime);
+                return false;
+            }
+            
         } catch (SQLException e) {
-            logger.error("Error updating MAC removal status for {}: {}", macAddress, e.getMessage(), e);
+            long processingTime = System.currentTimeMillis() - startTime;
+            logger.error("DB UPDATE ERROR: Failed to update MAC removal status | MAC: '{}' | Error: '{}' | Time: {}ms", 
+                macAddress, e.getMessage(), processingTime, e);
             return false;
         }
     }
 
     // Method to get all MAC addresses that should remain in the blacklist
     public List<String> getMacAddressesToKeepInBlacklist() {
+        long startTime = System.currentTimeMillis();
         List<String> macsToKeep = new ArrayList<>();
         String sql = "SELECT mac_address FROM wlan_user_data WHERE is_removal_requested = FALSE";
+        
+        logger.info("DB QUERY: Starting retrieval of MACs to keep in blacklist | SQL: '{}'", sql);
+        
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
+            
             while (rs.next()) {
-                macsToKeep.add(rs.getString("mac_address"));
+                String macAddress = rs.getString("mac_address");
+                if (macAddress != null && !macAddress.isEmpty()) {
+                    macsToKeep.add(macAddress);
+                    logger.debug("DB QUERY: Found MAC to keep | MAC: '{}'", macAddress);
+                }
             }
+            
+            long processingTime = System.currentTimeMillis() - startTime;
+            logger.info("DB QUERY SUCCESS: Retrieved MACs to keep in blacklist | Count: {} | Time: {}ms", 
+                macsToKeep.size(), processingTime);
+            
+            if (logger.isDebugEnabled() && !macsToKeep.isEmpty()) {
+                logger.debug("DB QUERY: MACs to keep list | MACs: {}", macsToKeep);
+            }
+            
         } catch (SQLException e) {
-            logger.error("Error getting MAC addresses to keep in blacklist: {}", e.getMessage(), e);
+            long processingTime = System.currentTimeMillis() - startTime;
+            logger.error("DB QUERY ERROR: Failed to get MAC addresses to keep in blacklist | Error: '{}' | Time: {}ms", 
+                e.getMessage(), processingTime, e);
         }
+        
         return macsToKeep;
     }
 
     // Method to mark a MAC address for removal
     public boolean markMacForRemoval(String macAddress) {
-        String sql = "UPDATE wlan_user_data SET is_removal_requested = TRUE, blacklist_removal_status = 'pending', removal_requested_at = ? WHERE mac_address = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
-            pstmt.setString(2, macAddress);
-            int affectedRows = pstmt.executeUpdate();
-            return affectedRows > 0;
+        long startTime = System.currentTimeMillis();
+        
+        // First, check if the MAC exists in the database
+        String checkSql = "SELECT COUNT(*) FROM wlan_user_data WHERE mac_address = ?";
+        String updateSql = "UPDATE wlan_user_data SET is_removal_requested = TRUE, blacklist_removal_status = 'pending', removal_requested_at = ? WHERE mac_address = ?";
+        
+        logger.info("DB MARK: Starting MAC marking for removal | MAC: '{}'", macAddress);
+        
+        try (Connection conn = getConnection()) {
+            // Check if MAC exists
+            logger.debug("DB MARK: Checking if MAC exists | MAC: '{}' | SQL: '{}'", macAddress, checkSql);
+            
+            try (PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
+                checkStmt.setString(1, macAddress);
+                ResultSet rs = checkStmt.executeQuery();
+                
+                if (rs.next()) {
+                    int count = rs.getInt(1);
+                    logger.debug("DB MARK: MAC existence check result | MAC: '{}' | Count: {}", macAddress, count);
+                    
+                    if (count == 0) {
+                        long processingTime = System.currentTimeMillis() - startTime;
+                        logger.warn("DB MARK FAILED: MAC not found in database | MAC: '{}' | Time: {}ms", 
+                            macAddress, processingTime);
+                        return false;
+                    }
+                }
+            }
+            
+            // Mark MAC for removal
+            logger.debug("DB MARK: Marking MAC for removal | MAC: '{}' | SQL: '{}'", macAddress, updateSql);
+            
+            try (PreparedStatement pstmt = conn.prepareStatement(updateSql)) {
+                Timestamp currentTime = new Timestamp(System.currentTimeMillis());
+                pstmt.setTimestamp(1, currentTime);
+                pstmt.setString(2, macAddress);
+                
+                logger.debug("DB MARK: Executing update | MAC: '{}' | Params: [{}, '{}']", 
+                    macAddress, currentTime, macAddress);
+                
+                int affectedRows = pstmt.executeUpdate();
+                long processingTime = System.currentTimeMillis() - startTime;
+                
+                if (affectedRows > 0) {
+                    logger.info("DB MARK SUCCESS: MAC marked for removal | MAC: '{}' | Affected rows: {} | Time: {}ms", 
+                        macAddress, affectedRows, processingTime);
+                    return true;
+                } else {
+                    logger.warn("DB MARK WARNING: No rows affected during marking | MAC: '{}' | Time: {}ms", 
+                        macAddress, processingTime);
+                    return false;
+                }
+            }
+            
         } catch (SQLException e) {
-            logger.error("Error marking MAC for removal {}: {}", macAddress, e.getMessage(), e);
+            long processingTime = System.currentTimeMillis() - startTime;
+            logger.error("DB MARK ERROR: Failed to mark MAC for removal | MAC: '{}' | Error: '{}' | Time: {}ms", 
+                macAddress, e.getMessage(), processingTime, e);
             return false;
         }
     }
 
     // Method to get the removal status of a MAC address
     public String getMacRemovalStatus(String macAddress) {
+        long startTime = System.currentTimeMillis();
         String sql = "SELECT blacklist_removal_status FROM wlan_user_data WHERE mac_address = ?";
+        
+        logger.info("DB STATUS: Getting MAC removal status | MAC: '{}' | SQL: '{}'", macAddress, sql);
+        
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
             pstmt.setString(1, macAddress);
+            logger.debug("DB STATUS: Executing query | MAC: '{}' | Param: '{}'", macAddress, macAddress);
+            
             ResultSet rs = pstmt.executeQuery();
+            long processingTime = System.currentTimeMillis() - startTime;
+            
             if (rs.next()) {
-                return rs.getString("blacklist_removal_status");
+                String status = rs.getString("blacklist_removal_status");
+                logger.info("DB STATUS SUCCESS: Retrieved MAC removal status | MAC: '{}' | Status: '{}' | Time: {}ms", 
+                    macAddress, status, processingTime);
+                return status;
+            } else {
+                logger.warn("DB STATUS WARNING: No record found for MAC | MAC: '{}' | Time: {}ms", 
+                    macAddress, processingTime);
+                return null;
             }
+            
         } catch (SQLException e) {
-            logger.error("Error getting MAC removal status for {}: {}", macAddress, e.getMessage(), e);
+            long processingTime = System.currentTimeMillis() - startTime;
+            logger.error("DB STATUS ERROR: Failed to get MAC removal status | MAC: '{}' | Error: '{}' | Time: {}ms", 
+                macAddress, e.getMessage(), processingTime, e);
         }
+        
         return null;
     }
 } 

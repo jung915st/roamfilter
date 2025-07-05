@@ -332,23 +332,48 @@ public class WlanController implements Serializable {
      * @return True if the purge was successful, false otherwise
      */
     public boolean purgeControllerBlacklist(String controllerIp) {
-        logger.info("Purging blacklist on controller {}", controllerIp);
+        long startTime = System.currentTimeMillis();
+        String operationId = "PURGE_" + controllerIp.replace(".", "_") + "_" + System.currentTimeMillis();
+        
+        logger.info("CONTROLLER PURGE START: Purging blacklist | Operation: {} | Controller: {}", 
+            operationId, controllerIp);
         
         try {
             // Login to controller
-            arubaApiService.login(controllerIp);
+            logger.debug("CONTROLLER PURGE: Logging in to controller | Operation: {} | Controller: {}", 
+                operationId, controllerIp);
+            long loginStart = System.currentTimeMillis();
             
-            // Purge existing blacklist - send empty JSON object ({})
+            arubaApiService.login(controllerIp);
+            long loginTime = System.currentTimeMillis() - loginStart;
+            
+            logger.debug("CONTROLLER PURGE: Login successful | Operation: {} | Controller: {} | Login time: {}ms", 
+                operationId, controllerIp, loginTime);
+            
+            // Purge existing blacklist
+            logger.debug("CONTROLLER PURGE: Executing purge operation | Operation: {} | Controller: {}", 
+                operationId, controllerIp);
+            long purgeStart = System.currentTimeMillis();
+            
             boolean purgeSuccess = arubaApiService.purgeBlacklist(controllerIp);
+            long purgeTime = System.currentTimeMillis() - purgeStart;
+            
             if (!purgeSuccess) {
-                logger.error("Failed to purge blacklist on controller {}", controllerIp);
+                long totalTime = System.currentTimeMillis() - startTime;
+                logger.error("CONTROLLER PURGE FAILED: API purge operation failed | Operation: {} | Controller: {} | Purge time: {}ms | Total time: {}ms", 
+                    operationId, controllerIp, purgeTime, totalTime);
                 return false;
             }
             
-            logger.info("Successfully purged blacklist on controller {}", controllerIp);
+            long totalTime = System.currentTimeMillis() - startTime;
+            logger.info("CONTROLLER PURGE SUCCESS: Blacklist purged successfully | Operation: {} | Controller: {} | Purge time: {}ms | Total time: {}ms", 
+                operationId, controllerIp, purgeTime, totalTime);
             return true;
+            
         } catch (Exception e) {
-            logger.error("Error purging blacklist on controller {}: {}", controllerIp, e.getMessage(), e);
+            long totalTime = System.currentTimeMillis() - startTime;
+            logger.error("CONTROLLER PURGE EXCEPTION: Error purging blacklist | Operation: {} | Controller: {} | Exception: '{}' | Total time: {}ms", 
+                operationId, controllerIp, e.getMessage(), totalTime, e);
             return false;
         }
     }
@@ -360,18 +385,43 @@ public class WlanController implements Serializable {
      * @return True if successful on all controllers, false otherwise
      */
     public boolean purgeAllControllerBlacklists() {
-        logger.info("Purging blacklists on all Aruba controllers");
+        long startTime = System.currentTimeMillis();
+        String operationId = "PURGE_ALL_" + System.currentTimeMillis();
+        
+        logger.info("=== PURGE ALL CONTROLLERS START === Operation: {} | Controllers: {}", 
+            operationId, ARUBA_CONTROLLER_IPS.length);
         
         boolean allSuccessful = true;
+        int successCount = 0;
+        int failureCount = 0;
         
         for (String controllerIp : ARUBA_CONTROLLER_IPS) {
+            logger.info("Purging controller {} | Operation: {} | Progress: {}/{}", 
+                controllerIp, operationId, successCount + failureCount + 1, ARUBA_CONTROLLER_IPS.length);
+            
             boolean success = purgeControllerBlacklist(controllerIp);
-            if (!success) {
+            if (success) {
+                successCount++;
+                logger.info("Controller purge SUCCESS | Operation: {} | Controller: {} | Success count: {}", 
+                    operationId, controllerIp, successCount);
+            } else {
+                failureCount++;
                 allSuccessful = false;
+                logger.error("Controller purge FAILED | Operation: {} | Controller: {} | Failure count: {}", 
+                    operationId, controllerIp, failureCount);
             }
         }
         
-        logger.info("Finished purging all Aruba controller blacklists, overall success: {}", allSuccessful);
+        long totalTime = System.currentTimeMillis() - startTime;
+        
+        if (allSuccessful) {
+            logger.info("=== PURGE ALL CONTROLLERS SUCCESS === Operation: {} | Success: {}/{} | Total time: {}ms", 
+                operationId, successCount, ARUBA_CONTROLLER_IPS.length, totalTime);
+        } else {
+            logger.error("=== PURGE ALL CONTROLLERS PARTIAL FAILURE === Operation: {} | Success: {} | Failures: {} | Total: {} | Total time: {}ms", 
+                operationId, successCount, failureCount, ARUBA_CONTROLLER_IPS.length, totalTime);
+        }
+        
         return allSuccessful;
     }
 
@@ -392,49 +442,125 @@ public class WlanController implements Serializable {
      */
     public Map<String, String> removeSpecificMacFromBlacklist(String targetMac) {
         Map<String, String> result = new HashMap<>();
-        logger.info("Processing removal request for MAC: {}", targetMac);
+        long startTime = System.currentTimeMillis();
+        String operationId = "MAC_REMOVAL_" + System.currentTimeMillis();
+        
+        logger.info("=== MAC REMOVAL PROCESS START === Operation: {} | Target MAC: '{}'", operationId, targetMac);
         
         try {
             // Step 1: Check if MAC exists in database and update status
+            logger.info("STEP 1: Checking MAC existence and marking for removal | Operation: {} | MAC: '{}'", operationId, targetMac);
+            long step1Start = System.currentTimeMillis();
+            
             boolean macExists = wlanUserDataDao.markMacForRemoval(targetMac);
+            long step1Time = System.currentTimeMillis() - step1Start;
             
             if (!macExists) {
+                logger.warn("STEP 1 FAILED: MAC not found in database | Operation: {} | MAC: '{}' | Time: {}ms", 
+                    operationId, targetMac, step1Time);
                 result.put("not_found", "MAC address not found in database");
                 return result;
             }
             
+            logger.info("STEP 1 SUCCESS: MAC marked for removal | Operation: {} | MAC: '{}' | Time: {}ms", 
+                operationId, targetMac, step1Time);
+            
             // Step 2: Get list of MACs that should remain in blacklist
+            logger.info("STEP 2: Retrieving MACs to keep in blacklist | Operation: {}", operationId);
+            long step2Start = System.currentTimeMillis();
+            
             List<String> macsToKeep = wlanUserDataDao.getMacAddressesToKeepInBlacklist();
-            logger.info("Found {} MAC addresses to keep in blacklist after removal", macsToKeep.size());
+            long step2Time = System.currentTimeMillis() - step2Start;
+            
+            logger.info("STEP 2 SUCCESS: Found {} MAC addresses to keep in blacklist | Operation: {} | Time: {}ms", 
+                macsToKeep.size(), operationId, step2Time);
+            
+            if (logger.isDebugEnabled()) {
+                logger.debug("MACs to keep in blacklist | Operation: {} | MACs: {}", operationId, macsToKeep);
+            }
             
             // Step 3: Purge blacklist on all controllers
+            logger.info("STEP 3: Purging blacklists on all controllers | Operation: {} | Controllers: {}", 
+                operationId, ARUBA_CONTROLLER_IPS.length);
+            long step3Start = System.currentTimeMillis();
+            
             boolean purgeSuccess = purgeAllControllerBlacklists();
+            long step3Time = System.currentTimeMillis() - step3Start;
+            
             if (!purgeSuccess) {
+                logger.error("STEP 3 FAILED: Failed to purge blacklists on some controllers | Operation: {} | Time: {}ms", 
+                    operationId, step3Time);
                 result.put("error", "Failed to purge blacklists on some controllers");
                 return result;
             }
             
+            logger.info("STEP 3 SUCCESS: All controller blacklists purged | Operation: {} | Time: {}ms", 
+                operationId, step3Time);
+            
             // Step 4: Re-add all MACs except the target one
+            logger.info("STEP 4: Re-adding MACs to blacklist | Operation: {} | MACs to add: {} | Controllers: {}", 
+                operationId, macsToKeep.size(), ARUBA_CONTROLLER_IPS.length);
+            long step4Start = System.currentTimeMillis();
+            
             boolean addSuccess = true;
+            int totalAddAttempts = 0;
+            int successfulAdds = 0;
+            
             for (String controllerIp : ARUBA_CONTROLLER_IPS) {
+                logger.info("Adding MACs to controller {} | Operation: {} | MACs to add: {}", 
+                    controllerIp, operationId, macsToKeep.size());
+                
                 for (String macToKeep : macsToKeep) {
+                    totalAddAttempts++;
                     boolean addResult = arubaApiService.addMacToBlacklist(macToKeep, controllerIp);
-                    if (!addResult) {
+                    
+                    if (addResult) {
+                        successfulAdds++;
+                        logger.debug("Successfully added MAC {} to controller {} | Operation: {}", 
+                            macToKeep, controllerIp, operationId);
+                    } else {
                         addSuccess = false;
-                        logger.error("Failed to re-add MAC {} to controller {}", macToKeep, controllerIp);
+                        logger.error("Failed to re-add MAC {} to controller {} | Operation: {}", 
+                            macToKeep, controllerIp, operationId);
                     }
                 }
+                
+                logger.info("Completed adding MACs to controller {} | Operation: {} | Success rate: {}/{}", 
+                    controllerIp, operationId, successfulAdds, totalAddAttempts);
             }
             
+            long step4Time = System.currentTimeMillis() - step4Start;
+            logger.info("STEP 4 COMPLETED: MAC re-addition finished | Operation: {} | Success rate: {}/{} | Time: {}ms", 
+                operationId, successfulAdds, totalAddAttempts, step4Time);
+            
             // Step 5: Update database with final status
+            logger.info("STEP 5: Updating database with final status | Operation: {} | MAC: '{}'", operationId, targetMac);
+            long step5Start = System.currentTimeMillis();
+            
             String finalStatus = addSuccess ? "success" : "partial_failure";
-            wlanUserDataDao.updateMacRemovalStatus(targetMac, true, finalStatus);
+            boolean updateSuccess = wlanUserDataDao.updateMacRemovalStatus(targetMac, true, finalStatus);
+            long step5Time = System.currentTimeMillis() - step5Start;
+            
+            if (updateSuccess) {
+                logger.info("STEP 5 SUCCESS: Database updated with final status | Operation: {} | MAC: '{}' | Status: '{}' | Time: {}ms", 
+                    operationId, targetMac, finalStatus, step5Time);
+            } else {
+                logger.warn("STEP 5 WARNING: Database update failed | Operation: {} | MAC: '{}' | Status: '{}' | Time: {}ms", 
+                    operationId, targetMac, finalStatus, step5Time);
+            }
             
             result.put("success", "MAC removal processed successfully");
+            
+            long totalTime = System.currentTimeMillis() - startTime;
+            logger.info("=== MAC REMOVAL PROCESS SUCCESS === Operation: {} | MAC: '{}' | Total time: {}ms | Success rate: {}/{}", 
+                operationId, targetMac, totalTime, successfulAdds, totalAddAttempts);
+            
             return result;
             
         } catch (Exception e) {
-            logger.error("Error removing MAC {} from blacklist: {}", targetMac, e.getMessage(), e);
+            long totalTime = System.currentTimeMillis() - startTime;
+            logger.error("=== MAC REMOVAL PROCESS EXCEPTION === Operation: {} | MAC: '{}' | Exception: '{}' | Total time: {}ms", 
+                operationId, targetMac, e.getMessage(), totalTime, e);
             result.put("error", e.getMessage());
             return result;
         }

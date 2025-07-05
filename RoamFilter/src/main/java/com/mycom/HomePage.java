@@ -28,6 +28,7 @@ import org.wicketstuff.annotation.mount.MountPath;
 import org.json.JSONObject;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.ajax.markup.html.AjaxLink;
+import org.apache.wicket.ajax.markup.html.form.AjaxButton;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.feedback.FeedbackMessage;
 import org.apache.wicket.markup.html.panel.FeedbackPanel;
@@ -48,7 +49,7 @@ public class HomePage extends BasePage {
     private transient WlanController wlanController;
     private FeedbackPanel feedbackPanel;
     private TextField<String> cleanMacInput;
-    private AjaxLink<Void> removeMacButton;
+    private AjaxButton removeMacButton;
 
 	public HomePage(final PageParameters parameters) {
     super(parameters);
@@ -309,16 +310,20 @@ public class HomePage extends BasePage {
     dataForm.add(cleanMacInput);
 
     // Add "Remove MAC" button
-    removeMacButton = new AjaxLink<Void>("removeMacButton") {
+    removeMacButton = new AjaxButton("removeMacButton") {
         private static final long serialVersionUID = 1L;
 
         @Override
-        public void onClick(AjaxRequestTarget target) {
+        protected void onSubmit(AjaxRequestTarget target) {
+            long startTime = System.currentTimeMillis();
             String macAddress = cleanMacInput.getModelObject();
-            logger.info("Remove MAC button clicked with input: {}", macAddress);
+            String sessionId = getSession().getId();
+            
+            logger.info("=== MAC REMOVAL REQUEST START === Session: {} | Input: '{}'", sessionId, macAddress);
             
             // Validate input
             if (StringUtils.isBlank(macAddress)) {
+                logger.warn("MAC removal validation failed - empty input | Session: {}", sessionId);
                 error("Please enter a MAC address to remove");
                 target.add(feedbackPanel);
                 return;
@@ -326,30 +331,50 @@ public class HomePage extends BasePage {
             
             // Validate MAC address format
             if (!isValidMacAddress(macAddress)) {
+                logger.warn("MAC removal validation failed - invalid format | Session: {} | Input: '{}'", sessionId, macAddress);
                 error("Invalid MAC address format. Please use format: XX:XX:XX:XX:XX:XX");
                 target.add(feedbackPanel);
                 return;
             }
             
+            String normalizedMac = macAddress.toUpperCase();
+            logger.info("MAC removal validation passed | Session: {} | Normalized MAC: '{}'", sessionId, normalizedMac);
+            
             try {
+                logger.info("Initiating MAC removal process | Session: {} | Target MAC: '{}'", sessionId, normalizedMac);
+                
                 // Process MAC removal request
-                Map<String, String> result = getWlanController().removeSpecificMacFromBlacklist(macAddress.toUpperCase());
+                Map<String, String> result = getWlanController().removeSpecificMacFromBlacklist(normalizedMac);
+                
+                long processingTime = System.currentTimeMillis() - startTime;
                 
                 if (result.containsKey("success")) {
+                    logger.info("MAC removal SUCCESS | Session: {} | MAC: '{}' | Processing time: {}ms", 
+                        sessionId, normalizedMac, processingTime);
                     info("Successfully processed removal request for MAC: " + macAddress);
                     cleanMacInput.setModelObject(""); // Clear input
                 } else if (result.containsKey("not_found")) {
+                    logger.warn("MAC removal FAILED - not found in database | Session: {} | MAC: '{}' | Processing time: {}ms", 
+                        sessionId, normalizedMac, processingTime);
                     warn("MAC address " + macAddress + " not found in database");
                 } else if (result.containsKey("error")) {
+                    logger.error("MAC removal FAILED - error occurred | Session: {} | MAC: '{}' | Error: '{}' | Processing time: {}ms", 
+                        sessionId, normalizedMac, result.get("error"), processingTime);
                     error("Failed to process removal request: " + result.get("error"));
+                } else {
+                    logger.error("MAC removal FAILED - unexpected result | Session: {} | MAC: '{}' | Result: {} | Processing time: {}ms", 
+                        sessionId, normalizedMac, result, processingTime);
+                    error("Unexpected result from removal request");
                 }
                 
-                // Refresh data to show updated statuses
-                // Trigger data reload logic here...
+                logger.info("=== MAC REMOVAL REQUEST END === Session: {} | MAC: '{}' | Total time: {}ms", 
+                    sessionId, normalizedMac, processingTime);
                 
             } catch (Exception e) {
+                long processingTime = System.currentTimeMillis() - startTime;
+                logger.error("MAC removal EXCEPTION | Session: {} | MAC: '{}' | Exception: '{}' | Processing time: {}ms", 
+                    sessionId, normalizedMac, e.getMessage(), processingTime, e);
                 error("Error processing MAC removal: " + e.getMessage());
-                logger.error("Error processing MAC removal for {}: {}", macAddress, e.getMessage(), e);
             }
             
             target.add(feedbackPanel);
