@@ -11,6 +11,7 @@ import com.mycom.process.wlanUserData;
 import com.mycom.services.wlanUserDataHandler;
 import com.mycom.controllers.WlanController;
 import com.mycom.dao.WlanUserDataDao;
+import com.mycom.jobs.AutoUpdateJob;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -382,6 +383,9 @@ public class HomePage extends BasePage {
         }
     };
     dataForm.add(removeMacButton);
+
+    // Add AutoUpdateJob status and controls
+    addAutoUpdateJobControls(dataForm);
 
     add(webMarkupContainer.setEscapeModelStrings(false));
 
@@ -786,6 +790,121 @@ public class HomePage extends BasePage {
         if (macAddress == null) return false;
         String pattern = "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$";
         return macAddress.matches(pattern);
+    }
+
+    /**
+     * Adds AutoUpdateJob status display and control buttons to the form
+     */
+    private void addAutoUpdateJobControls(StatelessForm<RoamDataModel> dataForm) {
+        try {
+            // Get the AutoUpdateJob instance from the WicketApplication
+            WicketApplication app = (WicketApplication) getApplication();
+            AutoUpdateJob autoUpdateJob = app.getAutoUpdateJob();
+            
+            // Add status label
+            Label autoUpdateStatus = new Label("autoUpdateStatus", () -> {
+                if (autoUpdateJob == null) {
+                    return "AutoUpdate Service: Status unavailable";
+                }
+
+                String status;
+                if (autoUpdateJob.isExecuting()) {
+                    status = "EXECUTING NOW";
+                } else if (autoUpdateJob.isRunning()) {
+                    status = "RUNNING (Scheduled)";
+                } else {
+                    status = "STOPPED";
+                }
+                return "AutoUpdate Service: " + status + " (every " + autoUpdateJob.getUpdateIntervalHours() + " hour(s))";
+            });
+            autoUpdateStatus.setOutputMarkupId(true);
+            dataForm.add(autoUpdateStatus);
+            
+            // Add manual execution button
+            AjaxLink<Void> executeNowButton = new AjaxLink<Void>("executeNowButton") {
+                private static final long serialVersionUID = 1L;
+
+                @Override
+                public void onClick(AjaxRequestTarget target) {
+                    logger.info("Manual AutoUpdate execution requested via web interface");
+                    
+                    try {
+                        if (autoUpdateJob != null) {
+                            autoUpdateJob.executeNow();
+                            info("Manual AutoUpdate job executed successfully. Check logs for details.");
+                        } else {
+                            warn("AutoUpdate service is not available");
+                        }
+                    } catch (Exception e) {
+                        error("Failed to execute manual AutoUpdate: " + e.getMessage());
+                        logger.error("Error in manual AutoUpdate execution: {}", e.getMessage(), e);
+                    }
+                    
+                    target.add(feedbackPanel);
+                    target.add(autoUpdateStatus); // Refresh status
+                }
+            };
+            dataForm.add(executeNowButton);
+            
+            // Add service restart button (stop and start)
+            AjaxLink<Void> restartServiceButton = new AjaxLink<Void>("restartServiceButton") {
+                private static final long serialVersionUID = 1L;
+
+                @Override
+                public void onClick(AjaxRequestTarget target) {
+                    logger.info("AutoUpdate service restart requested via web interface");
+                    
+                    try {
+                        if (autoUpdateJob != null) {
+                            // Stop the service
+                            autoUpdateJob.stopService();
+                            
+                            // Wait a moment
+                            Thread.sleep(1000);
+                            
+                            // Start the service again
+                            autoUpdateJob.startService();
+                            
+                            info("AutoUpdate service restarted successfully");
+                            logger.info("AutoUpdate service restarted successfully via web interface");
+                        } else {
+                            warn("AutoUpdate service is not available");
+                        }
+                    } catch (Exception e) {
+                        error("Failed to restart AutoUpdate service: " + e.getMessage());
+                        logger.error("Error restarting AutoUpdate service: {}", e.getMessage(), e);
+                    }
+                    
+                    target.add(feedbackPanel);
+                    target.add(autoUpdateStatus); // Refresh status
+                }
+            };
+            dataForm.add(restartServiceButton);
+            
+            logger.info("AutoUpdateJob controls added to HomePage");
+            
+        } catch (Exception e) {
+            logger.error("Failed to add AutoUpdateJob controls: {}", e.getMessage(), e);
+            
+            // Add fallback labels if there's an error
+            dataForm.add(new Label("autoUpdateStatus", "AutoUpdate Service: Status unavailable"));
+            dataForm.add(new AjaxLink<Void>("executeNowButton") {
+                private static final long serialVersionUID = 1L;
+                @Override
+                public void onClick(AjaxRequestTarget target) {
+                    error("AutoUpdate controls are not available");
+                    target.add(feedbackPanel);
+                }
+            });
+            dataForm.add(new AjaxLink<Void>("restartServiceButton") {
+                private static final long serialVersionUID = 1L;
+                @Override
+                public void onClick(AjaxRequestTarget target) {
+                    error("AutoUpdate controls are not available");
+                    target.add(feedbackPanel);
+                }
+            });
+        }
     }
 
 }

@@ -45,6 +45,14 @@ public class WlanController implements Serializable {
         logger.info("WlanController initialized.");
     }
 
+    public WlanController(WlanUserDataDao wlanUserDataDao) {
+        this.wlanUserDataDao = wlanUserDataDao;
+        this.arubaApiService = new ArubaApiService();
+        this.scheduler = Executors.newScheduledThreadPool(1);
+        
+        logger.info("WlanController initialized with a pre-configured WlanUserDataDao.");
+    }
+
     private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
         // Reinitialize the transient scheduler when the object is deserialized
