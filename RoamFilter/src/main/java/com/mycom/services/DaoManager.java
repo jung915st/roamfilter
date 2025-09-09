@@ -242,12 +242,12 @@ public class DaoManager {
         ResultSet result = null;
         String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(CURRENT_DATE()) AND MONTH(s_dt) = MONTH(CURRENT_DATE()) ORDER BY s_dt DESC";
         logger.info("sql: " + sql);
-        String sql2 = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH)) AND MONTH(s_dt) = MONTH(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH)) ORDER BY s_dt DESC";
+        String sql2 = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(DATE_SUB(CURRENT_DATE(), INTERVAL 2 MONTH)) AND MONTH(s_dt) = MONTH(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH)) ORDER BY s_dt DESC";
         logger.info("sql2: " + sql2);
         try {
             open();
             // Do something with the connection
-            pstmt = getConnection().prepareStatement(sql);
+            pstmt = getConnection().prepareStatement(sql2);
             result = pstmt.executeQuery();
             while (result.next()) {
                 RoamDataModel rdh = new RoamDataModel();
