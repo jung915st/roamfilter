@@ -95,31 +95,29 @@ public class EmailService {
             return false;
         }
 
-        if (wlanUser == null || StringUtils.isBlank(wlanUser.getSrcUser())) {
-            logger.error("Cannot determine recipient: wlanUser data is null or missing srcUser.");
-            return false;
-        }
-
-        String recipientAddress = "root@localhost";
-        boolean useTcDomain = false;
-
-        // Check for truename in srcUserInfo
-        if (!StringUtils.isBlank(wlanUser.getSrcUserInfo())) {
+        String recipientAddress;
+        if (wlanUser != null && !StringUtils.isBlank(wlanUser.getSrcUser()) && !StringUtils.isBlank(wlanUser.getSrcUserInfo())) {
             try {
                 JSONObject srcInfo = new JSONObject(wlanUser.getSrcUserInfo());
                 String truename = srcInfo.optString("truename", "").trim();
                 if (!truename.isEmpty()) {
                     recipientAddress = wlanUser.getSrcUser() + "@tc.edu.tw";
-                    useTcDomain = true;
                     logger.info("Found truename for user {}, setting recipient to {}", wlanUser.getSrcUser(), recipientAddress);
+                } else {
+                    recipientAddress = "nc.net@tc.edu.tw";
+                    logger.info("No truename found for user {}. Sending email to default: {}", wlanUser.getSrcUser(), recipientAddress);
                 }
             } catch (Exception e) {
-                logger.warn("Failed to parse srcUserInfo JSON for user {}: {}. Using fallback recipient.", wlanUser.getSrcUser(), e.getMessage());
+                recipientAddress = "nc.net@tc.edu.tw";
+                logger.warn("Failed to parse srcUserInfo JSON for user {}: {}. Sending email to default: {}", wlanUser.getSrcUser(), e.getMessage(), recipientAddress);
             }
-        }
-
-        if (!useTcDomain) {
-             logger.info("No truename found for user {} (or userInfo missing/invalid). Sending email to default: {}", wlanUser.getSrcUser(), recipientAddress);
+        } else {
+            recipientAddress = "nc.net@tc.edu.tw";
+            if (wlanUser == null || StringUtils.isBlank(wlanUser.getSrcUser())) {
+                logger.warn("Cannot determine user-specific recipient because wlanUser data is null or missing srcUser. Sending email to default: {}", recipientAddress);
+            } else {
+                logger.info("No user info available for user {}. Sending email to default: {}", wlanUser.getSrcUser(), recipientAddress);
+            }
         }
 
         String subject = "WLAN Incident Report for User: " + wlanUser.getSrcUser();

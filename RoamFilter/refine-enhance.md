@@ -24,11 +24,18 @@ This is a Java web application using the Apache Wicket framework. Here's a break
            * Add to Blacklist: Add the identified MAC addresses to the Aruba controllers' blacklists.
            * Purge Blacklist: Clear all entries from the Aruba blacklists.
            * Remove MAC: Manually remove a specific MAC address from the blacklist.
+           * Send Email: Manually send a notification email for a specific user.
    * Automated Updates (`AutoUpdateJob.java`):
        * A background job runs periodically (hourly) to automatically:
            1. Fetch the latest netflow data.
            2. Update the Aruba blacklists with any new violators.
        * The web UI provides controls to see the status of this job, execute it manually, and restart it.
+   * Email Notifications:
+       * The application can send email notifications for users who are flagged.
+       * The `EmailService.java` handles the email sending logic.
+       * If a user has a `truename` in their user information, the email is sent to `[username]@tc.edu.tw`.
+       * Otherwise, the email is sent to a default address `nc.net@tc.edu.tw`.
+       * The `HomePage` provides a button for each user to manually trigger an email notification.
 
   Technical Details
 
@@ -39,7 +46,7 @@ This is a Java web application using the Apache Wicket framework. Here's a break
        * httpclient5: For making HTTP requests to the Netflow and Aruba APIs.
        * opencsv, commons-csv: For parsing CSV data.
        * jackson-databind, org.json: For handling JSON data.
-       * jakarta.mail: For sending email notifications (currently disabled).
+       * jakarta.mail: For sending email notifications.
        * jetty: For running the application in a test environment.
 
 Suggestions for Refinement

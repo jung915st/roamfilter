@@ -6,10 +6,6 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,14 +29,11 @@ public class WlanController implements Serializable {
         "120.109.255.241",
         "120.109.255.242"
     };
-    
-    private transient ScheduledExecutorService scheduler;
 
     public WlanController() {
         // Initialize the DAO using the standard properties file
         this.wlanUserDataDao = new WlanUserDataDao("db.properties");
         this.arubaApiService = new ArubaApiService();
-        this.scheduler = Executors.newScheduledThreadPool(1);
         
         logger.info("WlanController initialized.");
     }
@@ -48,16 +41,14 @@ public class WlanController implements Serializable {
     public WlanController(WlanUserDataDao wlanUserDataDao) {
         this.wlanUserDataDao = wlanUserDataDao;
         this.arubaApiService = new ArubaApiService();
-        this.scheduler = Executors.newScheduledThreadPool(1);
         
         logger.info("WlanController initialized with a pre-configured WlanUserDataDao.");
     }
 
     private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
-        // Reinitialize the transient scheduler when the object is deserialized
-        this.scheduler = Executors.newScheduledThreadPool(1);
-        logger.info("WlanController scheduler reinitialized after deserialization");
+        // The transient scheduler field is removed, so no reinitialization is needed.
+        logger.info("WlanController deserialized.");
     }
 
     /**
@@ -247,48 +238,7 @@ public class WlanController implements Serializable {
         }
     }
     
-    /**
-     * Starts the scheduler to update the Aruba blacklists hourly.
-     */
-    public void startHourlyBlacklistUpdates() {
-        logger.info("Starting hourly Aruba blacklist update scheduler");
-        
-        // Ensure scheduler is initialized
-        if (scheduler == null) {
-            logger.info("Scheduler was null, initializing new scheduler");
-            this.scheduler = Executors.newScheduledThreadPool(1);
-        }
-        
-        scheduler.scheduleAtFixedRate(() -> {
-            try {
-                logger.info("Running scheduled Aruba blacklist update");
-                updateArubaBlacklists();
-            } catch (Exception e) {
-                logger.error("Error in scheduled Aruba blacklist update: {}", e.getMessage(), e);
-            }
-        }, 0, 1, TimeUnit.HOURS);
-    }
-    
-    /**
-     * Stops the hourly blacklist update scheduler.
-     */
-    public void stopHourlyBlacklistUpdates() {
-        logger.info("Stopping hourly Aruba blacklist update scheduler");
-        
-        if (scheduler != null) {
-            scheduler.shutdown();
-            try {
-                if (!scheduler.awaitTermination(60, TimeUnit.SECONDS)) {
-                    scheduler.shutdownNow();
-                }
-            } catch (InterruptedException e) {
-                scheduler.shutdownNow();
-                Thread.currentThread().interrupt();
-            }
-        } else {
-            logger.warn("Cannot stop scheduler: scheduler is null");
-        }
-    }
+
 
     /**
      * Example method placeholder for future integration with HP Aruba API.

@@ -35,7 +35,7 @@ import org.apache.wicket.feedback.FeedbackMessage;
 import org.apache.wicket.markup.html.panel.FeedbackPanel;
 import org.apache.wicket.markup.html.form.TextField;
 import org.apache.wicket.AttributeModifier;
-// import com.mycom.services.EmailService; // Disabled: Email functionality temporarily removed
+import com.mycom.services.EmailService;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import org.apache.commons.lang3.StringUtils;
@@ -389,52 +389,7 @@ public class HomePage extends BasePage {
 
     add(webMarkupContainer.setEscapeModelStrings(false));
 
-    /* 
-    // Email notifications are completely optional and should never crash the page
-    // DISABLED: Email functionality temporarily disabled
-    try {
-      logger.info("Checking for email notifications availability");
-      if (wlanUserDataList != null && !wlanUserDataList.isEmpty()) {
-        try {
-          // Try to load Jakarta Mail classes as a test
-          Class.forName("jakarta.mail.Session");
-          Class.forName("jakarta.mail.Transport");
-            
-          // If we got here, try to initialize the EmailService
-          EmailService emailService = new EmailService("emailConfig.properties");
-          logger.info("Email service created, sending notifications if configured");
-            
-          for (wlanUserData user : wlanUserDataList) {
-            try {
-              boolean sent = emailService.sendEmail(user);
-              if (sent) {
-                logger.info("Notification sent for user: {}", user.getSrcUser());
-              } else {
-                logger.warn("Failed to send notification for user: {}", user.getSrcUser());
-              }
-            } catch (Throwable ex) {
-              // Catch absolutely any exception/error to avoid crashing the page
-              logger.error("Error during notification: {}", ex.getMessage());
-            }
-          }
-        } catch (ClassNotFoundException | NoClassDefFoundError e) {
-          // This is expected if Jakarta Mail is not available, so just log at info level
-          logger.info("Email functionality not available - Jakarta Mail classes not found");
-        } catch (Throwable ex) {
-          // Any other error is unexpected but still shouldn't crash the page
-          logger.error("Unexpected error in email system: {}", ex.getMessage());
-        }
-      } else {
-        logger.info("No user data to send notifications for");
-      }
-    } catch (Throwable t) {
-      // Absolutely ensure no exception propagates from here
-      logger.error("Critical error in notification system: {}", t.getMessage());
-    }
-    */
 
-    // Log that email functionality is disabled
-    logger.info("Email functionality is temporarily disabled");
 
     // Initialize WlanController for blacklist operations
     try {
@@ -519,7 +474,7 @@ public class HomePage extends BasePage {
 		};
 	}
 	//wlan-user-data
-	private static ListView<wlanUserData> wlanlistview(String markupid, List<wlanUserData> data) {
+	private ListView<wlanUserData> wlanlistview(String markupid, List<wlanUserData> data) {
 		logger.debug("Creating wlanlistview with {} records", data.size());
 		return new ListView<wlanUserData>(markupid, data) {
 			@Override
@@ -691,6 +646,32 @@ public class HomePage extends BasePage {
 				listItem.add(macAddress); // Add the MAC address label
 				listItem.add(macStatus);  // Add the MAC status label
 				listItem.add(event);
+
+                AjaxLink<Void> sendEmailButton = new AjaxLink<Void>("sendEmailButton") {
+                    private static final long serialVersionUID = 1L;
+                    @Override
+                    public void onClick(AjaxRequestTarget target) {
+                        try {
+                            EmailService emailService = new EmailService("email.properties");
+                            if (emailService.isReady()) {
+                                boolean success = emailService.sendEmail(model);
+                                if (success) {
+                                    info("Email for user " + model.getSrcUser() + " sent successfully.");
+                                } else {
+                                    error("Failed to send email for user " + model.getSrcUser() + ".");
+                                }
+                            } else {
+                                error("Email service is not configured. Please check email.properties.");
+                            }
+                        } catch (Exception e) {
+                            logger.error("Error sending email", e);
+                            error("An unexpected error occurred while sending the email.");
+                        }
+                        target.add(feedbackPanel);
+                    }
+                };
+                listItem.add(sendEmailButton);
+                sendEmailButton.setVisible(StringUtils.isNotBlank(model.getSrcUser()));
 			}
 		};
 	}

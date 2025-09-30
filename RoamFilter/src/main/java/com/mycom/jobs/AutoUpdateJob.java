@@ -1,6 +1,8 @@
 package com.mycom.jobs;
 
 import com.mycom.process.DataHandler;
+import com.mycom.process.CsvModel;
+import java.util.List;
 import com.mycom.controllers.WlanController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -209,10 +211,14 @@ public class AutoUpdateJob implements Serializable {
             long step1Start = System.currentTimeMillis();
             
             DataHandler dataHandler = new DataHandler();
-            dataHandler.getCsvData();
+            List<CsvModel> csvData = dataHandler.getCsvData();
             
             long step1Time = System.currentTimeMillis() - step1Start;
-            logger.info("STEP 1 COMPLETED: Latest data fetched | Job ID: {} | Time: {}ms", jobId, step1Time);
+            if (csvData != null) {
+                logger.info("STEP 1 COMPLETED: Fetched {} records | Job ID: {} | Time: {}ms", csvData.size(), jobId, step1Time);
+            } else {
+                logger.warn("STEP 1 COMPLETED: Fetched null data | Job ID: {} | Time: {}ms", jobId, step1Time);
+            }
             
             // Step 2: Update the Aruba blacklists
             logger.info("STEP 2: Updating Aruba blacklists | Job ID: {}", jobId);
