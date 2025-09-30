@@ -102,7 +102,7 @@ public class ApiRequestHandler {
         StringBuilder response = new StringBuilder();
         String responseLine;
         while ((responseLine = br.readLine()) != null) {
-          response.append(responseLine).append("\n");
+          response.append(responseLine).append("/n");
         }
         return response.toString();
       }
@@ -114,12 +114,17 @@ public class ApiRequestHandler {
         while ((responseLine = br.readLine()) != null) {
           errorResponse.append(responseLine.trim());
         }
-        String errorMsg = "API Error";
-        try {
-          JSONObject errorJson = new JSONObject(errorResponse.toString());
-          errorMsg = errorJson.optString("msg", "Unknown error occurred");
-        } catch (Exception e) {
-          errorMsg = errorResponse.toString();
+        String errorMsg;
+        String errorResponseStr = errorResponse.toString();
+        if (errorResponseStr.isEmpty()) {
+            errorMsg = "Server returned an empty error response";
+        } else {
+            try {
+                JSONObject errorJson = new JSONObject(errorResponseStr);
+                errorMsg = errorJson.optString("msg", errorResponseStr);
+            } catch (org.json.JSONException e) {
+                errorMsg = errorResponseStr;
+            }
         }
         throw new Exception(String.format("API Error (HTTP %d): %s", responseCode, errorMsg));
       }
@@ -255,7 +260,7 @@ public class ApiRequestHandler {
             }
         }
       } catch (Exception e) {
-        logger.error("Error processing netflow record: {}", e.getMessage(), e);
+        logger.error("Error processing ncloud record for IP {}: {}", netflow.getIp_addr(), e.getMessage());
       }
     }
 

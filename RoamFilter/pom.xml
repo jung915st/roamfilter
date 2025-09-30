@@ -25,7 +25,7 @@
 	<groupId>com.mycom</groupId>
 	<artifactId>RoamFilter</artifactId>
 	<packaging>war</packaging>
-	<version>0.4.1.4</version>
+	<version>0.4.1.5</version>
 
 	<build>
 		<resources>
