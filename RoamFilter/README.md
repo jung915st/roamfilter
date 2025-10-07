@@ -53,7 +53,7 @@ direction=outgoing","","attack=Malware.Sinkhole","eventtime=1736820119752730252"
 attackid=46581","craction=8192","","","policytype=policy","","","","
 ref=http://www.fortinet.com/ids/VID46581","crscore=30","","","","1","3000016","","0"
 
-step2 : parse dst_ip as dstip value and remove event keyword, change devip=163.17.38.95(vdom)
+step2 : parse dst_ip as dstip value and remove event keyword, change devip=163.17.38.222(vdom)
 to find src_user and src_ip
 curl --location 'https://ncloud.tc.edu.tw/api/events/search' --header 'Content-Type:
 application/json'

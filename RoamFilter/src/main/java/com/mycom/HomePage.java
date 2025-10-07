@@ -4,6 +4,8 @@ import static com.mycom.DataPage.createListView;
 import com.mycom.process.CsvModel;
 import com.mycom.process.RoamDataModel;
 import com.mycom.process.DataHandler;
+import com.mycom.process.NoDataInfo;
+import com.mycom.process.CsvDataResult;
 import com.mycom.utils.eduoid;
 import com.mycom.utils.utils;
 
@@ -89,10 +91,14 @@ public class HomePage extends BasePage {
 
     // Get CSV data from the API
     DataHandler handler = new DataHandler();
-    List<CsvModel> csvModel = null;
+    List<CsvModel> csvModel;
+    List<NoDataInfo> noDataList;
     try {
       logger.info("Starting CSV data retrieval process");
-      csvModel = handler.getCsvData();
+      CsvDataResult csvResult = handler.getCsvDataWithNoDataInfo();
+      csvModel = csvResult.getCsvData();
+      noDataList = csvResult.getNoDataList();
+      
       if (csvModel == null || csvModel.isEmpty()) {
         logger.error("CSV data is empty");
         csvModel = Collections.emptyList();
@@ -102,17 +108,23 @@ public class HomePage extends BasePage {
         // Log the first few CSV records for debugging
         int recordsToLog = Math.min(csvModel.size(), 5);
         for (int i = 0; i < recordsToLog; i++) {
-          CsvModel record = csvModel.get(i);
+          CsvModel csvRecord = csvModel.get(i);
           logger.info("CSV record {}: src_user={}, src_ip={}, dst_ip={}, time={}, event={}", 
-              i+1, record.getSrc_user(), record.getSrcIp(), record.getDstIp(), 
-              record.getLogTime(), record.getEvent());
+              i+1, csvRecord.getSrc_user(), csvRecord.getSrcIp(), csvRecord.getDstIp(), 
+              csvRecord.getLogTime(), csvRecord.getEvent());
         }
+      }
+      
+      if (noDataList != null && !noDataList.isEmpty()) {
+        logger.warn("Found {} cases with no NCloud data", noDataList.size());
       }
     } catch (Exception e) {
       logger.error("Error getting CSV data", e);
       csvModel = Collections.emptyList();
+      noDataList = Collections.emptyList();
     }
     dataForm.add(csvlistview("csvlist", csvModel));
+    dataForm.add(nodatalistview("nodatalist", noDataList));
 
     // Process WLAN user data
     wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
@@ -165,14 +177,30 @@ public class HomePage extends BasePage {
 
                 // Re-fetch CSV data
                 DataHandler handler = new DataHandler();
-                List<CsvModel> updatedCsvData = handler.getCsvData();
-                 if (updatedCsvData == null || updatedCsvData.isEmpty()) {
-                    logger.warn("Refreshed CSV data is empty");
+                List<CsvModel> updatedCsvData = null;
+                List<NoDataInfo> updatedNoDataList = Collections.emptyList();
+                try {
+                    CsvDataResult csvResult = handler.getCsvDataWithNoDataInfo();
+                    updatedCsvData = csvResult.getCsvData();
+                    updatedNoDataList = csvResult.getNoDataList();
+                    
+                    if (updatedCsvData == null || updatedCsvData.isEmpty()) {
+                        logger.warn("Refreshed CSV data is empty");
+                        updatedCsvData = Collections.emptyList();
+                    } else {
+                        logger.debug("Refreshed CSV Data: {} records", updatedCsvData.size());
+                    }
+                    
+                    if (updatedNoDataList != null && !updatedNoDataList.isEmpty()) {
+                        logger.warn("Found {} cases with no NCloud data on refresh", updatedNoDataList.size());
+                    }
+                } catch (Exception e) {
+                    logger.error("Error refreshing CSV data", e);
                     updatedCsvData = Collections.emptyList();
-                 } else {
-                    logger.debug("Refreshed CSV Data: {} records", updatedCsvData.size());
-                 }
+                    updatedNoDataList = Collections.emptyList();
+                }
                 updateListView("csvlist", updatedCsvData);
+                updateListView("nodatalist", updatedNoDataList);
 
                 // Re-process WLAN User Data
                 wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
@@ -470,6 +498,50 @@ public class HomePage extends BasePage {
 				listItem.add(dst_ip);
 				listItem.add(time);
 				listItem.add(eventLabel);
+			}
+		};
+	}
+	
+	//no-data-list (when NCloud API returns no data)
+	private static ListView<NoDataInfo> nodatalistview(String markupid, List<NoDataInfo> data) {
+		logger.debug("Creating nodatalistview with {} records", data.size());
+		return new ListView<NoDataInfo>(markupid, data) {
+			@Override
+			protected void populateItem(ListItem<NoDataInfo> listItem) {
+				NoDataInfo noData = listItem.getModelObject();
+				
+				// Create message
+				String message = String.format("No NCloud data found for srcip: %s (reason: %s, time: %s - %s)", 
+						noData.getSrcIp(), 
+						noData.getLkReason() != null ? noData.getLkReason() : "N/A",
+						noData.getStartTime() != null ? noData.getStartTime() : "N/A",
+						noData.getEndTime() != null ? noData.getEndTime() : "N/A");
+				
+				Label messageLabel = new Label("noDataMessage", message);
+				listItem.add(messageLabel);
+				
+				// Add existing IPS records list
+				ListView<NoDataInfo.IpsRecord> existingRecordsList = new ListView<NoDataInfo.IpsRecord>(
+						"existingRecords", noData.getExistingRecords()) {
+					@Override
+					protected void populateItem(ListItem<NoDataInfo.IpsRecord> recordItem) {
+						NoDataInfo.IpsRecord record = recordItem.getModelObject();
+						
+						recordItem.add(new Label("existingSrcIp", record.getSrcIp() != null ? record.getSrcIp() : ""));
+						recordItem.add(new Label("existingDstIp", record.getDstIp() != null ? record.getDstIp() : ""));
+						recordItem.add(new Label("existingEvent", record.getEvent() != null ? record.getEvent() : ""));
+						recordItem.add(new Label("existingLogTime", record.getLogTime() != null ? record.getLogTime() : ""));
+						recordItem.add(new Label("existingSrcUser", record.getSrcUser() != null ? record.getSrcUser() : ""));
+					}
+				};
+				
+				listItem.add(existingRecordsList);
+				
+				// Add a label to show when there are no existing records
+				Label noExistingLabel = new Label("noExistingRecords", 
+						noData.hasExistingRecords() ? "" : "No related NCloud data and existing IPS records found.");
+				noExistingLabel.setVisible(!noData.hasExistingRecords());
+				listItem.add(noExistingLabel);
 			}
 		};
 	}

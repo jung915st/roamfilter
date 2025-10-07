@@ -3,6 +3,7 @@ package com.mycom.services;
 import com.mycom.process.CsvModel;
 import com.mycom.process.DataHandler;
 import com.mycom.process.RoamDataModel;
+import com.mycom.process.NoDataInfo;
 import com.mycom.utils.csvParser;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -32,7 +33,7 @@ public class ApiRequestHandler {
   private static final Logger logger = LoggerFactory.getLogger(ApiRequestHandler.class);
   private static final String API_BASE_URL = "https://ncloud.tc.edu.tw/api/events/search";
   private static final String IPS_DEVIP = "163.17.40.32";
-  private static final String VDOM_DEVIP = "163.17.38.95";
+  private static final String VDOM_DEVIP = "163.17.38.222";//updated at 2025/10/07
   private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
   
   static {

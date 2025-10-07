@@ -14,10 +14,12 @@ import com.mycom.services.DaoManager;
 public class DataHandler {
   private static final Logger logger = LoggerFactory.getLogger(DataHandler.class);
   private List<CsvModel> csvData;
+  private List<NoDataInfo> noDataList;
   private ApiRequestHandler requestHandler;
 
   public DataHandler() {
     this.csvData = new ArrayList<>();
+    this.noDataList = new ArrayList<>();
     this.requestHandler = new ApiRequestHandler();
   }
 
@@ -47,17 +49,20 @@ public class DataHandler {
     return dao.CheckData();
   }
 
-  public List<CsvModel> getCsvData() throws Exception {
+  public CsvDataResult getCsvDataWithNoDataInfo() throws Exception {
     DaoManager dao = new DaoManager("db.properties");
     List<RoamDataModel> data = dao.CheckData();
     logger.debug("Processing data entries: {}", data.size());
     
+    CsvDataResult result = new CsvDataResult();
+    
     if (data.isEmpty()) {
       logger.warn("No data found in database");
-      return Collections.emptyList();
+      return result;
     }
 
     List<CsvModel> allCsvData = new ArrayList<>();
+    List<NoDataInfo> noDataInfoList = new ArrayList<>();
     int processedRecords = 0;
     int successfulRecords = 0;
     
@@ -90,7 +95,7 @@ public class DataHandler {
           successfulRecords++;
           logger.info("Successfully retrieved {} CSV records for IP={}", 
               recordData.size(), raw.getIp_addr());
-      } else {
+        } else {
           logger.warn("No CSV data found for IP={}, reason={}, time={}", 
               raw.getIp_addr(), raw.getLk_reason(), stime);
           
@@ -104,7 +109,39 @@ public class DataHandler {
               successfulRecords++;
               logger.info("Successfully retrieved {} CSV records with extended window for IP={}", 
                   extendedData.size(), raw.getIp_addr());
-  }
+            } else {
+              // Both attempts failed - create NoDataInfo and query existing records
+              logger.warn("No NCloud data found for srcip: {} with reason: {}", raw.getIp_addr(), raw.getLk_reason());
+              
+              NoDataInfo noDataInfo = new NoDataInfo(raw.getIp_addr(), raw.getLk_reason(), stime, etimeExtended);
+              
+              // Query existing IPS records from database
+              try {
+                List<RoamDataModel> existingRecords = dao.queryIpsRecordsByIpAndReason(raw.getIp_addr(), raw.getLk_reason());
+                
+                // Convert to NoDataInfo.IpsRecord format
+                for (RoamDataModel existing : existingRecords) {
+                  NoDataInfo.IpsRecord ipsRecord = new NoDataInfo.IpsRecord();
+                  ipsRecord.setSrcIp(existing.getIp_addr());
+                  // Extract destination IP from log if available
+                  if (existing.getLog() != null && !existing.getLog().isEmpty()) {
+                    String logEntry = existing.getLog().get(0);
+                    ipsRecord.setDstIp(extractDstIpFromLog(logEntry));
+                  }
+                  ipsRecord.setEvent(existing.getLk_reason());
+                  ipsRecord.setLogTime(existing.getS_dt());
+                  ipsRecord.setSrcUser(existing.getWlan_user());
+                  
+                  noDataInfo.addExistingRecord(ipsRecord);
+                }
+                
+                logger.info("Found {} existing IPS records for IP: {}", existingRecords.size(), raw.getIp_addr());
+              } catch (Exception e) {
+                logger.error("Error querying existing IPS records: {}", e.getMessage());
+              }
+              
+              noDataInfoList.add(noDataInfo);
+            }
           }
         }
       } catch (Exception e) {
@@ -112,11 +149,44 @@ public class DataHandler {
       }
     }
     
-    logger.info("CSV data processing complete: {} records processed, {} successful, {} CSV records retrieved", 
-        processedRecords, successfulRecords, allCsvData.size());
+    logger.info("CSV data processing complete: {} records processed, {} successful, {} CSV records retrieved, {} no-data cases", 
+        processedRecords, successfulRecords, allCsvData.size(), noDataInfoList.size());
+    
+    result.setCsvData(allCsvData);
+    result.setNoDataList(noDataInfoList);
     
     this.csvData = allCsvData;
-    return allCsvData;
+    this.noDataList = noDataInfoList;
+    
+    return result;
+  }
+  
+  public List<CsvModel> getCsvData() throws Exception {
+    CsvDataResult result = getCsvDataWithNoDataInfo();
+    return result.getCsvData();
+  }
+  
+  public List<NoDataInfo> getNoDataList() {
+    return this.noDataList;
+  }
+  
+  /**
+   * Helper method to extract destination IP from log string
+   */
+  private String extractDstIpFromLog(String log) {
+    if (StringUtils.isEmpty(log)) {
+      return "";
+    }
+    
+    // Try to extract IP pattern from log
+    // Pattern: dstip=X.X.X.X or similar
+    String[] parts = log.split("dstip=");
+    if (parts.length > 1) {
+      String ipPart = parts[1].split("[,\\s]")[0];
+      return ipPart;
+    }
+    
+    return "";
   }
 
   public List<CsvModel> getApiData() throws Exception {

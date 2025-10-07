@@ -235,19 +235,23 @@ public class DaoManager {
         return rdhList;
     }
 //check the data from the current month
-//sql2 is the sql for the previous month
+//sql2 is the sql for 8 months ago
     public List<RoamDataModel> CheckData() {
         List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
         String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(CURRENT_DATE()) AND MONTH(s_dt) = MONTH(CURRENT_DATE()) ORDER BY s_dt DESC";
         logger.info("sql: " + sql);
-        String sql2 = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH)) AND MONTH(s_dt) = MONTH(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH)) ORDER BY s_dt DESC";
+        String sql2 = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH)) AND MONTH(s_dt) = MONTH(DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH)) ORDER BY s_dt DESC";
         logger.info("sql2: " + sql2);
+        // New SQL for fetching data from the last 6 months
+         String sqlMonths = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) ORDER BY s_dt DESC";
+         logger.info("sql months: "+sqlMonths);
+
         try {
             open();
             // Do something with the connection
-            pstmt = getConnection().prepareStatement(sql2);
+            pstmt = getConnection().prepareStatement(sqlMonths);
             result = pstmt.executeQuery();
             while (result.next()) {
                 RoamDataModel rdh = new RoamDataModel();
@@ -262,12 +266,56 @@ public class DaoManager {
                 rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
                 rdh.setL_dt(result.getString("l_dt"));
                 String logString = utils.ifEmpty(result.getString("log"));
-                rdh.setLog(List.of(logString.split(" ")));
+                rdh.setLog(List.of(logString.split("\n")));
                 rdhList.add(rdh);
             }
 
         } catch (SQLException e) {
             logger.error(e.getMessage());
+        } finally {
+            try {
+                close();
+            } catch (SQLException e) {
+                logger.error(e.getMessage());
+            }
+        }
+        return rdhList;
+    }
+
+    /**
+     * Fetches data from the last specified number of months.
+     * @param months The number of months to look back.
+     * @return A list of RoamDataModel objects.
+     */
+    public List<RoamDataModel> CheckDataByMonth(int months) {
+        List<RoamDataModel> rdhList = new ArrayList<>();
+        PreparedStatement pstmt = null;
+        ResultSet result = null;
+        String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL ? MONTH) ORDER BY s_dt DESC";
+        logger.info("Executing query for last {} months: {}", months, sql);
+        try {
+            open();
+            pstmt = getConnection().prepareStatement(sql);
+            pstmt.setInt(1, months);
+            result = pstmt.executeQuery();
+            while (result.next()) {
+                RoamDataModel rdh = new RoamDataModel();
+                rdh.setLk_pid_id(result.getString("lk_p_id"));
+                rdh.setIp_addr(result.getString("ip_addr"));
+                rdh.setU_id(result.getString("u_id"));
+                rdh.setS_dt(result.getString("s_dt"));
+                rdh.setE_dt(result.getString("e_dt"));
+                rdh.setLk_reason(result.getString("lk_reason"));
+                rdh.setLk_state(result.getString("lk_state"));
+                rdh.setFlow(result.getString("flow"));
+                rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
+                rdh.setL_dt(result.getString("l_dt"));
+                String logString = utils.ifEmpty(result.getString("log"));
+                rdh.setLog(List.of(logString.split("\n")));
+                rdhList.add(rdh);
+            }
+        } catch (SQLException e) {
+            logger.error("Error fetching data for last {} months: {}", months, e.getMessage());
         } finally {
             try {
                 close();
@@ -305,7 +353,7 @@ public class DaoManager {
         rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
         rdh.setL_dt(result.getString("l_dt"));
         String logString = utils.ifEmpty(result.getString("log"));
-        rdh.setLog(List.of(logString.split(" ")));
+        rdh.setLog(List.of(logString.split("\n")));
         rdhList.add(rdh);
       }
 
@@ -318,6 +366,66 @@ public class DaoManager {
         logger.error(e.getMessage());
       }
     }
+    return rdhList;
+  }
+
+  /**
+   * Query existing IPS records by IP address and reason from the log field
+   * This method searches the log field for records that contain the IP and event pattern
+   * 
+   * @param ip The IP address to search for
+   * @param reason The lk_reason (event type) to filter by
+   * @return List of matching RoamDataModel records
+   */
+  public List<RoamDataModel> queryIpsRecordsByIpAndReason(String ip, String reason) {
+    List<RoamDataModel> rdhList = new ArrayList<>();
+    PreparedStatement pstmt = null;
+    ResultSet result = null;
+    
+    // Query for records with matching IP and reason
+    // The log field may contain IPS event information
+    String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND ip_addr = ? AND lk_reason LIKE ? ORDER BY s_dt DESC LIMIT 10";
+    
+    logger.info("Querying existing IPS records for IP: {}, reason pattern: {}", ip, reason);
+    
+    try {
+      open();
+      pstmt = getConnection().prepareStatement(sql);
+      pstmt.setString(1, ip);
+      // Use LIKE with wildcards to match partial reason strings
+      pstmt.setString(2, "%" + reason + "%");
+      
+      result = pstmt.executeQuery();
+      
+      while (result.next()) {
+        RoamDataModel rdh = new RoamDataModel();
+        rdh.setLk_pid_id(result.getString("lk_p_id"));
+        rdh.setIp_addr(result.getString("ip_addr"));
+        rdh.setU_id(result.getString("u_id"));
+        rdh.setS_dt(result.getString("s_dt"));
+        rdh.setE_dt(result.getString("e_dt"));
+        rdh.setLk_reason(result.getString("lk_reason"));
+        rdh.setLk_state(result.getString("lk_state"));
+        rdh.setFlow(result.getString("flow"));
+        rdh.setWlan_user(utils.ifEmpty(result.getString("wlan_user")));
+        rdh.setL_dt(result.getString("l_dt"));
+        String logString = utils.ifEmpty(result.getString("log"));
+        rdh.setLog(List.of(logString.split("\n")));
+        rdhList.add(rdh);
+      }
+      
+      logger.info("Found {} existing IPS records for IP: {}, reason: {}", rdhList.size(), ip, reason);
+      
+    } catch (SQLException e) {
+      logger.error("Error querying IPS records for IP {}: {}", ip, e.getMessage());
+    } finally {
+      try {
+        close();
+      } catch (SQLException e) {
+        logger.error(e.getMessage());
+      }
+    }
+    
     return rdhList;
   }
 

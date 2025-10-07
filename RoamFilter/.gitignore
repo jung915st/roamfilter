@@ -4,8 +4,10 @@ node_modules/
 # Ignore the target directory
 /target/
 /dev/
+sql/
 
 # Ignore log files
+/logs
 *.log
 *.txt
 *.csv
