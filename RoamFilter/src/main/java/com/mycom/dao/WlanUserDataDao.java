@@ -220,10 +220,15 @@ public class WlanUserDataDao implements Serializable {
         }
     }
 
-    // Placeholder method to read data - implement as needed for WlanController
+    // Retrieve all wlan user data from the last 8 months (matches netflow time filter)
     public List<wlanUserData> getAllWlanUserData() {
         List<wlanUserData> users = new ArrayList<>();
-        String sql = "SELECT * FROM wlan_user_data ORDER BY updated_at DESC"; // Example query
+        // Add 8-month filter to match other queries for consistency
+        String sql = "SELECT * FROM wlan_user_data " +
+                     "WHERE latest_timestamp >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) " +
+                     "ORDER BY updated_at DESC";
+
+        logger.info("Retrieving all wlan user data from last 8 months");
 
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement();
@@ -241,11 +246,11 @@ public class WlanUserDataDao implements Serializable {
                 Timestamp ts = rs.getTimestamp("latest_timestamp");
                 user.setEarliestTimestamp(ts != null ? ts.toLocalDateTime().format(DB_TIMESTAMP_FORMATTER) : null);
                 
-                // TODO: Optionally load events for each user here if needed immediately
-                 loadEventsForUser(user); 
+                // Load events for each user
+                loadEventsForUser(user); 
                 users.add(user);
             }
-            logger.info("Retrieved {} wlan user records from database.", users.size());
+            logger.info("Retrieved {} wlan user records from database (last 8 months).", users.size());
 
         } catch (SQLException e) {
             logger.error("Database error retrieving all wlan user data: {}", e.getMessage(), e);
@@ -338,6 +343,74 @@ public class WlanUserDataDao implements Serializable {
         }
         
         return macAddresses;
+    }
+    
+    /**
+     * Query wlan_user_data table for records matching IP address or user
+     * This is used when NCloud API returns no data to show existing blacklist records
+     * Filters data from the last 8 months to match netflow data time range
+     * 
+     * @param srcIp Source IP address to search for
+     * @param reason Event reason/type to filter by (optional)
+     * @return List of wlanUserData matching the criteria
+     */
+    public List<wlanUserData> queryBlacklistRecordsByIpOrReason(String srcIp, String reason) {
+        List<wlanUserData> users = new ArrayList<>();
+        
+        // Build SQL with optional reason filter and 8-month time constraint
+        StringBuilder sqlBuilder = new StringBuilder();
+        sqlBuilder.append("SELECT * FROM wlan_user_data WHERE 1=1 ");
+        
+        // Filter for last 8 months to match netflow data range
+        sqlBuilder.append("AND latest_timestamp >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) ");
+        
+        // We'll search by user_identifier which might contain IP patterns
+        if (srcIp != null && !srcIp.isEmpty()) {
+            sqlBuilder.append("AND (user_identifier LIKE ? OR src_user_info LIKE ?) ");
+        }
+        
+        sqlBuilder.append("ORDER BY updated_at DESC LIMIT 10");
+        
+        String sql = sqlBuilder.toString();
+        logger.info("Querying blacklist records (last 8 months) for srcIp: {}, reason: {} | SQL: {}", srcIp, reason, sql);
+        
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            int paramIndex = 1;
+            if (srcIp != null && !srcIp.isEmpty()) {
+                pstmt.setString(paramIndex++, "%ip-" + srcIp + "%");
+                pstmt.setString(paramIndex++, "%" + srcIp + "%");
+            }
+            
+            ResultSet rs = pstmt.executeQuery();
+            
+            while (rs.next()) {
+                wlanUserData user = new wlanUserData();
+                user.setSrcUser(rs.getString("user_identifier"));
+                user.setWlanUser(rs.getString("wlan_user"));
+                user.setWlanUserInfo(rs.getString("wlan_user_info"));
+                user.setSrcUserInfo(rs.getString("src_user_info"));
+                user.setDstUser(rs.getString("dst_user"));
+                user.setDstUserInfo(rs.getString("dst_user_info"));
+                user.setMacAddress(rs.getString("mac_address"));
+                
+                Timestamp ts = rs.getTimestamp("latest_timestamp");
+                user.setEarliestTimestamp(ts != null ? ts.toLocalDateTime().format(DB_TIMESTAMP_FORMATTER) : null);
+                
+                // Load events for this user
+                loadEventsForUser(user);
+                
+                users.add(user);
+            }
+            
+            logger.info("Found {} blacklist records for srcIp: {}", users.size(), srcIp);
+            
+        } catch (SQLException e) {
+            logger.error("Database error querying blacklist records for srcIp {}: {}", srcIp, e.getMessage(), e);
+        }
+        
+        return users;
     }
     
     /**

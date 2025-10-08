@@ -176,6 +176,14 @@
                     <span class="data-label">使用者:</span>
                     <span wicket:id="existingSrcUser" class="data-value"></span>
                   </div>
+                  <div class="data-field" wicket:id="macAddressField">
+                    <span class="data-label">MAC位址:</span>
+                    <span wicket:id="existingMacAddress" class="data-value mac-address"></span>
+                  </div>
+                  <div class="data-field" wicket:id="blacklistStatusField">
+                    <span class="data-label">黑名單狀態:</span>
+                    <span wicket:id="existingBlacklistStatus" class="data-value blacklist-status"></span>
+                  </div>
                 </div>
                 <div wicket:id="noExistingRecords" class="no-existing-message"></div>
               </div>
@@ -658,6 +666,27 @@
       text-align: center;
       background-color: #f5f5f5;
       border-radius: 4px;
+    }
+    
+    /* Blacklist-specific styling */
+    .existing-record-row .mac-address {
+      font-family: monospace;
+      background-color: #fff3e0;
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid #ffb74d;
+      color: #e65100;
+      font-weight: bold;
+    }
+    
+    .existing-record-row .blacklist-status {
+      background-color: #ffebee;
+      color: #c62828;
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid #ef5350;
+      font-weight: bold;
+      font-size: 0.9em;
     }
 
     /* Responsive design */

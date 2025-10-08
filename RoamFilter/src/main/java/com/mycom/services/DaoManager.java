@@ -372,6 +372,7 @@ public class DaoManager {
   /**
    * Query existing IPS records by IP address and reason from the log field
    * This method searches the log field for records that contain the IP and event pattern
+   * Filters data from the last 8 months to match netflow data time range
    * 
    * @param ip The IP address to search for
    * @param reason The lk_reason (event type) to filter by
@@ -382,11 +383,12 @@ public class DaoManager {
     PreparedStatement pstmt = null;
     ResultSet result = null;
     
-    // Query for records with matching IP and reason
+    // Query for records with matching IP and reason from the last 8 months
     // The log field may contain IPS event information
-    String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND ip_addr = ? AND lk_reason LIKE ? ORDER BY s_dt DESC LIMIT 10";
+    String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND ip_addr = ? AND lk_reason LIKE ? " +
+                 "AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) ORDER BY s_dt DESC LIMIT 10";
     
-    logger.info("Querying existing IPS records for IP: {}, reason pattern: {}", ip, reason);
+    logger.info("Querying existing IPS records (last 8 months) for IP: {}, reason pattern: {}", ip, reason);
     
     try {
       open();

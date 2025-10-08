@@ -14,6 +14,7 @@ import com.mycom.services.wlanUserDataHandler;
 import com.mycom.controllers.WlanController;
 import com.mycom.dao.WlanUserDataDao;
 import com.mycom.jobs.AutoUpdateJob;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -126,14 +127,52 @@ public class HomePage extends BasePage {
     dataForm.add(csvlistview("csvlist", csvModel));
     dataForm.add(nodatalistview("nodatalist", noDataList));
 
-    // Process WLAN user data
+    // Process WLAN user data - MERGE newly generated + existing database records
     wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
-    List<wlanUserData> wlanUserDataList = Collections.emptyList();
+    List<wlanUserData> wlanUserDataList = new ArrayList<>();
     try {
-      logger.info("Starting wlan user data processing");
-      wlanUserDataList = wlanHandler.handleWlanUserData(dataModel, csvModel);
+      logger.info("Starting wlan user data processing with database merge");
       
-      // Sort the wlanUserData list by timestamp (latest first)
+      // 1. Generate new wlan data from current netflow + API responses
+      List<wlanUserData> newlyGeneratedData = wlanHandler.handleWlanUserData(dataModel, csvModel);
+      logger.info("Generated {} new wlan user records from netflow/API", newlyGeneratedData.size());
+      
+      // 2. Retrieve existing records from wlan_user_data database (last 8 months)
+      WlanUserDataDao wlanDao = new WlanUserDataDao("db.properties");
+      List<wlanUserData> existingDbRecords = wlanDao.getAllWlanUserData();
+      logger.info("Retrieved {} existing wlan user records from database", existingDbRecords.size());
+      
+      // 3. Merge the two lists - use a Map to avoid duplicates by user_identifier
+      Map<String, wlanUserData> mergedMap = new HashMap<>();
+      
+      // Add newly generated data first (these are most current)
+      for (wlanUserData user : newlyGeneratedData) {
+        String key = user.getSrcUser() != null ? user.getSrcUser() : "";
+        if (!key.isEmpty()) {
+          mergedMap.put(key, user);
+          logger.debug("Added new wlan data for user: {}", key);
+        }
+      }
+      
+      // Add existing database records (only if not already present)
+      int addedFromDb = 0;
+      for (wlanUserData user : existingDbRecords) {
+        String key = user.getSrcUser() != null ? user.getSrcUser() : "";
+        if (!key.isEmpty() && !mergedMap.containsKey(key)) {
+          mergedMap.put(key, user);
+          addedFromDb++;
+          logger.debug("Added existing database record for user: {}", key);
+        } else if (!key.isEmpty()) {
+          logger.debug("Skipping duplicate database record for user: {} (already in new data)", key);
+        }
+      }
+      
+      // Convert map to list
+      wlanUserDataList = new ArrayList<>(mergedMap.values());
+      logger.info("Merged wlan data: {} new + {} from DB = {} total unique records",
+          newlyGeneratedData.size(), addedFromDb, wlanUserDataList.size());
+      
+      // Sort the merged list by timestamp (latest first)
       if (!wlanUserDataList.isEmpty()) {
         logger.debug("Sorting {} wlan user records by timestamp (latest first)", wlanUserDataList.size());
         Collections.sort(wlanUserDataList, wlanUserData.getTimestampComparator());
@@ -147,12 +186,13 @@ public class HomePage extends BasePage {
         }
       }
       
-      logger.info("Successfully processed wlan user data: {} records", wlanUserDataList.size());
+      logger.info("Successfully processed merged wlan user data: {} records", wlanUserDataList.size());
       
       // Log some basic statistics for debugging purposes
       logWlanData(wlanUserDataList);
     } catch (Exception e) {
       logger.error("Error processing WLAN User data: {}", e.getMessage(), e);
+      wlanUserDataList = Collections.emptyList();
     }
     dataForm.add(wlanlistview("wlanlist", wlanUserDataList));
 
@@ -532,6 +572,17 @@ public class HomePage extends BasePage {
 						recordItem.add(new Label("existingEvent", record.getEvent() != null ? record.getEvent() : ""));
 						recordItem.add(new Label("existingLogTime", record.getLogTime() != null ? record.getLogTime() : ""));
 						recordItem.add(new Label("existingSrcUser", record.getSrcUser() != null ? record.getSrcUser() : ""));
+						
+						// Add blacklist-specific fields (only visible for blacklist records)
+						WebMarkupContainer macAddressField = new WebMarkupContainer("macAddressField");
+						macAddressField.setVisible(record.isBlacklistRecord() && record.getMacAddress() != null);
+						macAddressField.add(new Label("existingMacAddress", record.getMacAddress() != null ? record.getMacAddress() : ""));
+						recordItem.add(macAddressField);
+						
+						WebMarkupContainer blacklistStatusField = new WebMarkupContainer("blacklistStatusField");
+						blacklistStatusField.setVisible(record.isBlacklistRecord() && record.getBlacklistStatus() != null);
+						blacklistStatusField.add(new Label("existingBlacklistStatus", record.getBlacklistStatus() != null ? record.getBlacklistStatus() : ""));
+						recordItem.add(blacklistStatusField);
 					}
 				};
 				

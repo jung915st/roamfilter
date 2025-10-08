@@ -78,7 +78,7 @@ public class NoDataInfo implements Serializable {
     }
     
     /**
-     * Inner class to represent existing IPS records
+     * Inner class to represent existing IPS records or blacklist entries
      */
     public static class IpsRecord implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -89,6 +89,11 @@ public class NoDataInfo implements Serializable {
         private String logTime;
         private String severity;
         private String srcUser;
+        // Blacklist-specific fields from wlan_user_data table
+        private String macAddress;
+        private String userInfo;
+        private String blacklistStatus;
+        private boolean isBlacklistRecord = false;
         
         public IpsRecord() {
             // Default constructor
@@ -142,6 +147,38 @@ public class NoDataInfo implements Serializable {
             this.srcUser = srcUser;
         }
         
+        public String getMacAddress() {
+            return macAddress;
+        }
+        
+        public void setMacAddress(String macAddress) {
+            this.macAddress = macAddress;
+        }
+        
+        public String getUserInfo() {
+            return userInfo;
+        }
+        
+        public void setUserInfo(String userInfo) {
+            this.userInfo = userInfo;
+        }
+        
+        public String getBlacklistStatus() {
+            return blacklistStatus;
+        }
+        
+        public void setBlacklistStatus(String blacklistStatus) {
+            this.blacklistStatus = blacklistStatus;
+        }
+        
+        public boolean isBlacklistRecord() {
+            return isBlacklistRecord;
+        }
+        
+        public void setBlacklistRecord(boolean blacklistRecord) {
+            isBlacklistRecord = blacklistRecord;
+        }
+        
         @Override
         public String toString() {
             return "IpsRecord{" +
@@ -151,6 +188,10 @@ public class NoDataInfo implements Serializable {
                     ", logTime='" + logTime + '\'' +
                     ", severity='" + severity + '\'' +
                     ", srcUser='" + srcUser + '\'' +
+                    ", macAddress='" + macAddress + '\'' +
+                    ", userInfo='" + userInfo + '\'' +
+                    ", blacklistStatus='" + blacklistStatus + '\'' +
+                    ", isBlacklistRecord=" + isBlacklistRecord +
                     '}';
         }
     }

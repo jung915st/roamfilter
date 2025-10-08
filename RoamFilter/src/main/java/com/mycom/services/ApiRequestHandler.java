@@ -103,7 +103,7 @@ public class ApiRequestHandler {
         StringBuilder response = new StringBuilder();
         String responseLine;
         while ((responseLine = br.readLine()) != null) {
-          response.append(responseLine).append("/n");
+          response.append(responseLine).append("\n");
         }
         return response.toString();
       }

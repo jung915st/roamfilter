@@ -115,12 +115,13 @@ public class DataHandler {
               
               NoDataInfo noDataInfo = new NoDataInfo(raw.getIp_addr(), raw.getLk_reason(), stime, etimeExtended);
               
-              // Query existing IPS records from database
+              // Query BOTH old IPS records AND new blacklist records
               try {
-                List<RoamDataModel> existingRecords = dao.queryIpsRecordsByIpAndReason(raw.getIp_addr(), raw.getLk_reason());
+                // 1. Query old lk_ip4_in table for historical IPS records
+                List<RoamDataModel> existingIpsRecords = dao.queryIpsRecordsByIpAndReason(raw.getIp_addr(), raw.getLk_reason());
                 
-                // Convert to NoDataInfo.IpsRecord format
-                for (RoamDataModel existing : existingRecords) {
+                // Convert IPS records to NoDataInfo.IpsRecord format
+                for (RoamDataModel existing : existingIpsRecords) {
                   NoDataInfo.IpsRecord ipsRecord = new NoDataInfo.IpsRecord();
                   ipsRecord.setSrcIp(existing.getIp_addr());
                   // Extract destination IP from log if available
@@ -131,13 +132,56 @@ public class DataHandler {
                   ipsRecord.setEvent(existing.getLk_reason());
                   ipsRecord.setLogTime(existing.getS_dt());
                   ipsRecord.setSrcUser(existing.getWlan_user());
+                  ipsRecord.setBlacklistRecord(false); // Old IPS record
                   
                   noDataInfo.addExistingRecord(ipsRecord);
                 }
                 
-                logger.info("Found {} existing IPS records for IP: {}", existingRecords.size(), raw.getIp_addr());
+                logger.info("Found {} existing IPS records (lk_ip4_in) for IP: {}", existingIpsRecords.size(), raw.getIp_addr());
+                
+                // 2. Query NEW wlan_user_data table for blacklist records
+                com.mycom.dao.WlanUserDataDao wlanDao = new com.mycom.dao.WlanUserDataDao("db.properties");
+                List<com.mycom.process.wlanUserData> blacklistRecords = wlanDao.queryBlacklistRecordsByIpOrReason(raw.getIp_addr(), raw.getLk_reason());
+                
+                // Convert blacklist records to NoDataInfo.IpsRecord format
+                for (com.mycom.process.wlanUserData wlanUser : blacklistRecords) {
+                  NoDataInfo.IpsRecord blacklistRecord = new NoDataInfo.IpsRecord();
+                  // Use available data from wlan_user_data
+                  blacklistRecord.setSrcUser(wlanUser.getSrcUser());
+                  blacklistRecord.setMacAddress(wlanUser.getMacAddress());
+                  blacklistRecord.setUserInfo(wlanUser.getSrcUserInfo());
+                  blacklistRecord.setLogTime(wlanUser.getEarliestTimestamp());
+                  blacklistRecord.setBlacklistRecord(true); // This is a blacklist record
+                  
+                  // Combine events into a single string
+                  if (wlanUser.getEventTimeMap() != null && !wlanUser.getEventTimeMap().isEmpty()) {
+                    StringBuilder eventsBuilder = new StringBuilder();
+                    int eventCount = 0;
+                    for (String eventKey : wlanUser.getEventTimeMap().keySet()) {
+                      if (eventCount > 0) eventsBuilder.append(", ");
+                      // Extract event description from key (format: "timestamp_eventDescription")
+                      String eventDesc = eventKey.contains("_") ? eventKey.substring(eventKey.indexOf('_') + 1) : eventKey;
+                      eventsBuilder.append(eventDesc);
+                      eventCount++;
+                      if (eventCount >= 3) break; // Limit to first 3 events
+                    }
+                    blacklistRecord.setEvent(eventsBuilder.toString());
+                  }
+                  
+                  // Set blacklist status if available
+                  blacklistRecord.setBlacklistStatus("Active in blacklist");
+                  
+                  noDataInfo.addExistingRecord(blacklistRecord);
+                }
+                
+                logger.info("Found {} blacklist records (wlan_user_data) for IP: {}", blacklistRecords.size(), raw.getIp_addr());
+                logger.info("Total records found: {} (IPS: {}, Blacklist: {})", 
+                    existingIpsRecords.size() + blacklistRecords.size(), 
+                    existingIpsRecords.size(), 
+                    blacklistRecords.size());
+                
               } catch (Exception e) {
-                logger.error("Error querying existing IPS records: {}", e.getMessage());
+                logger.error("Error querying existing records: {}", e.getMessage(), e);
               }
               
               noDataInfoList.add(noDataInfo);
