@@ -26,6 +26,16 @@ import java.util.Iterator;
 import java.util.Properties;
 import com.mycom.utils.utils;
 
+/**
+ * Database Access Manager for querying lk_ip4_in table.
+ * 
+ * IMPORTANT FILTERING RULES:
+ * - Methods used for IPS/netflow data (CheckData, CheckDataByMonth, CheckDataByIP, etc.) 
+ *   ALWAYS filter by "lk_reason LIKE '%[IPS]%'" to ensure only IPS-related records are returned.
+ * - These filtered records are used to form ncloud API requests where the event keyword 
+ *   is extracted by removing the [IPS] prefix from lk_reason.
+ * - General lookup methods (CheckDataByUID) do NOT filter by [IPS] as they serve broader purposes.
+ */
 public class DaoManager {
     private static final Logger logger = LoggerFactory.getLogger(DaoManager.class);
     
@@ -200,7 +210,7 @@ public class DaoManager {
         List<RoamDataModel> rdhList = new ArrayList<>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
-        String sql = "select * from lk_ip4_in where u_id = 895 and ip_addr = ? ";
+        String sql = "select * from lk_ip4_in where u_id = 895 and ip_addr = ? AND lk_reason LIKE '%[IPS]%'";
         try {
             open();
             // Do something with the connection
@@ -240,12 +250,12 @@ public class DaoManager {
         List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
-        String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(CURRENT_DATE()) AND MONTH(s_dt) = MONTH(CURRENT_DATE()) ORDER BY s_dt DESC";
+        String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND lk_reason LIKE '%[IPS]%' AND YEAR(s_dt) = YEAR(CURRENT_DATE()) AND MONTH(s_dt) = MONTH(CURRENT_DATE()) ORDER BY s_dt DESC";
         logger.info("sql: " + sql);
-        String sql2 = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND YEAR(s_dt) = YEAR(DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH)) AND MONTH(s_dt) = MONTH(DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH)) ORDER BY s_dt DESC";
+        String sql2 = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND lk_reason LIKE '%[IPS]%' AND YEAR(s_dt) = YEAR(DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH)) AND MONTH(s_dt) = MONTH(DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH)) ORDER BY s_dt DESC";
         logger.info("sql2: " + sql2);
         // New SQL for fetching data from the last 6 months
-         String sqlMonths = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) ORDER BY s_dt DESC";
+         String sqlMonths = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND lk_reason LIKE '%[IPS]%' AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) ORDER BY s_dt DESC";
          logger.info("sql months: "+sqlMonths);
 
         try {
@@ -291,7 +301,7 @@ public class DaoManager {
         List<RoamDataModel> rdhList = new ArrayList<>();
         PreparedStatement pstmt = null;
         ResultSet result = null;
-        String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL ? MONTH) ORDER BY s_dt DESC";
+        String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND lk_reason LIKE '%[IPS]%' AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL ? MONTH) ORDER BY s_dt DESC";
         logger.info("Executing query for last {} months: {}", months, sql);
         try {
             open();
@@ -332,7 +342,7 @@ public class DaoManager {
     List<RoamDataModel> rdhList = new ArrayList<RoamDataModel>();
     PreparedStatement pstmt = null;
     ResultSet result = null;
-    String sql = "select * from lk_ip4_in where u_id=895 and lk_reason = ? and ip_addr = ? ";
+    String sql = "select * from lk_ip4_in where u_id=895 AND lk_reason LIKE '%[IPS]%' and lk_reason = ? and ip_addr = ? ";
     try {
       open();
       // Do something with the connection
@@ -373,9 +383,10 @@ public class DaoManager {
    * Query existing IPS records by IP address and reason from the log field
    * This method searches the log field for records that contain the IP and event pattern
    * Filters data from the last 8 months to match netflow data time range
+   * IMPORTANT: Only returns records where lk_reason contains [IPS] keyword
    * 
    * @param ip The IP address to search for
-   * @param reason The lk_reason (event type) to filter by
+   * @param reason The lk_reason (event type) to filter by - should already contain [IPS]
    * @return List of matching RoamDataModel records
    */
   public List<RoamDataModel> queryIpsRecordsByIpAndReason(String ip, String reason) {
@@ -384,8 +395,9 @@ public class DaoManager {
     ResultSet result = null;
     
     // Query for records with matching IP and reason from the last 8 months
-    // The log field may contain IPS event information
-    String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND ip_addr = ? AND lk_reason LIKE ? " +
+    // Explicitly filter for [IPS] in lk_reason to ensure only IPS records are returned
+    String sql = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND lk_reason LIKE '%[IPS]%' " +
+                 "AND ip_addr = ? AND lk_reason LIKE ? " +
                  "AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) ORDER BY s_dt DESC LIMIT 10";
     
     logger.info("Querying existing IPS records (last 8 months) for IP: {}, reason pattern: {}", ip, reason);

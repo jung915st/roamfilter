@@ -150,7 +150,8 @@ public class ApiRequestHandler {
     for (RoamDataModel netflow : netflowList) {
       try {
         String srcip = netflow.getIp_addr();
-        // Extract the event type from the lk_reason, removing the [IPS] prefix if present
+        // Extract the event type from the lk_reason, removing the [IPS] prefix
+        // All records should contain [IPS] as they are filtered by database query
         String lkReason = netflow.getLk_reason();
         String event = "";
         
@@ -160,6 +161,8 @@ public class ApiRequestHandler {
                 event = lkReason.replace("[IPS]", "").trim();
                 logger.debug("Extracted event '{}' from lk_reason '{}'", event, lkReason);
             } else {
+                // This should not happen if database queries are filtering correctly
+                logger.warn("Record without [IPS] prefix found: '{}' for IP: {}", lkReason, srcip);
                 event = lkReason.trim();
             }
         }
