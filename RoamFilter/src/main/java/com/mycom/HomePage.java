@@ -39,6 +39,7 @@ import org.apache.wicket.markup.html.panel.FeedbackPanel;
 import org.apache.wicket.markup.html.form.TextField;
 import org.apache.wicket.AttributeModifier;
 import com.mycom.services.EmailService;
+import com.mycom.services.EmailResult;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import org.apache.commons.lang3.StringUtils;
@@ -774,21 +775,39 @@ public class HomePage extends BasePage {
                     private static final long serialVersionUID = 1L;
                     @Override
                     public void onClick(AjaxRequestTarget target) {
+                        String username = model.getSrcUser();
+                        logger.info("Send email button clicked for user: {}", username);
+                        
                         try {
                             EmailService emailService = new EmailService("email.properties");
                             if (emailService.isReady()) {
-                                boolean success = emailService.sendEmail(model);
-                                if (success) {
-                                    info("Email for user " + model.getSrcUser() + " sent successfully.");
+                                EmailResult result = emailService.sendEmail(model);
+                                
+                                if (result.isSuccess()) {
+                                    if (result.isSentToUser()) {
+                                        // Email sent to user's account
+                                        info("✅ Email sent successfully to user account: " + result.getRecipientAddress());
+                                        logger.info("Email sent to user account {} for user {}", 
+                                            result.getRecipientAddress(), username);
+                                    } else {
+                                        // Email sent to admin because user has no registered email
+                                        warn("⚠️ Email sent to system administrator (nc.net@tc.edu.tw) - User " + username + " has no registered email");
+                                        logger.warn("Email sent to admin nc.net@tc.edu.tw for user {} (no user email found)", username);
+                                    }
                                 } else {
-                                    error("Failed to send email for user " + model.getSrcUser() + ".");
+                                    // Email failed to send
+                                    error("❌ Failed to send email for user " + username + ": " + 
+                                        (result.getErrorMessage() != null ? result.getErrorMessage() : "Unknown error"));
+                                    logger.error("Failed to send email for user {}: {}", 
+                                        username, result.getErrorMessage());
                                 }
                             } else {
                                 error("Email service is not configured. Please check email.properties.");
+                                logger.error("Email service not ready when attempting to send email for user {}", username);
                             }
                         } catch (Exception e) {
-                            logger.error("Error sending email", e);
-                            error("An unexpected error occurred while sending the email.");
+                            logger.error("Error sending email for user {}: {}", username, e.getMessage(), e);
+                            error("❌ An unexpected error occurred while sending the email: " + e.getMessage());
                         }
                         target.add(feedbackPanel);
                     }

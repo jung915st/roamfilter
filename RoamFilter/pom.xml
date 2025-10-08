@@ -25,7 +25,7 @@
 	<groupId>com.mycom</groupId>
 	<artifactId>RoamFilter</artifactId>
 	<packaging>war</packaging>
-	<version>0.5.1</version>
+	<version>0.5.3</version>
 
 	<build>
 		<resources>
@@ -74,43 +74,39 @@
 					<showDeprecation>true</showDeprecation>
 				</configuration>
 			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-war-plugin</artifactId>
-				<version>3.4.0</version>
-			</plugin>
-			<plugin>
-				<groupId>org.eclipse.jetty</groupId>
-				<artifactId>jetty-maven-plugin</artifactId>
-				<version>${jetty.version}</version>
-				<configuration>
-					<systemProperties>
-						<systemProperty>
-							<name>maven.project.build.directory.test-classes</name>
-							<value>${project.build.directory}/test-classes</value>
-						</systemProperty>
-					</systemProperties>
-					<jettyXmls>${project.basedir}/src/test/jetty/jetty.xml,${project.basedir}/src/test/jetty/jetty-ssl.xml,${project.basedir}/src/test/jetty/jetty-http.xml,${project.basedir}/src/test/jetty/jetty-https.xml</jettyXmls>
-				</configuration>
-			</plugin>
-			<plugin>
-				<artifactId>tomcat7-maven-plugin</artifactId>
-				<configuration>
-					<port>8282</port>
+		<plugin>
+			<groupId>org.apache.maven.plugins</groupId>
+			<artifactId>maven-war-plugin</artifactId>
+			<version>3.4.0</version>
+			<configuration>
+				<failOnMissingWebXml>false</failOnMissingWebXml>
+			</configuration>
+		</plugin>
+		<plugin>
+			<groupId>org.eclipse.jetty</groupId>
+			<artifactId>jetty-maven-plugin</artifactId>
+			<version>${jetty.version}</version>
+			<configuration>
+				<systemProperties>
+					<systemProperty>
+						<name>maven.project.build.directory.test-classes</name>
+						<value>${project.build.directory}/test-classes</value>
+					</systemProperty>
+				</systemProperties>
+				<jettyXmls>${project.basedir}/src/test/jetty/jetty.xml,${project.basedir}/src/test/jetty/jetty-ssl.xml,${project.basedir}/src/test/jetty/jetty-http.xml,${project.basedir}/src/test/jetty/jetty-https.xml</jettyXmls>
+			</configuration>
+		</plugin>
+		<plugin>
+			<artifactId>tomcat7-maven-plugin</artifactId>
+			<configuration>
+				<port>8282</port>
 
-				</configuration>
-				<groupId>org.apache.tomcat.maven</groupId>
-				<version>2.2</version>
-			</plugin>
+			</configuration>
+			<groupId>org.apache.tomcat.maven</groupId>
+			<version>2.2</version>
+		</plugin>
 
-			<plugin>
-				<artifactId>maven-war-plugin</artifactId>
-				<configuration>
-					<failOnMissingWebXml>false</failOnMissingWebXml>
-				</configuration>
-				<groupId>org.apache.maven.plugins</groupId>
-				<version>3.2.3</version>
-			</plugin>
+		<!-- Removed duplicate maven-war-plugin declaration - merged configuration above -->
 			<!-- Update surefire plugin configuration -->
 			<plugin>
 				<configuration>
@@ -302,11 +298,7 @@
 			<scope>test</scope>
 		</dependency>
 		-->
-		<dependency>
-			<artifactId>wicket-core</artifactId>
-			<groupId>org.apache.wicket</groupId>
-			<version>${wicket.version}</version>
-		</dependency>
+		<!-- Removed duplicate wicket-core dependency - already declared above -->
 		<dependency>
 			<artifactId>wicket-bootstrap-core</artifactId>
 			<groupId>de.agilecoders.wicket</groupId>

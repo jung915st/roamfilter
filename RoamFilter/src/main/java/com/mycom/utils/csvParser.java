@@ -39,7 +39,11 @@ public class csvParser {
         }
 
         try (CSVParser parser = CSVParser.parse(new StringReader(trimmedResponse),
-                CSVFormat.DEFAULT.withFirstRecordAsHeader().withTrim())) {
+                CSVFormat.DEFAULT.builder()
+                    .setHeader()
+                    .setSkipHeaderRecord(true)
+                    .setIgnoreSurroundingSpaces(true)
+                    .build())) {
 
             logger.debug("CSV headers found: {}", parser.getHeaderMap().keySet());
             

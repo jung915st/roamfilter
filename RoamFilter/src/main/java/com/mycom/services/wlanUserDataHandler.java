@@ -20,6 +20,7 @@ import com.mycom.dao.WlanUserDataDao;
 import com.mycom.process.CsvModel;
 import com.mycom.process.RoamDataModel;
 import com.mycom.process.wlanUserData;
+import com.mycom.services.EmailResult;
 
 public class wlanUserDataHandler {
   private static final Logger logger = LoggerFactory.getLogger(wlanUserDataHandler.class);
@@ -374,12 +375,22 @@ public class wlanUserDataHandler {
   private void sendEmailNotifications(List<wlanUserData> wlanUsers) {
     try {
       int sentCount = 0;
+      int sentToUserCount = 0;
+      int sentToAdminCount = 0;
+      
       for (wlanUserData user : wlanUsers) {
-        if (emailService.sendEmail(user)) {
+        EmailResult result = emailService.sendEmail(user);
+        if (result.isSuccess()) {
           sentCount++;
+          if (result.isSentToUser()) {
+            sentToUserCount++;
+          } else {
+            sentToAdminCount++;
+          }
         }
       }
-      logger.info("Sent {} email notifications out of {} users", sentCount, wlanUsers.size());
+      logger.info("Sent {} email notifications out of {} users ({} to user accounts, {} to admin)", 
+          sentCount, wlanUsers.size(), sentToUserCount, sentToAdminCount);
     } catch (Exception e) {
       logger.error("Error sending email notifications: {}", e.getMessage(), e);
     }
@@ -396,7 +407,15 @@ public class wlanUserDataHandler {
     }
     
     try {
-      return emailService.sendEmail(userData);
+      EmailResult result = emailService.sendEmail(userData);
+      if (result.isSuccess()) {
+        if (result.isSentToUser()) {
+          logger.info("Email sent to user account: {}", result.getRecipientAddress());
+        } else {
+          logger.info("Email sent to admin (nc.net@tc.edu.tw) for user without registered email");
+        }
+      }
+      return result.isSuccess();
     } catch (Exception e) {
       logger.error("Error sending email notification: {}", e.getMessage(), e);
       return false;

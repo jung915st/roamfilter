@@ -87,36 +87,42 @@ public class EmailService {
      * Determines recipient and uses Jakarta Mail for actual sending.
      *
      * @param wlanUser The user data including userInfo JSON.
-     * @return true if the email was sent successfully, false otherwise.
+     * @return EmailResult containing success status and recipient information
      */
-    public boolean sendEmail(wlanUserData wlanUser) {
+    public EmailResult sendEmail(wlanUserData wlanUser) {
         if (!isReady()) {
             logger.warn("Email service not configured or not ready. Skipping email.");
-            return false;
+            return new EmailResult(false, "Email service not configured");
         }
 
         String recipientAddress;
+        boolean sentToUser = false; // Track if sent to user account or admin
+        
         if (wlanUser != null && !StringUtils.isBlank(wlanUser.getSrcUser()) && !StringUtils.isBlank(wlanUser.getSrcUserInfo())) {
             try {
                 JSONObject srcInfo = new JSONObject(wlanUser.getSrcUserInfo());
                 String truename = srcInfo.optString("truename", "").trim();
                 if (!truename.isEmpty()) {
                     recipientAddress = wlanUser.getSrcUser() + "@tc.edu.tw";
+                    sentToUser = true;
                     logger.info("Found truename for user {}, setting recipient to {}", wlanUser.getSrcUser(), recipientAddress);
                 } else {
                     recipientAddress = "nc.net@tc.edu.tw";
-                    logger.info("No truename found for user {}. Sending email to default: {}", wlanUser.getSrcUser(), recipientAddress);
+                    sentToUser = false;
+                    logger.info("No truename found for user {}. Sending email to default admin: {}", wlanUser.getSrcUser(), recipientAddress);
                 }
             } catch (Exception e) {
                 recipientAddress = "nc.net@tc.edu.tw";
-                logger.warn("Failed to parse srcUserInfo JSON for user {}: {}. Sending email to default: {}", wlanUser.getSrcUser(), e.getMessage(), recipientAddress);
+                sentToUser = false;
+                logger.warn("Failed to parse srcUserInfo JSON for user {}: {}. Sending email to default admin: {}", wlanUser.getSrcUser(), e.getMessage(), recipientAddress);
             }
         } else {
             recipientAddress = "nc.net@tc.edu.tw";
+            sentToUser = false;
             if (wlanUser == null || StringUtils.isBlank(wlanUser.getSrcUser())) {
-                logger.warn("Cannot determine user-specific recipient because wlanUser data is null or missing srcUser. Sending email to default: {}", recipientAddress);
+                logger.warn("Cannot determine user-specific recipient because wlanUser data is null or missing srcUser. Sending email to default admin: {}", recipientAddress);
             } else {
-                logger.info("No user info available for user {}. Sending email to default: {}", wlanUser.getSrcUser(), recipientAddress);
+                logger.info("No user info available for user {}. Sending email to default admin: {}", wlanUser.getSrcUser(), recipientAddress);
             }
         }
 
@@ -145,7 +151,7 @@ public class EmailService {
             final String password = config.getPassword();
             if (StringUtils.isBlank(username) || StringUtils.isBlank(password)) {
                  logger.error("SMTP Auth is enabled but username or password is missing in config.");
-                 return false;
+                 return new EmailResult(false, "SMTP username or password missing in configuration");
             }
             authenticator = new Authenticator() {
                 @Override
@@ -166,18 +172,19 @@ public class EmailService {
             message.setSubject(subject);
             message.setText(content, "utf-8"); // Set charset for content
 
-            logger.info("Attempting to send email to {} via {}:{}...", recipientAddress, config.getSmtpHost(), config.getSmtpPort());
+            logger.info("Attempting to send email to {} (sentToUser={}) via {}:{}...", 
+                recipientAddress, sentToUser, config.getSmtpHost(), config.getSmtpPort());
             Transport.send(message);
-            logger.info("Email sent successfully to {}", recipientAddress);
-            return true;
+            logger.info("Email sent successfully to {} (sentToUser={})", recipientAddress, sentToUser);
+            
+            return new EmailResult(true, recipientAddress, sentToUser);
 
         } catch (MessagingException e) {
             logger.error("Failed to send email to {}: {}", recipientAddress, e.getMessage(), e);
-            // Log more details if needed, e.g., specific SMTP error codes
-            return false;
+            return new EmailResult(false, "SMTP error: " + e.getMessage());
         } catch (Exception e) {
              logger.error("An unexpected error occurred while sending email to {}: {}", recipientAddress, e.getMessage(), e);
-             return false;
+             return new EmailResult(false, "Unexpected error: " + e.getMessage());
         }
     }
 
