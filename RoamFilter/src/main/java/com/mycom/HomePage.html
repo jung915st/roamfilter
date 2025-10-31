@@ -4,10 +4,9 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-  <title>Apache Wicket Quickstart</title>
-  <link href='https://fonts.googleapis.com/css?family=Yanone+Kaffeesatz:regular,bold'
-        rel='stylesheet' type='text/css'/>
-  <link href="style.css" media="screen" rel="stylesheet" title="Stylesheet" type="text/css"/>
+  <title>RoamFilter - Network Security Management</title>
+  <link href='https://fonts.googleapis.com/css?family=Segoe+UI:400,500,600,700' rel='stylesheet' type='text/css'/>
+  <link href="css/main.css" media="screen" rel="stylesheet" title="Stylesheet" type="text/css"/>
 </head>
 <body>
 <!--
@@ -63,8 +62,8 @@
 -->
 <wicket:extend>
   <div class="container" wicket:id="container">
-    <div>查詢資料</div>
-    <div class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2" style="margin-top:30px;">
+    <div class="card control-panel">
+      <h2 class="card-title">RoamFilter Network Security Management</h2>
       <form class="form-horizontal" role="form" wicket:id="dataForm">
         <!-- AutoUpdate Service Controls -->
         <div class="auto-update-controls">
@@ -90,9 +89,30 @@
         
         <!-- Feedback area for displaying operation results -->
         <div wicket:id="feedbackPanel" class="feedback-container"></div>
-        
-        <div class="input-group" style="margin-bottom: 10px">
-          <label>wlan-user-data</label>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+          <button type="button" class="tab-button active" onclick="switchTab(event, 'wlan-tab')">
+            WLAN User Data
+          </button>
+          <button type="button" class="tab-button" onclick="switchTab(event, 'csv-tab')">
+            NCloud CSV Data
+          </button>
+          <button type="button" class="tab-button" onclick="switchTab(event, 'nodata-tab')">
+            No-Data Alerts
+          </button>
+          <button type="button" class="tab-button" onclick="switchTab(event, 'netflow-tab')">
+            Netflow Data
+          </button>
+        </div>
+
+        <!-- Tab Content: WLAN User Data -->
+        <div id="wlan-tab" class="tab-content active">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">WLAN User Data</h3>
+              <span class="badge badge-count" id="wlan-count">0</span>
+            </div>
           <div wicket:id="wlanlist" class="wlan-user-info">
             <div class="user-row">
               <div class="user-info">
@@ -121,8 +141,16 @@
               </div>
             </div>
           </div>
+          </div>
+        </div>
 
-          <label>ncloud-csvdata</label>
+        <!-- Tab Content: NCloud CSV Data -->
+        <div id="csv-tab" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">NCloud CSV Data</h3>
+              <span class="badge badge-count" id="csv-count">0</span>
+            </div>
           <div wicket:id="csvlist" class="data-container">
             <div class="csv-row">
               <div class="data-field">
@@ -147,8 +175,16 @@
               </div>
             </div>
           </div>
+          </div>
+        </div>
 
-          <label>no-data-alerts</label>
+        <!-- Tab Content: No-Data Alerts -->
+        <div id="nodata-tab" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">No-Data Alerts</h3>
+              <span class="badge badge-count" id="nodata-count">0</span>
+            </div>
           <div wicket:id="nodatalist" class="no-data-container">
             <div class="no-data-row">
               <div class="no-data-message">
@@ -189,8 +225,16 @@
               </div>
             </div>
           </div>
+          </div>
+        </div>
 
-          <label>netflow-data</label>
+        <!-- Tab Content: Netflow Data -->
+        <div id="netflow-tab" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Netflow Data</h3>
+              <span class="badge badge-count" id="netflow-count">0</span>
+            </div>
           <div wicket:id="datalist" class="data-container">
             <div class="data-row">
               <div class="data-field">
@@ -223,8 +267,9 @@
               </div>
             </div>
           </div>
-
+          </div>
         </div>
+
       </form>
     </div>
     <!--<div wicket:id="htmLabel"></div>-->
@@ -244,464 +289,73 @@
     <span wicket:id="htmLabel"></span>
   </div>
 
-  <style>
-    /* General styling */
-    body {
-      font-family: 'Helvetica Neue', Arial, sans-serif;
-      line-height: 1.6;
-      color: #333;
-      background-color: #f5f5f5;
-    }
-    
-    form {
-      background: white;
-      border-radius: 8px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-      padding: 20px;
-      margin: 20px 0;
-    }
-    
-    /* Section styling */
-    .section-header {
-      display: block;
-      font-size: 1.2em;
-      font-weight: bold;
-      color: #2c3e50;
-      margin: 25px 0 15px 0;
-      padding-bottom: 8px;
-      border-bottom: 2px solid #3498db;
-    }
-    
-    /* Data container styling */
-    .data-container {
-      margin: 10px 0;
-      padding: 15px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      background-color: #fff;
-    }
-    
-    .data-row {
-      display: flex;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed #eee;
-    }
-    
-    .data-field {
-      margin: 8px 15px 8px 0;
-      min-width: 200px;
-      flex: 1 0 200px;
-    }
-    
-    .data-label {
-      font-weight: bold;
-      color: #555;
-      display: inline-block;
-      min-width: 80px;
-    }
-    
-    .data-value {
-      color: #000;
-      word-break: break-word;
-    }
-    
-    /* CSV row styling */
-    .csv-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
-      padding: 10px;
-      border-bottom: 1px solid #eee;
-      align-items: center;
-    }
-    
-    /* WLAN user info styling */
-    .wlan-user-info {
-      margin: 10px 0;
-      padding: 15px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      background-color: #fff;
-      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
-    }
-    
-    .user-row {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    
-    .user-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 10px;
-      border-bottom: 1px solid #eee;
-    }
-    
-    .user-info:last-child {
-      border-bottom: none;
-    }
-    
-    .user-info .label {
-      font-weight: bold;
-      color: #2c3e50;
-      font-size: 1.05em;
-    }
-    
-    .user-info .value {
-      color: #333;
-      margin-left: 16px;
-      font-weight: 500;
-    }
-    
-    /* MAC address styling */
-    .user-info .mac-address {
-      font-family: monospace;
-      background-color: #f8f9fa;
-      padding: 2px 6px;
-      border-radius: 3px;
-      border: 1px solid #e9ecef;
-      color: #495057;
-      letter-spacing: 0.5px;
-    }
-    
-    .user-info .mac-address:empty::before {
-      content: "No MAC address available";
-      font-style: italic;
-      color: #999;
-      font-family: 'Helvetica Neue', Arial, sans-serif;
-    }
-    
-    .user-info .user-detail {
-      color: #666;
-      margin-left: 16px;
-      padding: 8px;
-      border-radius: 4px;
-      background-color: #f9f9f9;
-      min-height: 20px;
-      display: block;
-    }
-    
-    .user-info .user-detail:empty::before {
-      content: "No information available";
-      color: #999;
-      font-style: italic;
-    }
-    
-    /* Style for error messages */
-    .error-message {
-      background-color: #fff0f0 !important;
-      color: #d32f2f !important;
-      border-left: 3px solid #d32f2f !important;
-      font-weight: 500 !important;
-    }
-    
-    .user-info .user-detail.error-info {
-      background-color: #fff0f0;
-      color: #d32f2f;
-      border-left: 3px solid #d32f2f;
-      font-weight: 500;
-    }
-    
-    /* Event list styles */
-    .event-list {
-      margin: 10px 0 0 16px;
-      padding-left: 20px;
-      list-style-type: none;
-    }
-    
-    .event-list li {
-      padding: 8px 4px;
-      color: #333;
-      font-size: 0.95em;
-      border-bottom: 1px solid #eee;
-    }
-    
-    .event-list li:last-child {
-      border-bottom: none;
-    }
-    
-    .event-info {
-      background-color: #f8f8f8;
-      border-radius: 4px;
-      border-left: 3px solid #3498db;
-    }
-    
-    /* Style for MAC address status */
-    .mac-status {
-      font-size: 0.9em;
-      margin-left: 10px;
-      padding: 2px 5px;
-      border-radius: 3px;
-      font-weight: bold;
-      text-transform: capitalize;
-    }
-    .mac-status.success {
-      background-color: #e6ffed;
-      color: #28a745;
-      border: 1px solid #b8e6c3;
-    }
-    .mac-status.failure {
-      background-color: #fff0f0;
-      color: #dc3545;
-      border: 1px solid #f5c6cb;
-    }
-    .mac-status.pending {
-      background-color: #fff9e6;
-      color: #ffc107;
-      border: 1px solid #ffeeba;
-    }
-    .mac-status:empty::before {
-        content: "(Status unknown)";
-        font-style: italic;
-        color: #999;
-        background-color: transparent;
-        border: none;
-        font-weight: normal;
-    }
-    
-    /* Styles for button container and buttons */
-    .refresh-button-container {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-    
-    .btn-warning {
-      background-color: #ffc107;
-      border-color: #ffc107;
-      color: #212529;
-    }
-    
-    .btn-warning:hover {
-      background-color: #e0a800;
-      border-color: #d39e00;
-      color: #212529;
-    }
-    
-    .btn-danger {
-      background-color: #dc3545;
-      border-color: #dc3545;
-      color: #fff;
-    }
-    
-    .btn-danger:hover {
-      background-color: #c82333;
-      border-color: #bd2130;
-      color: #fff;
-    }
-    
-    .btn-info {
-      background-color: #17a2b8;
-      border-color: #17a2b8;
-      color: #fff;
-      text-decoration: none;
-      display: inline-block;
-      padding: 6px 12px;
-      font-size: 14px;
-      border-radius: 4px;
-    }
-    
-    .btn-info:hover {
-      background-color: #138496;
-      border-color: #117a8b;
-      color: #fff;
-      text-decoration: none;
-    }
-    
-    /* Feedback message styling */
-    .feedback-message {
-      padding: 10px 15px;
-      margin: 10px 0;
-      border-radius: 4px;
-      font-weight: 500;
-    }
-    
-    .feedback-success {
-      background-color: #d4edda;
-      color: #155724;
-      border: 1px solid #c3e6cb;
-    }
-    
-    .feedback-error {
-      background-color: #f8d7da;
-      color: #721c24;
-      border: 1px solid #f5c6cb;
-    }
-    
-    .feedback-warning {
-      background-color: #fff3cd;
-      color: #856404;
-      border: 1px solid #ffeeba;
-    }
-
-    /* Clean MAC container styling */
-    .clean-mac-container {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-      padding: 10px;
-      background-color: #f8f9fa;
-      border-radius: 4px;
-      border: 1px dashed #dee2e6;
-    }
-
-    .clean-mac-label {
-      font-weight: bold;
-      color: #495057;
-      margin: 0;
-      white-space: nowrap;
-    }
-
-    .mac-input {
-      flex: 1;
-      min-width: 200px;
-      padding: 6px 12px;
-      border: 1px solid #ced4da;
-      border-radius: 4px;
-      font-family: monospace;
-      font-size: 14px;
-    }
-
-    .mac-input:focus {
-      border-color: #80bdff;
-      outline: 0;
-      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-    }
-
-    .btn-secondary {
-      background-color: #6c757d;
-      border-color: #6c757d;
-      color: #fff;
-      padding: 6px 16px;
-    }
-
-    .btn-secondary:hover {
-      background-color: #5a6268;
-      border-color: #545b62;
-      color: #fff;
-    }
-
-    /* Update MAC status display for removal status */
-    .mac-status.removed {
-      background-color: #e6f3ff;
-      color: #0066cc;
-      border: 1px solid #b3d9ff;
-    }
-
-    .mac-status.removal-pending {
-      background-color: #fff9e6;
-      color: #ff9900;
-      border: 1px solid #ffcc99;
-    }
-
-    .mac-status.removal-failed {
-      background-color: #ffe6e6;
-      color: #cc0000;
-      border: 1px solid #ff9999;
-    }
-
-    .user-actions {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #eee;
-      text-align: right;
-    }
-
-    /* No-data alerts styling */
-    .no-data-container {
-      margin: 10px 0;
-      padding: 15px;
-      border: 2px solid #ff9800;
-      border-radius: 6px;
-      background-color: #fff3e0;
-    }
-    
-    .no-data-row {
-      margin-bottom: 15px;
-    }
-    
-    .no-data-message {
-      padding: 12px;
-      background-color: #ffe0b2;
-      border-left: 4px solid #ff9800;
-      margin-bottom: 15px;
-      border-radius: 4px;
-    }
-    
-    .alert-text {
-      font-weight: bold;
-      color: #e65100;
-      font-size: 1.05em;
-    }
-    
-    .existing-records-section {
-      padding: 10px;
-      background-color: #fff;
-      border-radius: 4px;
-      border: 1px solid #ddd;
-    }
-    
-    .existing-record-row {
-      display: flex;
-      flex-wrap: wrap;
-      padding: 10px;
-      margin-bottom: 8px;
-      border-bottom: 1px dashed #eee;
-      background-color: #f9f9f9;
-    }
-    
-    .existing-record-row:last-child {
-      border-bottom: none;
-    }
-    
-    .no-existing-message {
-      font-style: italic;
-      color: #999;
-      padding: 10px;
-      text-align: center;
-      background-color: #f5f5f5;
-      border-radius: 4px;
-    }
-    
-    /* Blacklist-specific styling */
-    .existing-record-row .mac-address {
-      font-family: monospace;
-      background-color: #fff3e0;
-      padding: 3px 8px;
-      border-radius: 3px;
-      border: 1px solid #ffb74d;
-      color: #e65100;
-      font-weight: bold;
-    }
-    
-    .existing-record-row .blacklist-status {
-      background-color: #ffebee;
-      color: #c62828;
-      padding: 3px 8px;
-      border-radius: 3px;
-      border: 1px solid #ef5350;
-      font-weight: bold;
-      font-size: 0.9em;
-    }
-
-    /* Responsive design */
-    @media (max-width: 768px) {
-      .clean-mac-container {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
+  <script>
+    // Tab switching functionality
+    function switchTab(event, tabId) {
+      // Remove active class from all tabs and tab buttons
+      var tabContents = document.getElementsByClassName('tab-content');
+      for (var i = 0; i < tabContents.length; i++) {
+        tabContents[i].classList.remove('active');
       }
-      
-      .mac-input {
-        min-width: auto;
+
+      var tabButtons = document.getElementsByClassName('tab-button');
+      for (var i = 0; i < tabButtons.length; i++) {
+        tabButtons[i].classList.remove('active');
       }
+
+      // Add active class to the clicked tab and button
+      document.getElementById(tabId).classList.add('active');
+      event.currentTarget.classList.add('active');
+
+      // Store the active tab in sessionStorage
+      sessionStorage.setItem('activeTab', tabId);
     }
-  </style>
+
+    // Restore active tab on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      var activeTab = sessionStorage.getItem('activeTab');
+      if (activeTab) {
+        var tabButtons = document.getElementsByClassName('tab-button');
+        for (var i = 0; i < tabButtons.length; i++) {
+          tabButtons[i].classList.remove('active');
+        }
+        document.getElementById(activeTab).classList.add('active');
+
+        // Find and activate the corresponding button
+        var buttons = document.querySelectorAll('.tab-button');
+        buttons.forEach(function(btn) {
+          if (btn.onclick && btn.onclick.toString().includes(activeTab)) {
+            btn.classList.add('active');
+          }
+        });
+      }
+
+      // Update badge counts
+      updateBadgeCounts();
+    });
+
+    // Update badge counts for each tab
+    function updateBadgeCounts() {
+      var wlanItems = document.querySelectorAll('#wlan-tab .user-row').length;
+      var csvItems = document.querySelectorAll('#csv-tab .csv-row').length;
+      var nodataItems = document.querySelectorAll('#nodata-tab .no-data-row').length;
+      var netflowItems = document.querySelectorAll('#netflow-tab .data-row').length;
+
+      document.getElementById('wlan-count').textContent = wlanItems;
+      document.getElementById('csv-count').textContent = csvItems;
+      document.getElementById('nodata-count').textContent = nodataItems;
+      document.getElementById('netflow-count').textContent = netflowItems;
+    }
+
+    // Call updateBadgeCounts after AJAX updates (Wicket integration)
+    if (typeof Wicket !== 'undefined') {
+      Wicket.Event.subscribe('/ajax/call/complete', function() {
+        setTimeout(updateBadgeCounts, 100);
+      });
+    }
+  </script>
+
+  <!-- All styles are now in external CSS file: css/main.css -->
 
 </wicket:extend>
 

@@ -1,6 +1,15 @@
 package com.mycom.services;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
 import java.util.Properties;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONObject;
@@ -9,6 +18,8 @@ import org.slf4j.LoggerFactory;
 
 import com.mycom.process.wlanUserData;
 import com.mycom.utils.EmailConfig;
+import com.mycom.utils.eduoid;
+import com.mycom.utils.utils;
 
 import jakarta.mail.Authenticator;
 import jakarta.mail.Message;
@@ -126,10 +137,11 @@ public class EmailService {
             }
         }
 
-        String subject = "WLAN Incident Report for User: " + wlanUser.getSrcUser();
-        String content = createEmailContent(wlanUser);
+        String subject = "🔒 WLAN Security Incident Report - " + wlanUser.getSrcUser();
+        String htmlContent = createHtmlEmailContent(wlanUser);
+        String plainTextContent = createEmailContent(wlanUser); // Fallback
 
-        // --- Jakarta Mail Sending Logic --- 
+        // --- Jakarta Mail Sending Logic ---
         Properties props = new Properties();
         props.put("mail.smtp.host", config.getSmtpHost());
         props.put("mail.smtp.port", String.valueOf(config.getSmtpPort()));
@@ -169,14 +181,22 @@ public class EmailService {
             MimeMessage message = new MimeMessage(session);
             message.setFrom(new InternetAddress(config.getFromAddress()));
             message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipientAddress));
-            message.setSubject(subject);
-            message.setText(content, "utf-8"); // Set charset for content
+            message.setSubject(subject, "utf-8");
 
-            logger.info("Attempting to send email to {} (sentToUser={}) via {}:{}...", 
+            // Send HTML email with plain text fallback
+            if (htmlContent != null && !htmlContent.isEmpty()) {
+                message.setContent(htmlContent, "text/html; charset=utf-8");
+                logger.info("Email prepared with HTML content");
+            } else {
+                message.setText(plainTextContent, "utf-8");
+                logger.info("Email prepared with plain text content (HTML template unavailable)");
+            }
+
+            logger.info("Attempting to send email to {} (sentToUser={}) via {}:{}...",
                 recipientAddress, sentToUser, config.getSmtpHost(), config.getSmtpPort());
             Transport.send(message);
             logger.info("Email sent successfully to {} (sentToUser={})", recipientAddress, sentToUser);
-            
+
             return new EmailResult(true, recipientAddress, sentToUser);
 
         } catch (MessagingException e) {
@@ -189,7 +209,106 @@ public class EmailService {
     }
 
     /**
-     * Create the email content for a WLAN user.
+     * Load HTML email template from resources
+     */
+    private String loadEmailTemplate() {
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("email-templates/incident-report.html");
+             BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+
+            return reader.lines().collect(Collectors.joining("\n"));
+
+        } catch (IOException e) {
+            logger.error("Failed to load email template: {}", e.getMessage(), e);
+            return null;
+        }
+    }
+
+    /**
+     * Create HTML email content using template
+     */
+    private String createHtmlEmailContent(wlanUserData wlanUser) {
+        String template = loadEmailTemplate();
+
+        if (template == null) {
+            // Fallback to plain text if template cannot be loaded
+            logger.warn("HTML template not found, falling back to plain text email");
+            return createEmailContent(wlanUser);
+        }
+
+        // Extract user info
+        String userName = "Unknown User";
+        String schoolInfo = "No school information available";
+
+        if (!StringUtils.isBlank(wlanUser.getSrcUserInfo())) {
+            try {
+                JSONObject srcInfo = new JSONObject(wlanUser.getSrcUserInfo());
+                userName = srcInfo.optString("truename", "Unknown User");
+                String eduNo = srcInfo.optString("edu_no", "");
+
+                if (!eduNo.isEmpty()) {
+                    List<eduoid> schools = utils.initSchoolInfo(eduNo);
+                    if (!schools.isEmpty()) {
+                        eduoid school = schools.get(0);
+                        schoolInfo = String.format("%s (%s)", school.getSchoolname(), school.getCounty());
+                    }
+                }
+            } catch (Exception e) {
+                logger.warn("Error parsing user info for email: {}", e.getMessage());
+            }
+        }
+
+        // Build events list HTML
+        StringBuilder eventsList = new StringBuilder();
+        List<String> events = wlanUser.getFormattedEventTimeList();
+        if (events.isEmpty()) {
+            eventsList.append("<li class=\"event-item\">No specific events recorded in this timeframe.</li>");
+        } else {
+            for (String event : events) {
+                // Split event into time and description
+                String[] parts = event.split(" - ", 2);
+                String time = parts.length > 0 ? parts[0] : "";
+                String description = parts.length > 1 ? parts[1] : event;
+
+                eventsList.append("<li class=\"event-item\">")
+                          .append("<span class=\"event-time\">").append(escapeHtml(time)).append("</span>")
+                          .append("<span class=\"event-description\">").append(escapeHtml(description)).append("</span>")
+                          .append("</li>");
+            }
+        }
+
+        // Get current date
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        String reportDate = dateFormat.format(new Date());
+
+        // Replace placeholders
+        String html = template
+            .replace("{{SRC_USER}}", escapeHtml(wlanUser.getSrcUser()))
+            .replace("{{USER_NAME}}", escapeHtml(userName))
+            .replace("{{SCHOOL_INFO}}", escapeHtml(schoolInfo))
+            .replace("{{MAC_ADDRESS}}", escapeHtml(wlanUser.getMacAddress() != null ? wlanUser.getMacAddress() : "N/A"))
+            .replace("{{WLAN_USER}}", escapeHtml(wlanUser.getWlanUser() != null ? wlanUser.getWlanUser() : "N/A"))
+            .replace("{{EVENTS_LIST}}", eventsList.toString())
+            .replace("{{REPORT_DATE}}", reportDate);
+
+        return html;
+    }
+
+    /**
+     * Escape HTML special characters
+     */
+    private String escapeHtml(String text) {
+        if (text == null) {
+            return "";
+        }
+        return text.replace("&", "&amp;")
+                   .replace("<", "&lt;")
+                   .replace(">", "&gt;")
+                   .replace("\"", "&quot;")
+                   .replace("'", "&#39;");
+    }
+
+    /**
+     * Create plain text email content for a WLAN user (fallback).
      */
     private String createEmailContent(wlanUserData wlanUser) {
         StringBuilder content = new StringBuilder();
@@ -202,8 +321,6 @@ public class EmailService {
         if (!StringUtils.isBlank(wlanUser.getWlanUser())) {
             content.append("WLAN Username (from Roaming Data): ").append(wlanUser.getWlanUser()).append("\n");
         }
-        // Optionally include decoded user info if needed, be mindful of sensitive data
-        // content.append("Source User Info: ").append(wlanUser.getSrcUserInfo()).append("\n");
         content.append("\nRecent Events (Latest First):\n");
         content.append("------------------------\n");
         if (wlanUser.getEventTimeMap().isEmpty()) {
