@@ -33,10 +33,22 @@ CREATE INDEX idx_event_timestamp ON wlan_user_events(event_timestamp);
 -- from wlanUserDataHandler to uniquely identify the record set. 
 
 -- Add new columns to existing wlan_user_data table
-ALTER TABLE wlan_user_data 
+ALTER TABLE wlan_user_data
 ADD COLUMN blacklist_removal_status VARCHAR(20) DEFAULT NULL COMMENT 'Status of removal request: pending, success, failure',
 ADD COLUMN is_removal_requested BOOLEAN DEFAULT FALSE COMMENT 'Flag indicating if removal was requested for this MAC',
 ADD COLUMN removal_requested_at TIMESTAMP NULL DEFAULT NULL COMMENT 'When removal was requested';
 
 -- Add index for efficient removal status queries
-CREATE INDEX idx_removal_requested ON wlan_user_data(is_removal_requested, blacklist_removal_status); 
+CREATE INDEX idx_removal_requested ON wlan_user_data(is_removal_requested, blacklist_removal_status);
+
+-- Add email notification tracking columns
+ALTER TABLE wlan_user_data
+ADD COLUMN email_notification_sent BOOLEAN DEFAULT FALSE COMMENT 'Flag indicating if email notification was sent',
+ADD COLUMN email_notification_status VARCHAR(20) DEFAULT NULL COMMENT 'Status of email notification: pending, sent, failed',
+ADD COLUMN email_notification_sent_at TIMESTAMP NULL DEFAULT NULL COMMENT 'When email notification was sent',
+ADD COLUMN email_notification_recipient VARCHAR(255) DEFAULT NULL COMMENT 'Email address where notification was sent',
+ADD COLUMN email_notification_attempts INT DEFAULT 0 COMMENT 'Number of email send attempts',
+ADD COLUMN last_email_error TEXT DEFAULT NULL COMMENT 'Last email sending error message';
+
+-- Add index for efficient email notification queries
+CREATE INDEX idx_email_notification ON wlan_user_data(email_notification_sent, email_notification_status); 

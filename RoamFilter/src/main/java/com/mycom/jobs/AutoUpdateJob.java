@@ -2,6 +2,10 @@ package com.mycom.jobs;
 
 import com.mycom.process.DataHandler;
 import com.mycom.process.CsvModel;
+import com.mycom.process.wlanUserData;
+import com.mycom.dao.WlanUserDataDao;
+import com.mycom.services.EmailService;
+import com.mycom.services.EmailResult;
 import java.util.List;
 import com.mycom.controllers.WlanController;
 import org.slf4j.Logger;
@@ -34,10 +38,13 @@ public class AutoUpdateJob implements Serializable {
         private transient ScheduledExecutorService scheduler;
     private transient ExecutorService workerExecutor; // Separate executor for the actual job
     private transient WlanController wlanController;
+    private transient WlanUserDataDao wlanUserDataDao;
+    private transient EmailService emailService;
     private transient AtomicBoolean isServiceRunning = new AtomicBoolean(false);
     private transient AtomicBoolean isJobExecuting = new AtomicBoolean(false); // Tracks if a job is currently executing
     private static final long UPDATE_INTERVAL_HOURS = 1; // Run every hour
     private static transient AutoUpdateJob instance;
+    private static final int MAX_EMAIL_RETRY_ATTEMPTS = 3;
 
     /**
      * Private constructor for singleton pattern
@@ -47,9 +54,11 @@ public class AutoUpdateJob implements Serializable {
 
         try {
             this.wlanController = new WlanController();
-            logger.info("AutoUpdateJob initialized successfully");
+            this.wlanUserDataDao = new WlanUserDataDao("db.properties");
+            this.emailService = new EmailService("email.properties");
+            logger.info("AutoUpdateJob initialized successfully with email automation");
         } catch (Exception e) {
-            logger.error("Failed to initialize WlanController in AutoUpdateJob: {}", e.getMessage(), e);
+            logger.error("Failed to initialize AutoUpdateJob components: {}", e.getMessage(), e);
         }
     }
 
@@ -223,20 +232,38 @@ public class AutoUpdateJob implements Serializable {
             // Step 2: Update the Aruba blacklists
             logger.info("STEP 2: Updating Aruba blacklists | Job ID: {}", jobId);
             long step2Start = System.currentTimeMillis();
-            
+
             boolean updateSuccess = wlanController.updateArubaBlacklists();
-            
+
             long step2Time = System.currentTimeMillis() - step2Start;
-            
+
             if (updateSuccess) {
                 logger.info("STEP 2 SUCCESS: Aruba blacklists updated | Job ID: {} | Time: {}ms", jobId, step2Time);
             } else {
                 logger.error("STEP 2 FAILED: Some errors occurred during blacklist update | Job ID: {} | Time: {}ms", jobId, step2Time);
             }
-            
+
+            // Step 3: Send automated email notifications
+            logger.info("STEP 3: Sending automated email notifications | Job ID: {}", jobId);
+            long step3Start = System.currentTimeMillis();
+
+            int emailsSent = 0;
+            int emailsFailed = 0;
+
+            try {
+                emailsSent = sendAutomatedEmailNotifications(jobId);
+                long step3Time = System.currentTimeMillis() - step3Start;
+                logger.info("STEP 3 COMPLETED: Email notifications processed | Job ID: {} | Sent: {} | Time: {}ms",
+                    jobId, emailsSent, step3Time);
+            } catch (Exception e) {
+                long step3Time = System.currentTimeMillis() - step3Start;
+                logger.error("STEP 3 FAILED: Error during email notification | Job ID: {} | Error: '{}' | Time: {}ms",
+                    jobId, e.getMessage(), step3Time, e);
+            }
+
             long totalTime = System.currentTimeMillis() - startTime;
-            logger.info("=== AUTO UPDATE JOB COMPLETED === Job ID: {} | Success: {} | Total time: {}ms", 
-                jobId, updateSuccess, totalTime);
+            logger.info("=== AUTO UPDATE JOB COMPLETED === Job ID: {} | Blacklist Success: {} | Emails Sent: {} | Total time: {}ms",
+                jobId, updateSuccess, emailsSent, totalTime);
                 
         } catch (Exception e) {
             long totalTime = System.currentTimeMillis() - startTime;
@@ -245,6 +272,114 @@ public class AutoUpdateJob implements Serializable {
         }
     }
     
+    /**
+     * Send automated email notifications to users pending notification
+     *
+     * @param jobId Job identifier for logging
+     * @return Number of emails successfully sent
+     */
+    private int sendAutomatedEmailNotifications(String jobId) {
+        if (wlanUserDataDao == null || emailService == null) {
+            logger.warn("EMAIL AUTOMATION: Cannot send emails - services not initialized | Job ID: {}", jobId);
+            return 0;
+        }
+
+        if (!emailService.isReady()) {
+            logger.warn("EMAIL AUTOMATION: Email service not configured | Job ID: {}", jobId);
+            return 0;
+        }
+
+        logger.info("EMAIL AUTOMATION: Starting email notification process | Job ID: {}", jobId);
+
+        // Get users pending email notification
+        List<wlanUserData> pendingUsers = wlanUserDataDao.getUsersPendingEmailNotification();
+
+        if (pendingUsers == null || pendingUsers.isEmpty()) {
+            logger.info("EMAIL AUTOMATION: No users pending email notification | Job ID: {}", jobId);
+            return 0;
+        }
+
+        logger.info("EMAIL AUTOMATION: Found {} users pending notification | Job ID: {}", pendingUsers.size(), jobId);
+
+        int emailsSent = 0;
+        int emailsFailed = 0;
+
+        for (wlanUserData user : pendingUsers) {
+            String userIdentifier = user.getSrcUser();
+
+            try {
+                logger.info("EMAIL AUTOMATION: Sending notification to user: {} | Job ID: {}", userIdentifier, jobId);
+
+                // Send email
+                EmailResult result = emailService.sendEmail(user);
+
+                if (result.isSuccess()) {
+                    // Update database with success status
+                    boolean updated = wlanUserDataDao.updateEmailNotificationStatus(
+                        userIdentifier,
+                        true,
+                        result.getRecipientAddress(),
+                        null
+                    );
+
+                    if (updated) {
+                        emailsSent++;
+                        logger.info("EMAIL AUTOMATION SUCCESS: Email sent to {} | Recipient: {} | Job ID: {}",
+                            userIdentifier, result.getRecipientAddress(), jobId);
+                    } else {
+                        logger.warn("EMAIL AUTOMATION WARNING: Email sent but DB update failed | User: {} | Job ID: {}",
+                            userIdentifier, jobId);
+                    }
+                } else {
+                    // Update database with failure status
+                    String errorMsg = result.getErrorMessage() != null ? result.getErrorMessage() : "Unknown error";
+                    wlanUserDataDao.updateEmailNotificationStatus(
+                        userIdentifier,
+                        false,
+                        null,
+                        errorMsg
+                    );
+
+                    emailsFailed++;
+                    logger.error("EMAIL AUTOMATION FAILED: Could not send email to {} | Error: {} | Job ID: {}",
+                        userIdentifier, errorMsg, jobId);
+                }
+
+            } catch (Exception e) {
+                emailsFailed++;
+                logger.error("EMAIL AUTOMATION EXCEPTION: Error sending email to {} | Error: {} | Job ID: {}",
+                    userIdentifier, e.getMessage(), jobId, e);
+
+                // Update database with exception
+                try {
+                    wlanUserDataDao.updateEmailNotificationStatus(
+                        userIdentifier,
+                        false,
+                        null,
+                        "Exception: " + e.getMessage()
+                    );
+                } catch (Exception dbEx) {
+                    logger.error("EMAIL AUTOMATION: Failed to update DB after exception | User: {} | Job ID: {}",
+                        userIdentifier, jobId, dbEx);
+                }
+            }
+
+            // Small delay between emails to avoid overwhelming the SMTP server
+            try {
+                Thread.sleep(500); // 500ms delay between emails
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                logger.warn("EMAIL AUTOMATION: Sleep interrupted | Job ID: {}", jobId);
+                break;
+            }
+        }
+
+        logger.info("EMAIL AUTOMATION COMPLETED: Sent: {} | Failed: {} | Total: {} | Job ID: {}",
+            emailsSent, emailsFailed, pendingUsers.size(), jobId);
+
+        return emailsSent;
+    }
+
     /**
      * Manual execution of the update job for testing purposes
      */
@@ -318,10 +453,12 @@ public class AutoUpdateJob implements Serializable {
             this.isServiceRunning.set(wasRunning);
         }
 
-        // Reinitialize the WlanController
+        // Reinitialize the WlanController, DAO, and EmailService
         try {
             this.wlanController = new WlanController();
-            logger.info("AutoUpdateJob deserialized and reinitialized successfully with running state: {}", wasRunning);
+            this.wlanUserDataDao = new WlanUserDataDao("db.properties");
+            this.emailService = new EmailService("email.properties");
+            logger.info("AutoUpdateJob deserialized and reinitialized successfully with running state: {} and email automation", wasRunning);
 
             // If the service was running before serialization, restart it
             if (wasRunning) {
@@ -329,7 +466,7 @@ public class AutoUpdateJob implements Serializable {
                 startService();
             }
         } catch (Exception e) {
-            logger.error("Failed to reinitialize WlanController after deserialization: {}", e.getMessage(), e);
+            logger.error("Failed to reinitialize AutoUpdateJob components after deserialization: {}", e.getMessage(), e);
         }
     }
 }

@@ -1,8 +1,8 @@
 # RoamFilter System Workflow Chart
 
-**Generated Date:** October 11, 2025  
-**Project:** RoamFilter - IPS-Triggered Network Access Control System  
-**Version:** 0.5.3
+**Generated Date:** October 11, 2025
+**Project:** RoamFilter - IPS-Triggered Network Access Control System
+**Version:** 0.6.0
 
 ---
 

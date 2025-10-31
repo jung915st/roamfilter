@@ -1,7 +1,7 @@
 # RoamFilter Project Refinement Summary
 
 **Date**: October 31, 2025
-**Version**: 0.5.3
+**Version**: 0.6.0
 **Status**: ✅ Successfully Completed
 
 ## Overview
@@ -192,7 +192,7 @@ private String escapeHtml(String text)
 
 ### Packaging Success
 ```
-[INFO] Building war: .../RoamFilter-0.5.3.war
+[INFO] Building war: .../RoamFilter-0.6.0.war
 [INFO] BUILD SUCCESS
 [INFO] Total time: 15.236 s
 ```
@@ -386,4 +386,4 @@ For questions or issues, please refer to:
 
 **Last Updated**: October 31, 2025
 **Maintained By**: Development Team
-**Version**: 0.5.3
+**Version**: 0.6.0

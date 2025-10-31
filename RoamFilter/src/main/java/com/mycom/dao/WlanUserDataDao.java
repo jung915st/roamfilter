@@ -582,35 +582,178 @@ public class WlanUserDataDao implements Serializable {
     public String getMacRemovalStatus(String macAddress) {
         long startTime = System.currentTimeMillis();
         String sql = "SELECT blacklist_removal_status FROM wlan_user_data WHERE mac_address = ?";
-        
+
         logger.info("DB STATUS: Getting MAC removal status | MAC: '{}' | SQL: '{}'", macAddress, sql);
-        
+
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+
             pstmt.setString(1, macAddress);
             logger.debug("DB STATUS: Executing query | MAC: '{}' | Param: '{}'", macAddress, macAddress);
-            
+
             ResultSet rs = pstmt.executeQuery();
             long processingTime = System.currentTimeMillis() - startTime;
-            
+
             if (rs.next()) {
                 String status = rs.getString("blacklist_removal_status");
-                logger.info("DB STATUS SUCCESS: Retrieved MAC removal status | MAC: '{}' | Status: '{}' | Time: {}ms", 
+                logger.info("DB STATUS SUCCESS: Retrieved MAC removal status | MAC: '{}' | Status: '{}' | Time: {}ms",
                     macAddress, status, processingTime);
                 return status;
             } else {
-                logger.warn("DB STATUS WARNING: No record found for MAC | MAC: '{}' | Time: {}ms", 
+                logger.warn("DB STATUS WARNING: No record found for MAC | MAC: '{}' | Time: {}ms",
                     macAddress, processingTime);
                 return null;
             }
-            
+
         } catch (SQLException e) {
             long processingTime = System.currentTimeMillis() - startTime;
-            logger.error("DB STATUS ERROR: Failed to get MAC removal status | MAC: '{}' | Error: '{}' | Time: {}ms", 
+            logger.error("DB STATUS ERROR: Failed to get MAC removal status | MAC: '{}' | Error: '{}' | Time: {}ms",
                 macAddress, e.getMessage(), processingTime, e);
         }
-        
+
         return null;
+    }
+
+    /**
+     * Get users who need email notification (not yet sent or failed)
+     * Filters for users added/updated in the last 24 hours to avoid resending old notifications
+     *
+     * @return List of wlanUserData who need email notifications
+     */
+    public List<wlanUserData> getUsersPendingEmailNotification() {
+        List<wlanUserData> users = new ArrayList<>();
+        String sql = "SELECT * FROM wlan_user_data " +
+                     "WHERE (email_notification_sent = FALSE OR email_notification_status = 'failed') " +
+                     "AND email_notification_attempts < 3 " +  // Limit retry attempts
+                     "AND updated_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR) " +  // Only recent records
+                     "AND latest_timestamp >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) " +  // Consistent 8-month filter
+                     "ORDER BY updated_at DESC";
+
+        logger.info("EMAIL QUERY: Retrieving users pending email notification");
+
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                wlanUserData user = new wlanUserData();
+                user.setSrcUser(rs.getString("user_identifier"));
+                user.setWlanUser(rs.getString("wlan_user"));
+                user.setWlanUserInfo(rs.getString("wlan_user_info"));
+                user.setSrcUserInfo(rs.getString("src_user_info"));
+                user.setDstUser(rs.getString("dst_user"));
+                user.setDstUserInfo(rs.getString("dst_user_info"));
+                user.setMacAddress(rs.getString("mac_address"));
+                Timestamp ts = rs.getTimestamp("latest_timestamp");
+                user.setEarliestTimestamp(ts != null ? ts.toLocalDateTime().format(DB_TIMESTAMP_FORMATTER) : null);
+
+                // Load events for each user
+                loadEventsForUser(user);
+                users.add(user);
+            }
+
+            logger.info("EMAIL QUERY SUCCESS: Found {} users pending email notification", users.size());
+
+        } catch (SQLException e) {
+            logger.error("EMAIL QUERY ERROR: Failed to retrieve users pending notification: {}", e.getMessage(), e);
+        }
+
+        return users;
+    }
+
+    /**
+     * Update email notification status for a user
+     *
+     * @param userIdentifier User identifier
+     * @param success Whether email was sent successfully
+     * @param recipient Email address where notification was sent
+     * @param errorMessage Error message if sending failed
+     * @return true if update was successful
+     */
+    public boolean updateEmailNotificationStatus(String userIdentifier, boolean success, String recipient, String errorMessage) {
+        long startTime = System.currentTimeMillis();
+        String sql = "UPDATE wlan_user_data SET " +
+                     "email_notification_sent = ?, " +
+                     "email_notification_status = ?, " +
+                     "email_notification_sent_at = ?, " +
+                     "email_notification_recipient = ?, " +
+                     "email_notification_attempts = email_notification_attempts + 1, " +
+                     "last_email_error = ? " +
+                     "WHERE user_identifier = ?";
+
+        String status = success ? "sent" : "failed";
+        logger.info("EMAIL UPDATE: Updating notification status | User: '{}' | Success: {} | Status: '{}'",
+            userIdentifier, success, status);
+
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            Timestamp currentTime = success ? new Timestamp(System.currentTimeMillis()) : null;
+            pstmt.setBoolean(1, success);
+            pstmt.setString(2, status);
+            pstmt.setTimestamp(3, currentTime);
+            pstmt.setString(4, recipient);
+            pstmt.setString(5, errorMessage);
+            pstmt.setString(6, userIdentifier);
+
+            int affectedRows = pstmt.executeUpdate();
+            long processingTime = System.currentTimeMillis() - startTime;
+
+            if (affectedRows > 0) {
+                logger.info("EMAIL UPDATE SUCCESS: Notification status updated | User: '{}' | Recipient: '{}' | Time: {}ms",
+                    userIdentifier, recipient, processingTime);
+                return true;
+            } else {
+                logger.warn("EMAIL UPDATE WARNING: No rows affected | User: '{}' | Time: {}ms",
+                    userIdentifier, processingTime);
+                return false;
+            }
+
+        } catch (SQLException e) {
+            long processingTime = System.currentTimeMillis() - startTime;
+            logger.error("EMAIL UPDATE ERROR: Failed to update notification status | User: '{}' | Error: '{}' | Time: {}ms",
+                userIdentifier, e.getMessage(), processingTime, e);
+            return false;
+        }
+    }
+
+    /**
+     * Reset email notification status for testing purposes
+     * Use with caution - only for testing!
+     *
+     * @param userIdentifier User identifier to reset
+     * @return true if reset was successful
+     */
+    public boolean resetEmailNotificationStatus(String userIdentifier) {
+        String sql = "UPDATE wlan_user_data SET " +
+                     "email_notification_sent = FALSE, " +
+                     "email_notification_status = NULL, " +
+                     "email_notification_sent_at = NULL, " +
+                     "email_notification_recipient = NULL, " +
+                     "email_notification_attempts = 0, " +
+                     "last_email_error = NULL " +
+                     "WHERE user_identifier = ?";
+
+        logger.warn("EMAIL RESET: Resetting notification status for user: {}", userIdentifier);
+
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, userIdentifier);
+            int affectedRows = pstmt.executeUpdate();
+
+            if (affectedRows > 0) {
+                logger.info("EMAIL RESET SUCCESS: Notification status reset for user: {}", userIdentifier);
+                return true;
+            } else {
+                logger.warn("EMAIL RESET WARNING: No rows affected for user: {}", userIdentifier);
+                return false;
+            }
+
+        } catch (SQLException e) {
+            logger.error("EMAIL RESET ERROR: Failed to reset notification status for user {}: {}",
+                userIdentifier, e.getMessage(), e);
+            return false;
+        }
     }
 } 
