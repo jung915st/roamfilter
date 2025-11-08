@@ -92,26 +92,26 @@
 
         <!-- Tab Navigation -->
         <div class="tab-navigation">
-          <button type="button" class="tab-button active" onclick="switchTab(event, 'wlan-tab')">
+          <a wicket:id="wlanTabLink" class="tab-button">
             WLAN User Data
-          </button>
-          <button type="button" class="tab-button" onclick="switchTab(event, 'csv-tab')">
+          </a>
+          <a wicket:id="csvTabLink" class="tab-button">
             NCloud CSV Data
-          </button>
-          <button type="button" class="tab-button" onclick="switchTab(event, 'nodata-tab')">
+          </a>
+          <a wicket:id="nodataTabLink" class="tab-button">
             No-Data Alerts
-          </button>
-          <button type="button" class="tab-button" onclick="switchTab(event, 'netflow-tab')">
+          </a>
+          <a wicket:id="netflowTabLink" class="tab-button">
             Netflow Data
-          </button>
+          </a>
         </div>
 
         <!-- Tab Content: WLAN User Data -->
-        <div id="wlan-tab" class="tab-content active">
+        <div wicket:id="wlanTabContent" class="tab-content">
           <div class="card">
             <div class="card-header">
               <h3 class="card-title">WLAN User Data</h3>
-              <span class="badge badge-count" id="wlan-count">0</span>
+              <span wicket:id="wlanCountBadge" class="badge badge-count">0</span>
             </div>
           <div wicket:id="wlanlist" class="wlan-user-info">
             <div class="user-row">
@@ -145,11 +145,11 @@
         </div>
 
         <!-- Tab Content: NCloud CSV Data -->
-        <div id="csv-tab" class="tab-content">
+        <div wicket:id="csvTabContent" class="tab-content">
           <div class="card">
             <div class="card-header">
               <h3 class="card-title">NCloud CSV Data</h3>
-              <span class="badge badge-count" id="csv-count">0</span>
+              <span wicket:id="csvCountBadge" class="badge badge-count">0</span>
             </div>
           <div wicket:id="csvlist" class="data-container">
             <div class="csv-row">
@@ -179,11 +179,11 @@
         </div>
 
         <!-- Tab Content: No-Data Alerts -->
-        <div id="nodata-tab" class="tab-content">
+        <div wicket:id="nodataTabContent" class="tab-content">
           <div class="card">
             <div class="card-header">
               <h3 class="card-title">No-Data Alerts</h3>
-              <span class="badge badge-count" id="nodata-count">0</span>
+              <span wicket:id="nodataCountBadge" class="badge badge-count">0</span>
             </div>
           <div wicket:id="nodatalist" class="no-data-container">
             <div class="no-data-row">
@@ -229,11 +229,11 @@
         </div>
 
         <!-- Tab Content: Netflow Data -->
-        <div id="netflow-tab" class="tab-content">
+        <div wicket:id="netflowTabContent" class="tab-content">
           <div class="card">
             <div class="card-header">
               <h3 class="card-title">Netflow Data</h3>
-              <span class="badge badge-count" id="netflow-count">0</span>
+              <span wicket:id="netflowCountBadge" class="badge badge-count">0</span>
             </div>
           <div wicket:id="datalist" class="data-container">
             <div class="data-row">
@@ -288,72 +288,6 @@
 
     <span wicket:id="htmLabel"></span>
   </div>
-
-  <script>
-    // Tab switching functionality
-    function switchTab(event, tabId) {
-      // Remove active class from all tabs and tab buttons
-      var tabContents = document.getElementsByClassName('tab-content');
-      for (var i = 0; i < tabContents.length; i++) {
-        tabContents[i].classList.remove('active');
-      }
-
-      var tabButtons = document.getElementsByClassName('tab-button');
-      for (var i = 0; i < tabButtons.length; i++) {
-        tabButtons[i].classList.remove('active');
-      }
-
-      // Add active class to the clicked tab and button
-      document.getElementById(tabId).classList.add('active');
-      event.currentTarget.classList.add('active');
-
-      // Store the active tab in sessionStorage
-      sessionStorage.setItem('activeTab', tabId);
-    }
-
-    // Restore active tab on page load
-    document.addEventListener('DOMContentLoaded', function() {
-      var activeTab = sessionStorage.getItem('activeTab');
-      if (activeTab) {
-        var tabButtons = document.getElementsByClassName('tab-button');
-        for (var i = 0; i < tabButtons.length; i++) {
-          tabButtons[i].classList.remove('active');
-        }
-        document.getElementById(activeTab).classList.add('active');
-
-        // Find and activate the corresponding button
-        var buttons = document.querySelectorAll('.tab-button');
-        buttons.forEach(function(btn) {
-          if (btn.onclick && btn.onclick.toString().includes(activeTab)) {
-            btn.classList.add('active');
-          }
-        });
-      }
-
-      // Update badge counts
-      updateBadgeCounts();
-    });
-
-    // Update badge counts for each tab
-    function updateBadgeCounts() {
-      var wlanItems = document.querySelectorAll('#wlan-tab .user-row').length;
-      var csvItems = document.querySelectorAll('#csv-tab .csv-row').length;
-      var nodataItems = document.querySelectorAll('#nodata-tab .no-data-row').length;
-      var netflowItems = document.querySelectorAll('#netflow-tab .data-row').length;
-
-      document.getElementById('wlan-count').textContent = wlanItems;
-      document.getElementById('csv-count').textContent = csvItems;
-      document.getElementById('nodata-count').textContent = nodataItems;
-      document.getElementById('netflow-count').textContent = netflowItems;
-    }
-
-    // Call updateBadgeCounts after AJAX updates (Wicket integration)
-    if (typeof Wicket !== 'undefined') {
-      Wicket.Event.subscribe('/ajax/call/complete', function() {
-        setTimeout(updateBadgeCounts, 100);
-      });
-    }
-  </script>
 
   <!-- All styles are now in external CSS file: css/main.css -->
 

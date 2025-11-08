@@ -56,6 +56,17 @@ public class HomePage extends BasePage {
     private TextField<String> cleanMacInput;
     private AjaxButton removeMacButton;
 
+    // Tab management - server-side state
+    private String activeTab = "wlan"; // Default active tab
+    private WebMarkupContainer wlanTabContent;
+    private WebMarkupContainer csvTabContent;
+    private WebMarkupContainer nodataTabContent;
+    private WebMarkupContainer netflowTabContent;
+    private Label wlanCountBadge;
+    private Label csvCountBadge;
+    private Label nodataCountBadge;
+    private Label netflowCountBadge;
+
 	public HomePage(final PageParameters parameters) {
     super(parameters);
 	getApplication().getMarkupSettings().setDefaultMarkupEncoding("UTF-8");
@@ -125,8 +136,9 @@ public class HomePage extends BasePage {
       csvModel = Collections.emptyList();
       noDataList = Collections.emptyList();
     }
-    dataForm.add(csvlistview("csvlist", csvModel));
-    dataForm.add(nodatalistview("nodatalist", noDataList));
+    // Store references to list views (will be added to tab containers later)
+    ListView<CsvModel> csvListView = csvlistview("csvlist", csvModel);
+    ListView<NoDataInfo> nodataListView = nodatalistview("nodatalist", noDataList);
 
     // Process WLAN user data - MERGE newly generated + existing database records
     wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
@@ -195,11 +207,66 @@ public class HomePage extends BasePage {
       logger.error("Error processing WLAN User data: {}", e.getMessage(), e);
       wlanUserDataList = Collections.emptyList();
     }
-    dataForm.add(wlanlistview("wlanlist", wlanUserDataList));
+    // Store reference to wlan list view (will be added to tab container later)
+    ListView<wlanUserData> wlanListView = wlanlistview("wlanlist", wlanUserDataList);
 
     // Add email notification button
     // DISABLED: Email functionality temporarily disabled
     // addNotificationButtons(dataForm, wlanUserDataList, wlanHandler);
+
+    // Initialize tab containers
+    wlanTabContent = new WebMarkupContainer("wlanTabContent");
+    wlanTabContent.setOutputMarkupId(true);
+    wlanTabContent.setOutputMarkupPlaceholderTag(true);
+
+    csvTabContent = new WebMarkupContainer("csvTabContent");
+    csvTabContent.setOutputMarkupId(true);
+    csvTabContent.setOutputMarkupPlaceholderTag(true);
+
+    nodataTabContent = new WebMarkupContainer("nodataTabContent");
+    nodataTabContent.setOutputMarkupId(true);
+    nodataTabContent.setOutputMarkupPlaceholderTag(true);
+
+    netflowTabContent = new WebMarkupContainer("netflowTabContent");
+    netflowTabContent.setOutputMarkupId(true);
+    netflowTabContent.setOutputMarkupPlaceholderTag(true);
+
+    // Initialize badge counts with current sizes
+    wlanCountBadge = new Label("wlanCountBadge", Model.of(String.valueOf(wlanUserDataList.size())));
+    wlanCountBadge.setOutputMarkupId(true);
+
+    csvCountBadge = new Label("csvCountBadge", Model.of(String.valueOf(csvModel.size())));
+    csvCountBadge.setOutputMarkupId(true);
+
+    nodataCountBadge = new Label("nodataCountBadge", Model.of(String.valueOf(noDataList.size())));
+    nodataCountBadge.setOutputMarkupId(true);
+
+    netflowCountBadge = new Label("netflowCountBadge", Model.of(String.valueOf(dataModel.size())));
+    netflowCountBadge.setOutputMarkupId(true);
+
+    // Add badge counts to their respective tab containers
+    wlanTabContent.add(wlanCountBadge);
+    csvTabContent.add(csvCountBadge);
+    nodataTabContent.add(nodataCountBadge);
+    netflowTabContent.add(netflowCountBadge);
+
+    // Add list views to their respective tab containers
+    wlanTabContent.add(wlanListView);
+    csvTabContent.add(csvListView);
+    nodataTabContent.add(nodataListView);
+    netflowTabContent.add(datalistview("datalist", dataModel));
+
+    // Update tab visibility based on activeTab
+    updateTabVisibility();
+
+    // Add tab containers to form
+    dataForm.add(wlanTabContent);
+    dataForm.add(csvTabContent);
+    dataForm.add(nodataTabContent);
+    dataForm.add(netflowTabContent);
+
+    // Add AJAX tab links
+    addTabLinks(dataForm);
 
     webMarkupContainer.add(dataForm);
 
@@ -214,7 +281,6 @@ public class HomePage extends BasePage {
                 // Re-fetch RoamData
                 List<RoamDataModel> updatedRoamData = DataHandler.getDataList();
                 logger.debug("Refreshed RoamData: {} records", updatedRoamData.size());
-                updateListView("datalist", updatedRoamData);
 
                 // Re-fetch CSV data
                 DataHandler handler = new DataHandler();
@@ -240,8 +306,19 @@ public class HomePage extends BasePage {
                     updatedCsvData = Collections.emptyList();
                     updatedNoDataList = Collections.emptyList();
                 }
-                updateListView("csvlist", updatedCsvData);
-                updateListView("nodatalist", updatedNoDataList);
+                // Update CSV list
+                @SuppressWarnings("unchecked")
+                ListView<CsvModel> csvList = (ListView<CsvModel>) csvTabContent.get("csvlist");
+                if (csvList != null) {
+                    csvList.setDefaultModelObject(updatedCsvData);
+                }
+
+                // Update nodata list
+                @SuppressWarnings("unchecked")
+                ListView<NoDataInfo> nodataList = (ListView<NoDataInfo>) nodataTabContent.get("nodatalist");
+                if (nodataList != null) {
+                    nodataList.setDefaultModelObject(updatedNoDataList);
+                }
 
                 // Re-process WLAN User Data
                 wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
@@ -251,10 +328,32 @@ public class HomePage extends BasePage {
                     logger.debug("Refreshed and sorted WLAN User Data: {} records", updatedWlanData.size());
                     logWlanData(updatedWlanData); // Log summary of new data
                 }
-                updateListView("wlanlist", updatedWlanData);
-                
-                // Add the form to the target to refresh the lists
-                target.add(dataForm);
+
+                // Update WLAN list
+                @SuppressWarnings("unchecked")
+                ListView<wlanUserData> wlanList = (ListView<wlanUserData>) wlanTabContent.get("wlanlist");
+                if (wlanList != null) {
+                    wlanList.setDefaultModelObject(updatedWlanData);
+                }
+
+                // Update Netflow list
+                @SuppressWarnings("unchecked")
+                ListView<RoamDataModel> datalist = (ListView<RoamDataModel>) netflowTabContent.get("datalist");
+                if (datalist != null) {
+                    datalist.setDefaultModelObject(updatedRoamData);
+                }
+
+                // Update badge counts
+                wlanCountBadge.setDefaultModelObject(String.valueOf(updatedWlanData.size()));
+                csvCountBadge.setDefaultModelObject(String.valueOf(updatedCsvData != null ? updatedCsvData.size() : 0));
+                nodataCountBadge.setDefaultModelObject(String.valueOf(updatedNoDataList.size()));
+                netflowCountBadge.setDefaultModelObject(String.valueOf(updatedRoamData.size()));
+
+                // Add the tab containers to the target to refresh the lists
+                target.add(wlanTabContent);
+                target.add(csvTabContent);
+                target.add(nodataTabContent);
+                target.add(netflowTabContent);
                 logger.info("Data refresh complete.");
 
             } catch (Exception e) {
@@ -284,9 +383,9 @@ public class HomePage extends BasePage {
                     return;
                 }
                 
-                // Get the current wlanUserData list from the list view
+                // Get the current wlanUserData list from the list view (now in wlanTabContent)
                 @SuppressWarnings("unchecked")
-                ListView<wlanUserData> wlanListView = (ListView<wlanUserData>) dataForm.get("wlanlist");
+                ListView<wlanUserData> wlanListView = (ListView<wlanUserData>) wlanTabContent.get("wlanlist");
                 if (wlanListView != null) {
                     @SuppressWarnings("unchecked")
                     List<wlanUserData> wlanUsers = (List<wlanUserData>) wlanListView.getDefaultModelObject();
@@ -316,7 +415,7 @@ public class HomePage extends BasePage {
                             
                             // Update the list view with the updated users
                             wlanListView.setDefaultModelObject(wlanUsers);
-                            target.add(dataForm); // Refresh the form to show updated statuses
+                            target.add(wlanTabContent); // Refresh the wlan tab content to show updated statuses
                         }
                     }
                 }
@@ -863,17 +962,6 @@ public class HomePage extends BasePage {
         logger.info("Email notification buttons disabled");
     }
 
-    private void updateListView(String id, List<?> newData) {
-        ListView<?> listView = (ListView<?>) dataForm.get(id);
-        if (listView != null) {
-            // Update the model's underlying list
-            listView.setDefaultModelObject(newData);
-            logger.debug("Updated model for ListView: {}", id);
-        } else {
-            logger.error("Could not find ListView with id: {}", id);
-        }
-    }
-
     /**
      * Gets the WlanController instance, initializing it if necessary.
      * This lazy initialization approach helps with serialization issues.
@@ -913,6 +1001,148 @@ public class HomePage extends BasePage {
         if (macAddress == null) return false;
         String pattern = "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$";
         return macAddress.matches(pattern);
+    }
+
+    /**
+     * Updates the visibility and CSS classes of tab contents based on the active tab
+     */
+    private void updateTabVisibility() {
+        // Set visibility based on active tab
+        wlanTabContent.setVisible("wlan".equals(activeTab));
+        csvTabContent.setVisible("csv".equals(activeTab));
+        nodataTabContent.setVisible("nodata".equals(activeTab));
+        netflowTabContent.setVisible("netflow".equals(activeTab));
+
+        // Add or remove 'active' CSS class
+        wlanTabContent.add(AttributeModifier.replace("class",
+            "wlan".equals(activeTab) ? "tab-content active" : "tab-content"));
+        csvTabContent.add(AttributeModifier.replace("class",
+            "csv".equals(activeTab) ? "tab-content active" : "tab-content"));
+        nodataTabContent.add(AttributeModifier.replace("class",
+            "nodata".equals(activeTab) ? "tab-content active" : "tab-content"));
+        netflowTabContent.add(AttributeModifier.replace("class",
+            "netflow".equals(activeTab) ? "tab-content active" : "tab-content"));
+
+        logger.debug("Updated tab visibility - active tab: {}", activeTab);
+    }
+
+    /**
+     * Adds AJAX links for tab switching
+     */
+    private void addTabLinks(StatelessForm<RoamDataModel> dataForm) {
+        // WLAN Tab Link
+        AjaxLink<Void> wlanTabLink = new AjaxLink<Void>("wlanTabLink") {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void onClick(AjaxRequestTarget target) {
+                activeTab = "wlan";
+                updateTabVisibility();
+                target.add(wlanTabContent);
+                target.add(csvTabContent);
+                target.add(nodataTabContent);
+                target.add(netflowTabContent);
+                logger.info("Switched to WLAN tab");
+            }
+
+            @Override
+            protected void onComponentTag(org.apache.wicket.markup.ComponentTag tag) {
+                super.onComponentTag(tag);
+                if ("wlan".equals(activeTab)) {
+                    tag.put("class", "tab-button active");
+                } else {
+                    tag.put("class", "tab-button");
+                }
+            }
+        };
+        wlanTabLink.setOutputMarkupId(true);
+        dataForm.add(wlanTabLink);
+
+        // CSV Tab Link
+        AjaxLink<Void> csvTabLink = new AjaxLink<Void>("csvTabLink") {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void onClick(AjaxRequestTarget target) {
+                activeTab = "csv";
+                updateTabVisibility();
+                target.add(wlanTabContent);
+                target.add(csvTabContent);
+                target.add(nodataTabContent);
+                target.add(netflowTabContent);
+                logger.info("Switched to CSV tab");
+            }
+
+            @Override
+            protected void onComponentTag(org.apache.wicket.markup.ComponentTag tag) {
+                super.onComponentTag(tag);
+                if ("csv".equals(activeTab)) {
+                    tag.put("class", "tab-button active");
+                } else {
+                    tag.put("class", "tab-button");
+                }
+            }
+        };
+        csvTabLink.setOutputMarkupId(true);
+        dataForm.add(csvTabLink);
+
+        // No-Data Tab Link
+        AjaxLink<Void> nodataTabLink = new AjaxLink<Void>("nodataTabLink") {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void onClick(AjaxRequestTarget target) {
+                activeTab = "nodata";
+                updateTabVisibility();
+                target.add(wlanTabContent);
+                target.add(csvTabContent);
+                target.add(nodataTabContent);
+                target.add(netflowTabContent);
+                logger.info("Switched to No-Data tab");
+            }
+
+            @Override
+            protected void onComponentTag(org.apache.wicket.markup.ComponentTag tag) {
+                super.onComponentTag(tag);
+                if ("nodata".equals(activeTab)) {
+                    tag.put("class", "tab-button active");
+                } else {
+                    tag.put("class", "tab-button");
+                }
+            }
+        };
+        nodataTabLink.setOutputMarkupId(true);
+        dataForm.add(nodataTabLink);
+
+        // Netflow Tab Link
+        AjaxLink<Void> netflowTabLink = new AjaxLink<Void>("netflowTabLink") {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void onClick(AjaxRequestTarget target) {
+                activeTab = "netflow";
+                updateTabVisibility();
+                target.add(wlanTabContent);
+                target.add(csvTabContent);
+                target.add(nodataTabContent);
+                target.add(netflowTabContent);
+                logger.info("Switched to Netflow tab");
+            }
+
+            @Override
+            protected void onComponentTag(org.apache.wicket.markup.ComponentTag tag) {
+                super.onComponentTag(tag);
+                if ("netflow".equals(activeTab)) {
+                    tag.put("class", "tab-button active");
+                } else {
+                    tag.put("class", "tab-button");
+                }
+            }
+        };
+        netflowTabLink.setOutputMarkupId(true);
+        dataForm.add(netflowTabLink);
+
+        logger.info("Added tab navigation links");
     }
 
     /**
