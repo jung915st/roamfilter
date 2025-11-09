@@ -1,65 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:wicket="http://wicket.apache.org">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-  <title>RoamFilter - Network Security Management</title>
-  <link href='https://fonts.googleapis.com/css?family=Segoe+UI:400,500,600,700' rel='stylesheet' type='text/css'/>
-  <link href="css/main.css" media="screen" rel="stylesheet" title="Stylesheet" type="text/css"/>
+  <wicket:head>
+    <!-- Page-specific head content -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link href='https://fonts.googleapis.com/css?family=Segoe+UI:400,500,600,700' rel='stylesheet' type='text/css'/>
+    <link href="css/main.css" media="screen" rel="stylesheet" title="Stylesheet" type="text/css"/>
+  </wicket:head>
 </head>
 <body>
-<!--
-  <div id="hd">
-    <div id="logo">
-      <img src="logo.png" width="50px" height="50px" alt="Wicket Logo" />
-      <h1>Apache Wicket</h1>
-    </div>
-  </div>
-  <div id="bd">
-    <h2>Congratulations!</h2>
-    <p>
-      Your quick start works! This project is especially useful to
-      start developing your Wicket application or to create a test
-      case for a bug report.
-    </p>
-    <h3>Get started</h3>
-    <p>
-      You can even <a href="https://localhost:8443">switch to HTTPS</a>!
-    </p>
-    <p>
-      From here you can start hacking away at your application and
-      wow your clients:
-    </p>
-    <ul>
-      <li>work through <a href="https://wicket.apache.org/learn/examples" target="_blank" title="Hello world and friends">some examples</a></li>
-      <li>read <a href="https://wicket.apache.org/learn/books" target="_blank" title="Books about Wicket in English, German and Japanese">some books</a></li>
-    </ul>
-    <h3>Get help</h3>
-    <p>
-      We are here to help!
-    </p>
-    <ul>
-      <li>join us on IRC on <a href="irc:%23%23wicket@irc.freenode.net">&#35;&#35;wicket@irc.freenode.net</a></li>
-      <li><a href="http://wicket-users.markmail.org/" target="_blank" title="Search the mailing list archives">search</a> our mailing list archives</li>
-      <li>ask a question on the <a href="https://wicket.apache.org/help/email.html">users list</a></li>
-    </ul>
-    <h3>Reporting a bug</h3>
-    <p>
-      Help us help you:
-    </p>
-    <ol>
-      <li>reproduce the bug with the <strong>least</strong> amount of code</li>
-      <li>create a unit test that shows the bug</li>
-      <li>fix the bug and create a patch</li>
-      <li>attach the result of step 1, 2 or 3 to a <a href="https://issues.apache.org/jira/browse/WICKET" target="_blank">JIRA issue</a></li>
-      <li>profit!</li>
-    </ol>
-    <p>
-      Please mention the correct Wicket version:
-       <wicket:container wicket:id="version">1.5-SNAPSHOT</wicket:container>.
-    </p>
--->
 <wicket:extend>
   <div class="container" wicket:id="container">
     <div class="card control-panel">
@@ -96,7 +45,7 @@
             WLAN User Data
           </a>
           <a wicket:id="csvTabLink" class="tab-button">
-            NCloud CSV Data
+            NCloud CSV Data (Fresh API)
           </a>
           <a wicket:id="nodataTabLink" class="tab-button">
             No-Data Alerts
@@ -110,9 +59,12 @@
         <div wicket:id="wlanTabContent" class="tab-content">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">WLAN User Data</h3>
+              <h3 class="card-title">WLAN User Data (Merged: Fresh + Historical)</h3>
               <span wicket:id="wlanCountBadge" class="badge badge-count">0</span>
             </div>
+            <p style="padding: 10px 15px; background: #e8f5e9; border-left: 4px solid #4caf50; margin: 10px 0; border-radius: 4px;">
+              <strong>Note:</strong> This tab merges fresh NCloud API data with historical database records (last 8 months).
+            </p>
           <div wicket:id="wlanlist" class="wlan-user-info">
             <div class="user-row">
               <div class="user-info">
@@ -148,9 +100,12 @@
         <div wicket:id="csvTabContent" class="tab-content">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">NCloud CSV Data</h3>
+              <h3 class="card-title">NCloud CSV Data (Fresh API Responses Only)</h3>
               <span wicket:id="csvCountBadge" class="badge badge-count">0</span>
             </div>
+            <p style="padding: 10px 15px; background: #e3f2fd; border-left: 4px solid #2196f3; margin: 10px 0; border-radius: 4px;">
+              <strong>Note:</strong> This tab shows only recent NCloud API responses. For historical data (last 8 months), see the "WLAN User Data" tab.
+            </p>
           <div wicket:id="csvlist" class="data-container">
             <div class="csv-row">
               <div class="data-field">
@@ -272,31 +227,10 @@
 
       </form>
     </div>
-    <!--<div wicket:id="htmLabel"></div>-->
-    <!--    <div wicket:id="utitle">
-
-          <span wicket:id="uname"></span>
-          <span wicket:id="schoolname"></span>
-          <span wicket:id="ip_addr"></span>
-          <span wicket:id="s_dt"></span>
-          <span wicket:id="e_dt"></span>
-          <span wicket:id="lk_reason"></span>
-          <span wicket:id="lk_state"></span>
-          <span wicket:id="flow"></span>
-
-        </div>-->
 
     <span wicket:id="htmLabel"></span>
   </div>
 
-  <!-- All styles are now in external CSS file: css/main.css -->
-
 </wicket:extend>
-
-<!--
-  <div id="ft">
-  </div>
--->
-
 </body>
 </html>

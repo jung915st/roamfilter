@@ -92,7 +92,7 @@ form {
 /* ==================== TAB NAVIGATION STYLES ==================== */
 .tab-navigation {
   display: flex;
-  gap: 10px;
+  gap: 15px;
   margin-bottom: 25px;
   border-bottom: 2px solid #e0e0e0;
   padding-bottom: 0;
@@ -100,8 +100,8 @@ form {
 }
 
 .tab-button {
-  background: transparent;
-  border: none;
+  background: #f8f9fa;
+  border: 2px solid #dee2e6;
   border-bottom: 3px solid transparent;
   padding: 12px 24px;
   cursor: pointer;
@@ -113,12 +113,16 @@ form {
   outline: none;
   text-decoration: none;
   display: inline-block;
+  border-radius: 8px 8px 0 0;
+  margin-right: 5px;
 }
 
 .tab-button:hover {
   color: #667eea;
-  background: rgba(102, 126, 234, 0.05);
-  border-radius: 8px 8px 0 0;
+  background: rgba(102, 126, 234, 0.1);
+  border-color: #667eea;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
 }
 
 .tab-button:visited {
@@ -127,8 +131,11 @@ form {
 
 .tab-button.active {
   color: #667eea;
-  border-bottom-color: #667eea;
+  background: white;
+  border-color: #667eea;
+  border-bottom-color: white;
   font-weight: 600;
+  box-shadow: 0 -2px 8px rgba(102, 126, 234, 0.15);
 }
 
 .tab-button.active:visited {
