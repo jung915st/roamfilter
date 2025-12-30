@@ -117,7 +117,14 @@ public class WlanUserDataDao implements Serializable {
                                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
                                  "ON DUPLICATE KEY UPDATE " +
                                  "wlan_user = VALUES(wlan_user), wlan_user_info = VALUES(wlan_user_info), src_user_info = VALUES(src_user_info), " +
-                                 "dst_user = VALUES(dst_user), dst_user_info = VALUES(dst_user_info), mac_address = VALUES(mac_address), latest_timestamp = VALUES(latest_timestamp)";
+                                 "dst_user = VALUES(dst_user), dst_user_info = VALUES(dst_user_info), mac_address = VALUES(mac_address), " +
+                                 "email_notification_sent = IF(wlan_user_data.latest_timestamp IS NULL OR VALUES(latest_timestamp) > wlan_user_data.latest_timestamp, FALSE, email_notification_sent), " +
+                                 "email_notification_status = IF(wlan_user_data.latest_timestamp IS NULL OR VALUES(latest_timestamp) > wlan_user_data.latest_timestamp, NULL, email_notification_status), " +
+                                 "email_notification_sent_at = IF(wlan_user_data.latest_timestamp IS NULL OR VALUES(latest_timestamp) > wlan_user_data.latest_timestamp, NULL, email_notification_sent_at), " +
+                                 "email_notification_recipient = IF(wlan_user_data.latest_timestamp IS NULL OR VALUES(latest_timestamp) > wlan_user_data.latest_timestamp, NULL, email_notification_recipient), " +
+                                 "email_notification_attempts = IF(wlan_user_data.latest_timestamp IS NULL OR VALUES(latest_timestamp) > wlan_user_data.latest_timestamp, 0, email_notification_attempts), " +
+                                 "last_email_error = IF(wlan_user_data.latest_timestamp IS NULL OR VALUES(latest_timestamp) > wlan_user_data.latest_timestamp, NULL, last_email_error), " +
+                                 "latest_timestamp = IF(wlan_user_data.latest_timestamp IS NULL OR VALUES(latest_timestamp) > wlan_user_data.latest_timestamp, VALUES(latest_timestamp), wlan_user_data.latest_timestamp)";
 
         String insertEventSql = "INSERT INTO wlan_user_events (user_identifier, event_description, event_timestamp) VALUES (?, ?, ?)";
         // Optimization: Delete existing events for this user within the timeframe of new events to avoid duplicates if reprocessing

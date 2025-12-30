@@ -3,9 +3,12 @@ package com.mycom.jobs;
 import com.mycom.process.DataHandler;
 import com.mycom.process.CsvModel;
 import com.mycom.process.wlanUserData;
+import com.mycom.process.RoamDataModel;
+import com.mycom.services.wlanUserDataHandler;
 import com.mycom.dao.WlanUserDataDao;
 import com.mycom.services.EmailService;
 import com.mycom.services.EmailResult;
+import java.util.Collections;
 import java.util.List;
 import com.mycom.controllers.WlanController;
 import org.slf4j.Logger;
@@ -221,6 +224,22 @@ public class AutoUpdateJob implements Serializable {
             
             DataHandler dataHandler = new DataHandler();
             List<CsvModel> csvData = dataHandler.getCsvData();
+            List<RoamDataModel> roamData = DataHandler.getDataList();
+
+            if (roamData != null && !roamData.isEmpty()) {
+                try {
+                    wlanUserDataHandler wlanHandler = new wlanUserDataHandler("email.properties", false);
+                    List<CsvModel> safeCsvData = csvData != null ? csvData : Collections.emptyList();
+                    List<wlanUserData> updatedUsers = wlanHandler.handleWlanUserData(roamData, safeCsvData);
+                    logger.info("STEP 1A COMPLETED: Processed {} WLAN user records | Job ID: {}",
+                        updatedUsers != null ? updatedUsers.size() : 0, jobId);
+                } catch (Exception e) {
+                    logger.error("STEP 1A FAILED: Error processing WLAN user data | Job ID: {} | Error: '{}'",
+                        jobId, e.getMessage(), e);
+                }
+            } else {
+                logger.warn("STEP 1A SKIPPED: No roam data available for WLAN user processing | Job ID: {}", jobId);
+            }
             
             long step1Time = System.currentTimeMillis() - step1Start;
             if (csvData != null) {
