@@ -5,6 +5,7 @@
 ../RoamFilter/.DS_Store
 ../RoamFilter/.idea
 ../RoamFilter/dev/
+../RoamFilter/*.md
 /.idea/
 /.vscode/
 /*.md
