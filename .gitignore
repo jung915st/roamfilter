@@ -1,2 +1,10 @@
 /.idea/copilot.data.migration.agent.xml
 /*.txt
+../RoamFilter/target/
+../RoamFilter/dev/
+.idea/
+.vscode/
+/*.md
+../RoamFilter/.idea/
+../RoamFilter/.vscode/
+../RoamFilter/.env
