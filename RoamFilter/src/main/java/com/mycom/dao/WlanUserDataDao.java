@@ -3,6 +3,7 @@ package com.mycom.dao; // Assuming a dao package
 import java.io.InputStream;
 import java.io.Serializable;
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -32,6 +33,7 @@ public class WlanUserDataDao implements Serializable {
     private String dbUsername;
     private String dbPassword;
     private String dbDriver;
+    private transient Boolean emailNotificationColumnsAvailable;
 
     public WlanUserDataDao(String propertiesFile) {
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(propertiesFile)) {
@@ -232,7 +234,7 @@ public class WlanUserDataDao implements Serializable {
         List<wlanUserData> users = new ArrayList<>();
         // Add 8-month filter to match other queries for consistency
         String sql = "SELECT * FROM wlan_user_data " +
-                     "WHERE latest_timestamp >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) " +
+                     "WHERE latest_timestamp >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) " +
                      "ORDER BY updated_at DESC";
 
         logger.info("Retrieving all wlan user data from last 8 months");
@@ -320,26 +322,48 @@ public class WlanUserDataDao implements Serializable {
 
     /**
      * Retrieves a list of MAC addresses that should be blacklisted based on 
-     * records in the database. All MAC addresses in the wlan_user_data table
-     * should be considered for blacklisting.
+     * records in the database. Excludes MAC addresses that were successfully
+     * removed via manual request.
      * 
      * @return A list of MAC addresses to be blacklisted
      */
     public List<String> getMacAddressesToBlock() {
         List<String> macAddresses = new ArrayList<>();
-        String sql = "SELECT DISTINCT mac_address FROM wlan_user_data " +
-                     "WHERE mac_address IS NOT NULL AND mac_address != ''";
+        String baseFilter = "mac_address IS NOT NULL AND mac_address != ''";
+        String exclusionFilter = "NOT (is_removal_requested = TRUE AND blacklist_removal_status = 'success')";
+        String sql = "SELECT DISTINCT mac_address FROM wlan_user_data WHERE " + baseFilter + " AND " + exclusionFilter;
+        String totalCountSql = "SELECT COUNT(DISTINCT mac_address) AS total_count FROM wlan_user_data WHERE " + baseFilter;
+        String filteredCountSql = "SELECT COUNT(DISTINCT mac_address) AS filtered_count FROM wlan_user_data WHERE " + baseFilter + " AND " + exclusionFilter;
         
-        logger.info("Retrieving MAC addresses to blacklist from database");
+        logger.info("Retrieving MAC addresses to blacklist from database (excluding removal success)");
         
         try (Connection conn = getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
+             Statement stmt = conn.createStatement()) {
+
+            int totalCount = 0;
+            int filteredCount = 0;
+            try (ResultSet totalRs = stmt.executeQuery(totalCountSql)) {
+                if (totalRs.next()) {
+                    totalCount = totalRs.getInt("total_count");
+                }
+            }
+            try (ResultSet filteredRs = stmt.executeQuery(filteredCountSql)) {
+                if (filteredRs.next()) {
+                    filteredCount = filteredRs.getInt("filtered_count");
+                }
+            }
+            int excludedCount = Math.max(0, totalCount - filteredCount);
+            if (excludedCount > 0) {
+                logger.info("Excluded {} MAC addresses due to successful removal requests", excludedCount);
+            }
+
+            try (ResultSet rs = stmt.executeQuery(sql)) {
             
-            while (rs.next()) {
-                String macAddress = rs.getString("mac_address");
-                if (macAddress != null && !macAddress.isEmpty()) {
-                    macAddresses.add(macAddress);
+                while (rs.next()) {
+                    String macAddress = rs.getString("mac_address");
+                    if (macAddress != null && !macAddress.isEmpty()) {
+                        macAddresses.add(macAddress);
+                    }
                 }
             }
             
@@ -369,7 +393,7 @@ public class WlanUserDataDao implements Serializable {
         sqlBuilder.append("SELECT * FROM wlan_user_data WHERE 1=1 ");
         
         // Filter for last 8 months to match netflow data range
-        sqlBuilder.append("AND latest_timestamp >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) ");
+        sqlBuilder.append("AND latest_timestamp >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) ");
         
         // We'll search by user_identifier which might contain IP patterns
         if (srcIp != null && !srcIp.isEmpty()) {
@@ -629,11 +653,21 @@ public class WlanUserDataDao implements Serializable {
      */
     public List<wlanUserData> getUsersPendingEmailNotification() {
         List<wlanUserData> users = new ArrayList<>();
+        if (!hasEmailNotificationColumns()) {
+            logger.warn("EMAIL QUERY: Skipping email notification query because required columns are missing");
+            return users;
+        }
+
         String sql = "SELECT * FROM wlan_user_data " +
-                     "WHERE (email_notification_sent = FALSE OR email_notification_status = 'failed') " +
+                     "WHERE (" +
+                     "email_notification_sent = FALSE " +
+                     "OR email_notification_status = 'failed' " +
+                     "OR email_notification_sent_at IS NULL " +
+                     "OR latest_timestamp > email_notification_sent_at" +
+                     ") " +
                      "AND email_notification_attempts < 3 " +  // Limit retry attempts
                      "AND updated_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR) " +  // Only recent records
-                     "AND latest_timestamp >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) " +  // Consistent 8-month filter
+                     "AND latest_timestamp >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) " +  // Consistent 8-month filter
                      "ORDER BY updated_at DESC";
 
         logger.info("EMAIL QUERY: Retrieving users pending email notification");
@@ -666,6 +700,33 @@ public class WlanUserDataDao implements Serializable {
         }
 
         return users;
+    }
+
+    private boolean hasEmailNotificationColumns() {
+        if (emailNotificationColumnsAvailable != null) {
+            return emailNotificationColumnsAvailable;
+        }
+
+        boolean available = false;
+        try (Connection conn = getConnection()) {
+            DatabaseMetaData metaData = conn.getMetaData();
+            boolean sentExists = hasColumn(metaData, "wlan_user_data", "email_notification_sent");
+            boolean statusExists = hasColumn(metaData, "wlan_user_data", "email_notification_status");
+            boolean attemptsExists = hasColumn(metaData, "wlan_user_data", "email_notification_attempts");
+            available = sentExists && statusExists && attemptsExists;
+        } catch (SQLException e) {
+            logger.error("EMAIL QUERY: Failed to verify email notification columns: {}", e.getMessage(), e);
+            available = false;
+        }
+
+        emailNotificationColumnsAvailable = available;
+        return available;
+    }
+
+    private boolean hasColumn(DatabaseMetaData metaData, String tableName, String columnName) throws SQLException {
+        try (ResultSet rs = metaData.getColumns(null, null, tableName, columnName)) {
+            return rs.next();
+        }
     }
 
     /**

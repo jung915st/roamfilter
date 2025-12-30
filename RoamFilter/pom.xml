@@ -25,7 +25,7 @@
 	<groupId>com.mycom</groupId>
 	<artifactId>RoamFilter</artifactId>
 	<packaging>war</packaging>
-	<version>0.7.2</version>
+	<version>0.7.2.4</version>
 
 	<build>
 		<resources>
@@ -340,7 +340,7 @@
 		<dependency>
 			<artifactId>webjars-locator</artifactId>
 			<groupId>org.webjars</groupId>
-			<version>0.36</version>
+			<version>0.51</version>
 		</dependency>
 		<dependency>
 			<artifactId>modernizr</artifactId>

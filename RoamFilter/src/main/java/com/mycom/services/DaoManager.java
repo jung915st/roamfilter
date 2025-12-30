@@ -255,7 +255,7 @@ public class DaoManager {
         String sql2 = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND lk_reason LIKE '%[IPS]%' AND YEAR(s_dt) = YEAR(DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH)) AND MONTH(s_dt) = MONTH(DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH)) ORDER BY s_dt DESC";
         logger.info("sql2: " + sql2);
         // New SQL for fetching data from the last 6 months
-         String sqlMonths = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND lk_reason LIKE '%[IPS]%' AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 8 MONTH) ORDER BY s_dt DESC";
+         String sqlMonths = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND lk_reason LIKE '%[IPS]%' AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) ORDER BY s_dt DESC";
          logger.info("sql months: "+sqlMonths);
 
         try {

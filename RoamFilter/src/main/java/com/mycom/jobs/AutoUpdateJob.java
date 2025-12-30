@@ -38,7 +38,7 @@ public class AutoUpdateJob implements Serializable {
     private static final long serialVersionUID = 1L;
     private static final Logger logger = LoggerFactory.getLogger(AutoUpdateJob.class);
     
-        private transient ScheduledExecutorService scheduler;
+    private transient ScheduledExecutorService scheduler;
     private transient ExecutorService workerExecutor; // Separate executor for the actual job
     private transient WlanController wlanController;
     private transient WlanUserDataDao wlanUserDataDao;
