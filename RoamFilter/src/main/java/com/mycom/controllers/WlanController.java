@@ -223,6 +223,7 @@ public class WlanController implements Serializable {
                 }
             }
             
+            wlanUserDataDao.updateBlacklistStatusInDatabase(macStatusMap);
             logger.info("Finished updating Aruba controller blacklists with status tracking");
             return macStatusMap;
             
@@ -234,6 +235,7 @@ public class WlanController implements Serializable {
                 macStatusMap.put(macAddress, "failure");
             }
             
+            wlanUserDataDao.updateBlacklistStatusInDatabase(macStatusMap);
             return macStatusMap;
         }
     }

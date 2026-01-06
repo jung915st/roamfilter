@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS wlan_user_data (
     dst_user_info TEXT DEFAULT NULL,
     mac_address VARCHAR(17) DEFAULT NULL, -- Standard MAC address format XX:XX:XX:XX:XX:XX
     latest_timestamp TIMESTAMP NULL DEFAULT NULL, -- Tracks the latest event time for this user
+    blacklist_status VARCHAR(20) DEFAULT NULL COMMENT 'Status of blacklist add: pending, success, failure',
     blacklist_removal_status VARCHAR(20) DEFAULT NULL COMMENT 'Status of removal request: pending, success, failure',
     is_removal_requested BOOLEAN DEFAULT FALSE COMMENT 'Flag indicating if removal was requested for this MAC',
     removal_requested_at TIMESTAMP NULL DEFAULT NULL COMMENT 'When removal was requested',

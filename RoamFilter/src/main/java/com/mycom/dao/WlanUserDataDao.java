@@ -34,6 +34,7 @@ public class WlanUserDataDao implements Serializable {
     private String dbPassword;
     private String dbDriver;
     private transient Boolean emailNotificationColumnsAvailable;
+    private transient Boolean emailNotificationRecipientColumnAvailable;
 
     public WlanUserDataDao(String propertiesFile) {
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(propertiesFile)) {
@@ -252,6 +253,19 @@ public class WlanUserDataDao implements Serializable {
                 user.setDstUser(rs.getString("dst_user"));
                 user.setDstUserInfo(rs.getString("dst_user_info"));
                 user.setMacAddress(rs.getString("mac_address"));
+                user.setBlacklistStatus(rs.getString("blacklist_status"));
+                user.setBlacklistRemovalStatus(rs.getString("blacklist_removal_status"));
+                user.setRemovalRequested(rs.getBoolean("is_removal_requested"));
+                Timestamp removalTs = rs.getTimestamp("removal_requested_at");
+                if (removalTs != null) {
+                    user.setRemovalRequestedAt(removalTs.toLocalDateTime());
+                }
+                if (hasEmailNotificationColumns()) {
+                    user.setEmailNotificationStatus(rs.getString("email_notification_status"));
+                }
+                if (hasEmailNotificationRecipientColumn()) {
+                    user.setEmailNotificationRecipient(rs.getString("email_notification_recipient"));
+                }
                 Timestamp ts = rs.getTimestamp("latest_timestamp");
                 user.setEarliestTimestamp(ts != null ? ts.toLocalDateTime().format(DB_TIMESTAMP_FORMATTER) : null);
                 
@@ -425,6 +439,13 @@ public class WlanUserDataDao implements Serializable {
                 user.setDstUser(rs.getString("dst_user"));
                 user.setDstUserInfo(rs.getString("dst_user_info"));
                 user.setMacAddress(rs.getString("mac_address"));
+                user.setBlacklistStatus(rs.getString("blacklist_status"));
+                user.setBlacklistRemovalStatus(rs.getString("blacklist_removal_status"));
+                user.setRemovalRequested(rs.getBoolean("is_removal_requested"));
+                Timestamp removalTs = rs.getTimestamp("removal_requested_at");
+                if (removalTs != null) {
+                    user.setRemovalRequestedAt(removalTs.toLocalDateTime());
+                }
                 
                 Timestamp ts = rs.getTimestamp("latest_timestamp");
                 user.setEarliestTimestamp(ts != null ? ts.toLocalDateTime().format(DB_TIMESTAMP_FORMATTER) : null);
@@ -465,6 +486,26 @@ public class WlanUserDataDao implements Serializable {
         }
         
         return wlanUsers;
+    }
+
+    public void updateBlacklistStatusInDatabase(Map<String, String> macStatusMap) {
+        if (macStatusMap == null || macStatusMap.isEmpty()) {
+            return;
+        }
+
+        String sql = "UPDATE wlan_user_data SET blacklist_status = ? WHERE mac_address = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            for (Map.Entry<String, String> entry : macStatusMap.entrySet()) {
+                pstmt.setString(1, entry.getValue());
+                pstmt.setString(2, entry.getKey());
+                pstmt.addBatch();
+            }
+            int[] results = pstmt.executeBatch();
+            logger.info("Updated blacklist_status for {} MAC addresses", results.length);
+        } catch (SQLException e) {
+            logger.error("Database error updating blacklist_status: {}", e.getMessage(), e);
+        }
     }
 
     // Method to update the removal status of a MAC address
@@ -720,6 +761,24 @@ public class WlanUserDataDao implements Serializable {
         }
 
         emailNotificationColumnsAvailable = available;
+        return available;
+    }
+
+    private boolean hasEmailNotificationRecipientColumn() {
+        if (emailNotificationRecipientColumnAvailable != null) {
+            return emailNotificationRecipientColumnAvailable;
+        }
+
+        boolean available = false;
+        try (Connection conn = getConnection()) {
+            DatabaseMetaData metaData = conn.getMetaData();
+            available = hasColumn(metaData, "wlan_user_data", "email_notification_recipient");
+        } catch (SQLException e) {
+            logger.error("EMAIL QUERY: Failed to verify email notification recipient column: {}", e.getMessage(), e);
+            available = false;
+        }
+
+        emailNotificationRecipientColumnAvailable = available;
         return available;
     }
 

@@ -34,6 +34,8 @@ public class wlanUserData implements Serializable {
   private String blacklistRemovalStatus; // "pending", "success", "failure", null
   private boolean isRemovalRequested;    // Flag for removal request
   private LocalDateTime removalRequestedAt; // Timestamp of removal request
+  private String emailNotificationStatus;
+  private String emailNotificationRecipient;
   
   public wlanUserData() {
   }
@@ -288,6 +290,22 @@ public class wlanUserData implements Serializable {
 
   public void setRemovalRequestedAt(LocalDateTime removalRequestedAt) {
     this.removalRequestedAt = removalRequestedAt;
+  }
+
+  public String getEmailNotificationStatus() {
+    return emailNotificationStatus;
+  }
+
+  public void setEmailNotificationStatus(String emailNotificationStatus) {
+    this.emailNotificationStatus = emailNotificationStatus;
+  }
+
+  public String getEmailNotificationRecipient() {
+    return emailNotificationRecipient;
+  }
+
+  public void setEmailNotificationRecipient(String emailNotificationRecipient) {
+    this.emailNotificationRecipient = emailNotificationRecipient;
   }
 
 }

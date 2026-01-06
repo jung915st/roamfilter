@@ -176,7 +176,26 @@ public class HomePage extends BasePage {
           addedFromDb++;
           logger.debug("Added existing database record for user: {}", key);
         } else if (!key.isEmpty()) {
-          logger.debug("Skipping duplicate database record for user: {} (already in new data)", key);
+          wlanUserData mergedUser = mergedMap.get(key);
+          if (mergedUser != null) {
+            if (mergedUser.getBlacklistStatus() == null && user.getBlacklistStatus() != null) {
+              mergedUser.setBlacklistStatus(user.getBlacklistStatus());
+            }
+            if (mergedUser.getBlacklistRemovalStatus() == null && user.getBlacklistRemovalStatus() != null) {
+              mergedUser.setBlacklistRemovalStatus(user.getBlacklistRemovalStatus());
+            }
+            if (!mergedUser.isRemovalRequested() && user.isRemovalRequested()) {
+              mergedUser.setRemovalRequested(true);
+              mergedUser.setRemovalRequestedAt(user.getRemovalRequestedAt());
+            }
+            if (mergedUser.getEmailNotificationStatus() == null && user.getEmailNotificationStatus() != null) {
+              mergedUser.setEmailNotificationStatus(user.getEmailNotificationStatus());
+            }
+            if (mergedUser.getEmailNotificationRecipient() == null && user.getEmailNotificationRecipient() != null) {
+              mergedUser.setEmailNotificationRecipient(user.getEmailNotificationRecipient());
+            }
+          }
+          logger.debug("Merged database status fields for user: {}", key);
         }
       }
       
@@ -324,6 +343,43 @@ public class HomePage extends BasePage {
                 wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
                 List<wlanUserData> updatedWlanData = wlanHandler.handleWlanUserData(updatedRoamData, updatedCsvData);
                 if (!updatedWlanData.isEmpty()) {
+                    WlanUserDataDao wlanDao = new WlanUserDataDao("db.properties");
+                    List<wlanUserData> existingDbRecords = wlanDao.getAllWlanUserData();
+                    Map<String, wlanUserData> mergedMap = new HashMap<>();
+                    for (wlanUserData user : updatedWlanData) {
+                        String key = user.getSrcUser() != null ? user.getSrcUser() : "";
+                        if (!key.isEmpty()) {
+                            mergedMap.put(key, user);
+                        }
+                    }
+                    for (wlanUserData user : existingDbRecords) {
+                        String key = user.getSrcUser() != null ? user.getSrcUser() : "";
+                        if (key.isEmpty()) {
+                            continue;
+                        }
+                        if (!mergedMap.containsKey(key)) {
+                            mergedMap.put(key, user);
+                        } else {
+                            wlanUserData mergedUser = mergedMap.get(key);
+                            if (mergedUser.getBlacklistStatus() == null && user.getBlacklistStatus() != null) {
+                                mergedUser.setBlacklistStatus(user.getBlacklistStatus());
+                            }
+                            if (mergedUser.getBlacklistRemovalStatus() == null && user.getBlacklistRemovalStatus() != null) {
+                                mergedUser.setBlacklistRemovalStatus(user.getBlacklistRemovalStatus());
+                            }
+                            if (!mergedUser.isRemovalRequested() && user.isRemovalRequested()) {
+                                mergedUser.setRemovalRequested(true);
+                                mergedUser.setRemovalRequestedAt(user.getRemovalRequestedAt());
+                            }
+                            if (mergedUser.getEmailNotificationStatus() == null && user.getEmailNotificationStatus() != null) {
+                                mergedUser.setEmailNotificationStatus(user.getEmailNotificationStatus());
+                            }
+                            if (mergedUser.getEmailNotificationRecipient() == null && user.getEmailNotificationRecipient() != null) {
+                                mergedUser.setEmailNotificationRecipient(user.getEmailNotificationRecipient());
+                            }
+                        }
+                    }
+                    updatedWlanData = new ArrayList<>(mergedMap.values());
                     Collections.sort(updatedWlanData, wlanUserData.getTimestampComparator());
                     logger.debug("Refreshed and sorted WLAN User Data: {} records", updatedWlanData.size());
                     logWlanData(updatedWlanData); // Log summary of new data
@@ -723,12 +779,12 @@ public class HomePage extends BasePage {
 					if ("success".equals(removalStatus)) {
 						displayStatus = "Removed";
 						cssClass += " removed";
-					} else if ("pending".equals(removalStatus)) {
-						displayStatus = "Removal Pending";
-						cssClass += " removal-pending";
-					} else if ("failure".equals(removalStatus)) {
-						displayStatus = "Removal Failed";
-						cssClass += " removal-failed";
+					} else if ("success".equals(addStatus)) {
+						displayStatus = "Still in blacklist";
+						cssClass += " success";
+					} else {
+						displayStatus = "Not in blacklist";
+						cssClass += " failure";
 					}
 				} else if (addStatus != null) {
 					displayStatus = addStatus;
@@ -739,10 +795,30 @@ public class HomePage extends BasePage {
 					} else if ("pending".equals(addStatus)) {
 						cssClass += " pending";
 					}
+				} else {
+					displayStatus = "Status Unknown";
+					cssClass += " pending";
 				}
 
 				Label macStatus = new Label("macStatus", displayStatus);
 				macStatus.add(AttributeModifier.replace("class", cssClass));
+
+				String emailStatus = model.getEmailNotificationStatus();
+				String emailRecipient = model.getEmailNotificationRecipient();
+				String emailStatusText;
+				if ("sent".equals(emailStatus)) {
+					emailStatusText = "Email: Sent";
+					if (StringUtils.isNotBlank(emailRecipient)) {
+						emailStatusText += " (" + emailRecipient + ")";
+					}
+				} else if ("failed".equals(emailStatus)) {
+					emailStatusText = "Email: Failed";
+				} else if (StringUtils.isNotBlank(emailStatus)) {
+					emailStatusText = "Email: " + emailStatus;
+				} else {
+					emailStatusText = "Email: Not sent";
+				}
+				Label emailStatusLabel = new Label("emailStatus", emailStatusText);
 
 
 
@@ -868,6 +944,7 @@ public class HomePage extends BasePage {
 				//listItem.add(dstUser);
 				listItem.add(macAddress); // Add the MAC address label
 				listItem.add(macStatus);  // Add the MAC status label
+				listItem.add(emailStatusLabel);
 				listItem.add(event);
 
                 AjaxLink<Void> sendEmailButton = new AjaxLink<Void>("sendEmailButton") {
