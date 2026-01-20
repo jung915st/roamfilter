@@ -443,4 +443,45 @@ public class DaoManager {
     return rdhList;
   }
 
+  /**
+   * Unlocks an IPS record by setting lk_state=0 and updating e_dt.
+   * Matches records by src IP and start time while enforcing the IPS filter.
+   *
+   * @param srcIp the source IP address (ip_addr)
+   * @param startTime the start time (s_dt)
+   * @param endTime the end time to set (e_dt)
+   * @return number of rows updated
+   */
+  public int updateIpsUnlockState(String srcIp, String startTime, String endTime) {
+    if (utils.ifEmpty(srcIp).isEmpty() || utils.ifEmpty(startTime).isEmpty() || utils.ifEmpty(endTime).isEmpty()) {
+      logger.warn("Skipping IPS unlock update due to missing data: srcIp={}, startTime={}, endTime={}",
+          srcIp, startTime, endTime);
+      return 0;
+    }
+
+    PreparedStatement pstmt = null;
+    String sql = "UPDATE lk_ip4_in SET lk_state = 0, e_dt = ? " +
+        "WHERE u_id = 895 AND lk_reason LIKE '%[IPS]%' AND ip_addr = ? AND s_dt = ?";
+    try {
+      open();
+      pstmt = getConnection().prepareStatement(sql);
+      pstmt.setString(1, endTime);
+      pstmt.setString(2, srcIp);
+      pstmt.setString(3, startTime);
+      int updated = pstmt.executeUpdate();
+      logger.info("Updated {} IPS record(s) to unlock for srcIp={}, startTime={}, endTime={}",
+          updated, srcIp, startTime, endTime);
+      return updated;
+    } catch (SQLException e) {
+      logger.error("Error updating IPS unlock state for srcIp={}, startTime={}: {}", srcIp, startTime, e.getMessage());
+      return 0;
+    } finally {
+      try {
+        close();
+      } catch (SQLException e) {
+        logger.error(e.getMessage());
+      }
+    }
+  }
+
 }

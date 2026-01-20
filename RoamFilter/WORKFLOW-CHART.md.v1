@@ -43,7 +43,7 @@ RoamFilter is an automated network security system that:
 
 ```mermaid
 graph TB
-    A[Cisco Router Netflow Logs] --> B[MariaDB: tcweb_net/lk_ip4_in]
+    A[Cisco Router Netflow Logs] --> B[DB: tcweb_net/lk_ip4_in]
     B --> C{Automated Job<br/>Hourly Trigger}
     C --> D[DaoManager:<br/>Query IPS Records<br/>Last 8 Months]
     

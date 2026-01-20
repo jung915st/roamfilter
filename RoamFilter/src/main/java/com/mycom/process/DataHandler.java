@@ -83,7 +83,7 @@ public class DataHandler {
       
       try {
         // Add 60 seconds instead of 50 to ensure we capture all relevant events
-        etime = requestHandler.addSecondsToTime(stime, 60);
+        etime = requestHandler.addSecondsToTime(stime, 120);
         if (etime == null) {
           logger.error("Failed to calculate end time for start time: {}", stime);
           continue;
@@ -95,6 +95,7 @@ public class DataHandler {
           successfulRecords++;
           logger.info("Successfully retrieved {} CSV records for IP={}", 
               recordData.size(), raw.getIp_addr());
+          dao.updateIpsUnlockState(raw.getIp_addr(), stime, etime);
         } else {
           logger.warn("No CSV data found for IP={}, reason={}, time={}", 
               raw.getIp_addr(), raw.getLk_reason(), stime);
@@ -109,6 +110,7 @@ public class DataHandler {
               successfulRecords++;
               logger.info("Successfully retrieved {} CSV records with extended window for IP={}", 
                   extendedData.size(), raw.getIp_addr());
+              dao.updateIpsUnlockState(raw.getIp_addr(), stime, etimeExtended);
             } else {
               // Both attempts failed - create NoDataInfo and query existing records
               logger.warn("No NCloud data found for srcip: {} with reason: {}", raw.getIp_addr(), raw.getLk_reason());
@@ -251,7 +253,7 @@ public class DataHandler {
       }
       
       try {
-        String etime = requestHandler.addSecondsToTime(stime, 60); // Increased from 50 to 60 seconds
+        String etime = requestHandler.addSecondsToTime(stime, 120); // Increased from 50 to 60 seconds
         if (etime == null) {
           logger.error("Failed to calculate end time for record {}", raw.getLk_pid_id());
           continue;
