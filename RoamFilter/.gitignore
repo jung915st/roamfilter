@@ -62,3 +62,6 @@ jspm_packages/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+# Ignore markdown documentation files
+*.md
