@@ -8,6 +8,10 @@ import com.mycom.services.wlanUserDataHandler;
 import com.mycom.dao.WlanUserDataDao;
 import com.mycom.services.EmailService;
 import com.mycom.services.EmailResult;
+import com.mycom.services.MongoCacheService;
+import com.mycom.services.HomePageCacheData;
+import com.mycom.process.NoDataInfo;
+import com.mycom.process.CsvDataResult;
 import java.util.Collections;
 import java.util.List;
 import com.mycom.controllers.WlanController;
@@ -223,14 +227,17 @@ public class AutoUpdateJob implements Serializable {
             long step1Start = System.currentTimeMillis();
             
             DataHandler dataHandler = new DataHandler();
-            List<CsvModel> csvData = dataHandler.getCsvData();
+            CsvDataResult csvResult = dataHandler.getCsvDataWithNoDataInfo();
+            List<CsvModel> csvData = csvResult.getCsvData();
+            List<NoDataInfo> noDataList = csvResult.getNoDataList();
             List<RoamDataModel> roamData = DataHandler.getDataList();
+            List<wlanUserData> updatedUsers = Collections.emptyList();
 
             if (roamData != null && !roamData.isEmpty()) {
                 try {
                     wlanUserDataHandler wlanHandler = new wlanUserDataHandler("email.properties", false);
                     List<CsvModel> safeCsvData = csvData != null ? csvData : Collections.emptyList();
-                    List<wlanUserData> updatedUsers = wlanHandler.handleWlanUserData(roamData, safeCsvData);
+                    updatedUsers = wlanHandler.handleWlanUserData(roamData, safeCsvData);
                     logger.info("STEP 1A COMPLETED: Processed {} WLAN user records | Job ID: {}",
                         updatedUsers != null ? updatedUsers.size() : 0, jobId);
                 } catch (Exception e) {
@@ -239,6 +246,16 @@ public class AutoUpdateJob implements Serializable {
                 }
             } else {
                 logger.warn("STEP 1A SKIPPED: No roam data available for WLAN user processing | Job ID: {}", jobId);
+            }
+            
+            // CACHE UPDATE
+            try {
+                logger.info("STEP 1B: Updating MongoDB Cache | Job ID: {}", jobId);
+                HomePageCacheData cacheData = new HomePageCacheData(roamData, csvData, noDataList, updatedUsers);
+                MongoCacheService.getInstance().saveLatestData(cacheData);
+                logger.info("STEP 1B COMPLETED: Cache updated successfully.");
+            } catch (Exception e) {
+                logger.error("STEP 1B FAILED: Error updating cache | Job ID: {} | Error: '{}'", jobId, e.getMessage(), e);
             }
             
             long step1Time = System.currentTimeMillis() - step1Start;

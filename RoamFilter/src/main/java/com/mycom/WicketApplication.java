@@ -6,6 +6,8 @@ import org.apache.wicket.markup.html.WebPage;
 import org.apache.wicket.protocol.http.WebApplication;
 import org.wicketstuff.annotation.scan.AnnotatedMountScanner;
 import com.mycom.jobs.AutoUpdateJob;
+import com.mycom.api.CronUpdateResource;
+import org.apache.wicket.request.resource.ResourceReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -61,6 +63,14 @@ public class WicketApplication extends WebApplication
 
 		// Initialize and start the automated update service
 		initializeAutoUpdateService();
+		
+		// Mount cron API
+		mountResource("/api/cron/update", new ResourceReference("cronUpdate") {
+			@Override
+			public CronUpdateResource getResource() {
+				return new CronUpdateResource();
+			}
+		});
 		
 		logger.info("RoamFilter WicketApplication initialization completed");
 	}

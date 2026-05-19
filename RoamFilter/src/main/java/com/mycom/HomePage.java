@@ -12,6 +12,8 @@ import com.mycom.utils.utils;
 import com.mycom.process.wlanUserData;
 import com.mycom.services.wlanUserDataHandler;
 import com.mycom.controllers.WlanController;
+import com.mycom.services.MongoCacheService;
+import com.mycom.services.HomePageCacheData;
 import com.mycom.dao.WlanUserDataDao;
 import com.mycom.jobs.AutoUpdateJob;
 import java.util.ArrayList;
@@ -81,16 +83,30 @@ public class HomePage extends BasePage {
     htmLabel = new Label("htmLabel");
     webMarkupContainer.add(htmLabel.setEscapeModelStrings(false));
 
-    // Fetch roam data from database
-    List<RoamDataModel> dataModel = DataHandler.getDataList();
-    logger.info("Retrieved {} roam data records", dataModel.size());
+    // Fetch data from MongoDB Cache
+    HomePageCacheData cacheData = MongoCacheService.getInstance().getLatestData();
+    List<RoamDataModel> dataModel = cacheData != null ? cacheData.getRoamData() : new ArrayList<>();
+    if (dataModel == null) dataModel = new ArrayList<>();
+    List<CsvModel> csvModel = cacheData != null ? cacheData.getCsvData() : new ArrayList<>();
+    if (csvModel == null) csvModel = new ArrayList<>();
+    List<NoDataInfo> noDataList = cacheData != null ? cacheData.getNoDataList() : new ArrayList<>();
+    if (noDataList == null) noDataList = new ArrayList<>();
     
-    // Log IP addresses in roam data for debugging
-    for (RoamDataModel model : dataModel) {
-      logger.info("Roam data record: IP={}, time={}, reason={}", 
-          model.getIp_addr(), model.getS_dt(), model.getLk_reason());
+    // Always get the latest WLAN User Data from the local MySQL database
+    List<wlanUserData> wlanUserDataList = new ArrayList<>();
+    try {
+        WlanUserDataDao wlanDao = new WlanUserDataDao("db.properties");
+        wlanUserDataList = wlanDao.getAllWlanUserData();
+        if (wlanUserDataList != null) {
+            Collections.sort(wlanUserDataList, wlanUserData.getTimestampComparator());
+            logger.info("Successfully fetched {} WLAN User records from database.", wlanUserDataList.size());
+        } else {
+            wlanUserDataList = new ArrayList<>();
+        }
+    } catch (Exception e) {
+        logger.error("Error fetching WLAN User Data from DB: {}", e.getMessage(), e);
     }
-    
+
     dataForm = new StatelessForm<RoamDataModel>("dataForm");
     dataForm.setOutputMarkupId(true);
     dataForm.add(datalistview("datalist", dataModel));
@@ -98,135 +114,10 @@ public class HomePage extends BasePage {
     // Add FeedbackPanel for showing operation results
     feedbackPanel = new FeedbackPanel("feedbackPanel");
     feedbackPanel.setOutputMarkupId(true);
-    // Optional: Add CSS classes to feedback messages
-    feedbackPanel.setOutputMarkupId(true);
     dataForm.add(feedbackPanel);
-
-    // Get CSV data from the API
-    DataHandler handler = new DataHandler();
-    List<CsvModel> csvModel;
-    List<NoDataInfo> noDataList;
-    try {
-      logger.info("Starting CSV data retrieval process");
-      CsvDataResult csvResult = handler.getCsvDataWithNoDataInfo();
-      csvModel = csvResult.getCsvData();
-      noDataList = csvResult.getNoDataList();
-      
-      if (csvModel == null || csvModel.isEmpty()) {
-        logger.error("CSV data is empty");
-        csvModel = Collections.emptyList();
-      } else {
-        logger.debug("Retrieved {} CSV records", csvModel.size());
-        
-        // Log the first few CSV records for debugging
-        int recordsToLog = Math.min(csvModel.size(), 5);
-        for (int i = 0; i < recordsToLog; i++) {
-          CsvModel csvRecord = csvModel.get(i);
-          logger.info("CSV record {}: src_user={}, src_ip={}, dst_ip={}, time={}, event={}", 
-              i+1, csvRecord.getSrc_user(), csvRecord.getSrcIp(), csvRecord.getDstIp(), 
-              csvRecord.getLogTime(), csvRecord.getEvent());
-        }
-      }
-      
-      if (noDataList != null && !noDataList.isEmpty()) {
-        logger.warn("Found {} cases with no NCloud data", noDataList.size());
-      }
-    } catch (Exception e) {
-      logger.error("Error getting CSV data", e);
-      csvModel = Collections.emptyList();
-      noDataList = Collections.emptyList();
-    }
     // Store references to list views (will be added to tab containers later)
     ListView<CsvModel> csvListView = csvlistview("csvlist", csvModel);
     ListView<NoDataInfo> nodataListView = nodatalistview("nodatalist", noDataList);
-
-    // Process WLAN user data - MERGE newly generated + existing database records
-    wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
-    List<wlanUserData> wlanUserDataList = new ArrayList<>();
-    try {
-      logger.info("Starting wlan user data processing with database merge");
-      
-      // 1. Generate new wlan data from current netflow + API responses
-      List<wlanUserData> newlyGeneratedData = wlanHandler.handleWlanUserData(dataModel, csvModel);
-      logger.info("Generated {} new wlan user records from netflow/API", newlyGeneratedData.size());
-      
-      // 2. Retrieve existing records from wlan_user_data database (last 8 months)
-      WlanUserDataDao wlanDao = new WlanUserDataDao("db.properties");
-      List<wlanUserData> existingDbRecords = wlanDao.getAllWlanUserData();
-      logger.info("Retrieved {} existing wlan user records from database", existingDbRecords.size());
-      
-      // 3. Merge the two lists - use a Map to avoid duplicates by user_identifier
-      Map<String, wlanUserData> mergedMap = new HashMap<>();
-      
-      // Add newly generated data first (these are most current)
-      for (wlanUserData user : newlyGeneratedData) {
-        String key = user.getSrcUser() != null ? user.getSrcUser() : "";
-        if (!key.isEmpty()) {
-          mergedMap.put(key, user);
-          logger.debug("Added new wlan data for user: {}", key);
-        }
-      }
-      
-      // Add existing database records (only if not already present)
-      int addedFromDb = 0;
-      for (wlanUserData user : existingDbRecords) {
-        String key = user.getSrcUser() != null ? user.getSrcUser() : "";
-        if (!key.isEmpty() && !mergedMap.containsKey(key)) {
-          mergedMap.put(key, user);
-          addedFromDb++;
-          logger.debug("Added existing database record for user: {}", key);
-        } else if (!key.isEmpty()) {
-          wlanUserData mergedUser = mergedMap.get(key);
-          if (mergedUser != null) {
-            if (mergedUser.getBlacklistStatus() == null && user.getBlacklistStatus() != null) {
-              mergedUser.setBlacklistStatus(user.getBlacklistStatus());
-            }
-            if (mergedUser.getBlacklistRemovalStatus() == null && user.getBlacklistRemovalStatus() != null) {
-              mergedUser.setBlacklistRemovalStatus(user.getBlacklistRemovalStatus());
-            }
-            if (!mergedUser.isRemovalRequested() && user.isRemovalRequested()) {
-              mergedUser.setRemovalRequested(true);
-              mergedUser.setRemovalRequestedAt(user.getRemovalRequestedAt());
-            }
-            if (mergedUser.getEmailNotificationStatus() == null && user.getEmailNotificationStatus() != null) {
-              mergedUser.setEmailNotificationStatus(user.getEmailNotificationStatus());
-            }
-            if (mergedUser.getEmailNotificationRecipient() == null && user.getEmailNotificationRecipient() != null) {
-              mergedUser.setEmailNotificationRecipient(user.getEmailNotificationRecipient());
-            }
-          }
-          logger.debug("Merged database status fields for user: {}", key);
-        }
-      }
-      
-      // Convert map to list
-      wlanUserDataList = new ArrayList<>(mergedMap.values());
-      logger.info("Merged wlan data: {} new + {} from DB = {} total unique records",
-          newlyGeneratedData.size(), addedFromDb, wlanUserDataList.size());
-      
-      // Sort the merged list by timestamp (latest first)
-      if (!wlanUserDataList.isEmpty()) {
-        logger.debug("Sorting {} wlan user records by timestamp (latest first)", wlanUserDataList.size());
-        Collections.sort(wlanUserDataList, wlanUserData.getTimestampComparator());
-        
-        // Log the first few WLAN user records for debugging
-        int recordsToLog = Math.min(wlanUserDataList.size(), 5);
-        for (int i = 0; i < recordsToLog; i++) {
-          wlanUserData user = wlanUserDataList.get(i);
-          logger.info("WLAN user {}: srcUser={}, latest timestamp={}, event count={}", 
-              i+1, user.getSrcUser(), user.getEarliestTimestamp(), user.getEventTimeMap().size());
-        }
-      }
-      
-      logger.info("Successfully processed merged wlan user data: {} records", wlanUserDataList.size());
-      
-      // Log some basic statistics for debugging purposes
-      logWlanData(wlanUserDataList);
-    } catch (Exception e) {
-      logger.error("Error processing WLAN User data: {}", e.getMessage(), e);
-      wlanUserDataList = Collections.emptyList();
-    }
-    // Store reference to wlan list view (will be added to tab container later)
     ListView<wlanUserData> wlanListView = wlanlistview("wlanlist", wlanUserDataList);
 
     // Add email notification button
@@ -297,34 +188,31 @@ public class HomePage extends BasePage {
         public void onClick(AjaxRequestTarget target) {
             logger.info("Reload button clicked. Refreshing data...");
             try {
-                // Re-fetch RoamData
-                List<RoamDataModel> updatedRoamData = DataHandler.getDataList();
-                logger.debug("Refreshed RoamData: {} records", updatedRoamData.size());
+                // Fetch data from MongoDB Cache
+                HomePageCacheData cacheData = MongoCacheService.getInstance().getLatestData();
+                List<RoamDataModel> updatedRoamData = cacheData != null ? cacheData.getRoamData() : new ArrayList<>();
+                if (updatedRoamData == null) updatedRoamData = new ArrayList<>();
+                
+                List<CsvModel> updatedCsvData = cacheData != null ? cacheData.getCsvData() : new ArrayList<>();
+                if (updatedCsvData == null) updatedCsvData = new ArrayList<>();
+                
+                List<NoDataInfo> updatedNoDataList = cacheData != null ? cacheData.getNoDataList() : new ArrayList<>();
+                if (updatedNoDataList == null) updatedNoDataList = new ArrayList<>();
 
-                // Re-fetch CSV data
-                DataHandler handler = new DataHandler();
-                List<CsvModel> updatedCsvData = null;
-                List<NoDataInfo> updatedNoDataList = Collections.emptyList();
+                // Fetch latest wlan users from DB
+                List<wlanUserData> updatedWlanData = new ArrayList<>();
                 try {
-                    CsvDataResult csvResult = handler.getCsvDataWithNoDataInfo();
-                    updatedCsvData = csvResult.getCsvData();
-                    updatedNoDataList = csvResult.getNoDataList();
-                    
-                    if (updatedCsvData == null || updatedCsvData.isEmpty()) {
-                        logger.warn("Refreshed CSV data is empty");
-                        updatedCsvData = Collections.emptyList();
+                    WlanUserDataDao wlanDao = new WlanUserDataDao("db.properties");
+                    updatedWlanData = wlanDao.getAllWlanUserData();
+                    if (updatedWlanData != null) {
+                        Collections.sort(updatedWlanData, wlanUserData.getTimestampComparator());
                     } else {
-                        logger.debug("Refreshed CSV Data: {} records", updatedCsvData.size());
-                    }
-                    
-                    if (updatedNoDataList != null && !updatedNoDataList.isEmpty()) {
-                        logger.warn("Found {} cases with no NCloud data on refresh", updatedNoDataList.size());
+                        updatedWlanData = new ArrayList<>();
                     }
                 } catch (Exception e) {
-                    logger.error("Error refreshing CSV data", e);
-                    updatedCsvData = Collections.emptyList();
-                    updatedNoDataList = Collections.emptyList();
+                    logger.error("Error fetching WLAN User Data during reload: {}", e.getMessage(), e);
                 }
+
                 // Update CSV list
                 @SuppressWarnings("unchecked")
                 ListView<CsvModel> csvList = (ListView<CsvModel>) csvTabContent.get("csvlist");
@@ -337,52 +225,6 @@ public class HomePage extends BasePage {
                 ListView<NoDataInfo> nodataList = (ListView<NoDataInfo>) nodataTabContent.get("nodatalist");
                 if (nodataList != null) {
                     nodataList.setDefaultModelObject(updatedNoDataList);
-                }
-
-                // Re-process WLAN User Data
-                wlanUserDataHandler wlanHandler = new wlanUserDataHandler();
-                List<wlanUserData> updatedWlanData = wlanHandler.handleWlanUserData(updatedRoamData, updatedCsvData);
-                if (!updatedWlanData.isEmpty()) {
-                    WlanUserDataDao wlanDao = new WlanUserDataDao("db.properties");
-                    List<wlanUserData> existingDbRecords = wlanDao.getAllWlanUserData();
-                    Map<String, wlanUserData> mergedMap = new HashMap<>();
-                    for (wlanUserData user : updatedWlanData) {
-                        String key = user.getSrcUser() != null ? user.getSrcUser() : "";
-                        if (!key.isEmpty()) {
-                            mergedMap.put(key, user);
-                        }
-                    }
-                    for (wlanUserData user : existingDbRecords) {
-                        String key = user.getSrcUser() != null ? user.getSrcUser() : "";
-                        if (key.isEmpty()) {
-                            continue;
-                        }
-                        if (!mergedMap.containsKey(key)) {
-                            mergedMap.put(key, user);
-                        } else {
-                            wlanUserData mergedUser = mergedMap.get(key);
-                            if (mergedUser.getBlacklistStatus() == null && user.getBlacklistStatus() != null) {
-                                mergedUser.setBlacklistStatus(user.getBlacklistStatus());
-                            }
-                            if (mergedUser.getBlacklistRemovalStatus() == null && user.getBlacklistRemovalStatus() != null) {
-                                mergedUser.setBlacklistRemovalStatus(user.getBlacklistRemovalStatus());
-                            }
-                            if (!mergedUser.isRemovalRequested() && user.isRemovalRequested()) {
-                                mergedUser.setRemovalRequested(true);
-                                mergedUser.setRemovalRequestedAt(user.getRemovalRequestedAt());
-                            }
-                            if (mergedUser.getEmailNotificationStatus() == null && user.getEmailNotificationStatus() != null) {
-                                mergedUser.setEmailNotificationStatus(user.getEmailNotificationStatus());
-                            }
-                            if (mergedUser.getEmailNotificationRecipient() == null && user.getEmailNotificationRecipient() != null) {
-                                mergedUser.setEmailNotificationRecipient(user.getEmailNotificationRecipient());
-                            }
-                        }
-                    }
-                    updatedWlanData = new ArrayList<>(mergedMap.values());
-                    Collections.sort(updatedWlanData, wlanUserData.getTimestampComparator());
-                    logger.debug("Refreshed and sorted WLAN User Data: {} records", updatedWlanData.size());
-                    logWlanData(updatedWlanData); // Log summary of new data
                 }
 
                 // Update WLAN list

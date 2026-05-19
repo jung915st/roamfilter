@@ -2,17 +2,17 @@
 <html xmlns:wicket="http://wicket.apache.org">
 <head>
   <wicket:head>
-    <!-- Page-specific head content -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <link href='https://fonts.googleapis.com/css?family=Segoe+UI:400,500,600,700' rel='stylesheet' type='text/css'/>
-    <link href="css/main.css" media="screen" rel="stylesheet" title="Stylesheet" type="text/css"/>
   </wicket:head>
 </head>
 <body>
 <wicket:extend>
   <div class="container" wicket:id="container">
     <div class="card control-panel">
-      <h2 class="card-title">RoamFilter Network Security Management</h2>
+      <div class="panel-header">
+        <h2 class="card-title">RoamFilter Network Security Management</h2>
+        <button type="button" class="theme-toggle-btn" id="themeToggle">Toggle Theme</button>
+      </div>
       <form class="form-horizontal" role="form" wicket:id="dataForm">
         <!-- AutoUpdate Service Controls -->
         <div class="auto-update-controls">
