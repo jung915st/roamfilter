@@ -12,6 +12,7 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -345,11 +346,12 @@ public class WlanUserDataDao implements Serializable {
         List<String> macAddresses = new ArrayList<>();
         String baseFilter = "mac_address IS NOT NULL AND mac_address != ''";
         String exclusionFilter = "NOT (is_removal_requested = TRUE AND blacklist_removal_status = 'success')";
-        String sql = "SELECT DISTINCT mac_address FROM wlan_user_data WHERE " + baseFilter + " AND " + exclusionFilter;
+        // Limit to 16 records and sort by latest created_at descending
+        String sql = "SELECT mac_address FROM wlan_user_data WHERE " + baseFilter + " AND " + exclusionFilter + " GROUP BY mac_address ORDER BY MAX(created_at) DESC LIMIT 16";
         String totalCountSql = "SELECT COUNT(DISTINCT mac_address) AS total_count FROM wlan_user_data WHERE " + baseFilter;
         String filteredCountSql = "SELECT COUNT(DISTINCT mac_address) AS filtered_count FROM wlan_user_data WHERE " + baseFilter + " AND " + exclusionFilter;
         
-        logger.info("Retrieving MAC addresses to blacklist from database (excluding removal success)");
+        logger.info("Retrieving MAC addresses to blacklist from database (excluding removal success, max 16)");
         
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement()) {
@@ -553,9 +555,10 @@ public class WlanUserDataDao implements Serializable {
     public List<String> getMacAddressesToKeepInBlacklist() {
         long startTime = System.currentTimeMillis();
         List<String> macsToKeep = new ArrayList<>();
-        String sql = "SELECT mac_address FROM wlan_user_data WHERE is_removal_requested = FALSE";
+        // Group by mac_address and order by latest created_at, limit to 16
+        String sql = "SELECT mac_address FROM wlan_user_data WHERE mac_address IS NOT NULL AND mac_address != '' AND is_removal_requested = FALSE GROUP BY mac_address ORDER BY MAX(created_at) DESC LIMIT 16";
         
-        logger.info("DB QUERY: Starting retrieval of MACs to keep in blacklist | SQL: '{}'", sql);
+        logger.info("DB QUERY: Starting retrieval of MACs to keep in blacklist (max 16) | SQL: '{}'", sql);
         
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement();
@@ -584,6 +587,126 @@ public class WlanUserDataDao implements Serializable {
         }
         
         return macsToKeep;
+    }
+
+    /**
+     * Saves a manually added MAC address to the database.
+     * 
+     * @param macAddress The MAC address to add
+     * @return true if successful, false otherwise
+     */
+    public boolean saveManualMacAddress(String macAddress) {
+        long startTime = System.currentTimeMillis();
+        String normalizedMac = macAddress.trim().toUpperCase();
+        String userIdentifier = "manual_" + normalizedMac;
+        String sql = "INSERT INTO wlan_user_data (user_identifier, wlan_user, wlan_user_info, mac_address, latest_timestamp, is_removal_requested, blacklist_removal_status, created_at) " +
+                     "VALUES (?, 'MANUAL', 'Manually added via Home Page UI', ?, NOW(), FALSE, NULL, NOW()) " +
+                     "ON DUPLICATE KEY UPDATE " +
+                     "is_removal_requested = FALSE, blacklist_removal_status = NULL, latest_timestamp = NOW(), created_at = NOW()";
+        
+        logger.info("DB UPDATE: Saving manually added MAC address to database | MAC: '{}'", normalizedMac);
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, userIdentifier);
+            ps.setString(2, normalizedMac);
+            int rows = ps.executeUpdate();
+            long processingTime = System.currentTimeMillis() - startTime;
+            logger.info("DB UPDATE SUCCESS: Saved manual MAC address | MAC: '{}' | Rows affected: {} | Time: {}ms", 
+                normalizedMac, rows, processingTime);
+            return rows > 0;
+        } catch (SQLException e) {
+            long processingTime = System.currentTimeMillis() - startTime;
+            logger.error("DB UPDATE ERROR: Failed to save manually added MAC address | MAC: '{}' | Error: '{}' | Time: {}ms", 
+                normalizedMac, e.getMessage(), processingTime, e);
+            return false;
+        }
+    }
+
+    /**
+     * Performs a monthly cleanup of blacklisted MAC addresses in MySQL.
+     * Marks records older than the specified age (in days) as removed.
+     * 
+     * @param ageInDays The age threshold in days (e.g. 30)
+     * @return List of wlanUserData records that were cleaned up
+     */
+    public List<wlanUserData> performMonthlyCleanupAndGetExpired(int ageInDays) {
+        long startTime = System.currentTimeMillis();
+        List<wlanUserData> cleanedRecords = new ArrayList<>();
+        String selectSql = "SELECT user_identifier, wlan_user, mac_address, created_at, latest_timestamp FROM wlan_user_data " +
+                           "WHERE mac_address IS NOT NULL AND mac_address != '' " +
+                           "AND is_removal_requested = FALSE " +
+                           "AND created_at < DATE_SUB(NOW(), INTERVAL ? DAY)";
+        
+        String updateSql = "UPDATE wlan_user_data SET is_removal_requested = TRUE, blacklist_removal_status = 'success', removal_requested_at = NOW() " +
+                           "WHERE user_identifier = ?";
+        
+        logger.info("DB PROCESS: Starting database monthly cleanup for records older than {} days", ageInDays);
+        Connection conn = null;
+        try {
+            conn = getConnection();
+            conn.setAutoCommit(false);
+            
+            // 1. Find expired records
+            try (PreparedStatement psSelect = conn.prepareStatement(selectSql)) {
+                psSelect.setInt(1, ageInDays);
+                try (ResultSet rs = psSelect.executeQuery()) {
+                    while (rs.next()) {
+                        wlanUserData data = new wlanUserData();
+                        data.setSrcUser(rs.getString("user_identifier")); // user_identifier is mapped to srcUser in wlanUserData
+                        data.setWlanUser(rs.getString("wlan_user"));
+                        data.setMacAddress(rs.getString("mac_address"));
+                        
+                        // Store the created_at as earliestTimestamp for reporting/logging
+                        Timestamp createdAt = rs.getTimestamp("created_at");
+                        if (createdAt != null) {
+                            data.setEarliestTimestamp(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(createdAt));
+                        }
+                        
+                        cleanedRecords.add(data);
+                    }
+                }
+            }
+            
+            // 2. Mark them as removed
+            if (!cleanedRecords.isEmpty()) {
+                try (PreparedStatement psUpdate = conn.prepareStatement(updateSql)) {
+                    for (wlanUserData data : cleanedRecords) {
+                        psUpdate.setString(1, data.getSrcUser());
+                        psUpdate.addBatch();
+                    }
+                    psUpdate.executeBatch();
+                }
+                logger.info("DB PROCESS: Successfully marked {} expired MAC addresses as removed in database", cleanedRecords.size());
+            } else {
+                logger.info("DB PROCESS: No expired MAC addresses found in database for cleanup");
+            }
+            
+            conn.commit();
+        } catch (SQLException e) {
+            logger.error("DB PROCESS ERROR: Error performing monthly database cleanup | Error: '{}'", e.getMessage(), e);
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) {
+                    logger.error("DB PROCESS ERROR: Error rolling back transaction: {}", ex.getMessage());
+                }
+            }
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                } catch (SQLException e) {
+                    logger.error("DB PROCESS ERROR: Error closing connection: {}", e.getMessage());
+                }
+            }
+        }
+        
+        long processingTime = System.currentTimeMillis() - startTime;
+        logger.info("DB PROCESS SUCCESS: Monthly database cleanup completed | Cleaned count: {} | Time: {}ms", 
+            cleanedRecords.size(), processingTime);
+            
+        return cleanedRecords;
     }
 
     // Method to mark a MAC address for removal

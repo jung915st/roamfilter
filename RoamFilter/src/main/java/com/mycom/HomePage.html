@@ -36,6 +36,15 @@
             <button wicket:id="removeMacButton" class="btn btn-secondary">Remove</button>
         </div>
         
+        <!-- NEW: Manual Add MAC functionality -->
+        <div class="clean-mac-container">
+          <label for="manualAddMacInput" class="clean-mac-label">Manual Add MAC to Blacklist:</label>
+            <input wicket:id="manualAddMacInput" type="text" class="form-control mac-input" 
+                placeholder="Enter MAC address (e.g., 28:C2:DD:84:A4:AD)" 
+                maxlength="17" />
+            <button wicket:id="manualAddMacButton" class="btn btn-warning">Add to Blacklist</button>
+        </div>
+        
         <!-- Feedback area for displaying operation results -->
         <div wicket:id="feedbackPanel" class="feedback-container"></div>
 

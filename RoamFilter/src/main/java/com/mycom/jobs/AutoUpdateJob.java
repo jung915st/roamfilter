@@ -17,6 +17,7 @@ import java.util.List;
 import com.mycom.controllers.WlanController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.bson.Document;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
@@ -222,6 +223,13 @@ public class AutoUpdateJob implements Serializable {
         logger.info("=== AUTO UPDATE JOB START === Job ID: {} | Scheduled execution", jobId);
         
         try {
+            // Perform monthly cleanup check before regular update
+            try {
+                checkAndPerformMonthlyCleanup();
+            } catch (Exception e) {
+                logger.error("Error during monthly blacklist cleanup: {}", e.getMessage(), e);
+            }
+
             // Step 1: Fetch the latest data
             logger.info("STEP 1: Fetching latest data | Job ID: {}", jobId);
             long step1Start = System.currentTimeMillis();
@@ -503,6 +511,82 @@ public class AutoUpdateJob implements Serializable {
             }
         } catch (Exception e) {
             logger.error("Failed to reinitialize AutoUpdateJob components after deserialization: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Checks if it's time for the monthly blacklist cleanup, and runs it if so.
+     */
+    private void checkAndPerformMonthlyCleanup() {
+        logger.info("Checking if monthly blacklist cleanup is required...");
+        
+        MongoCacheService mongoService = MongoCacheService.getInstance();
+        Document latestRecord = mongoService.getLatestMonthlyRemovalRecord();
+        
+        boolean runCleanup = false;
+        if (latestRecord == null) {
+            logger.info("No previous cleanup record found in MongoDB. Triggering initial cleanup.");
+            runCleanup = true;
+        } else {
+            java.util.Date lastCleanupDate = latestRecord.getDate("timestamp");
+            if (lastCleanupDate == null) {
+                logger.warn("Latest cleanup record timestamp is null. Triggering cleanup.");
+                runCleanup = true;
+            } else {
+                // Check if 30 days have passed, or if the calendar month has changed
+                java.util.Calendar lastCal = java.util.Calendar.getInstance();
+                lastCal.setTime(lastCleanupDate);
+                
+                java.util.Calendar currentCal = java.util.Calendar.getInstance();
+                
+                int lastYear = lastCal.get(java.util.Calendar.YEAR);
+                int lastMonth = lastCal.get(java.util.Calendar.MONTH);
+                int currentYear = currentCal.get(java.util.Calendar.YEAR);
+                int currentMonth = currentCal.get(java.util.Calendar.MONTH);
+                
+                if (currentYear != lastYear || currentMonth != lastMonth) {
+                    logger.info("New month detected (Last cleanup: {}-{}), running monthly cleanup.", lastYear, lastMonth + 1);
+                    runCleanup = true;
+                } else {
+                    logger.info("Cleanup already performed this month ({}-{}). Skipping.", lastYear, lastMonth + 1);
+                }
+            }
+        }
+        
+        if (runCleanup) {
+            long startTime = System.currentTimeMillis();
+            logger.info("=== STARTING MONTHLY BLACKLIST CLEANUP ===");
+            
+            // 1. Mark expired records in MySQL as removed and fetch them (using 30 days threshold)
+            List<wlanUserData> expiredUsers = wlanUserDataDao.performMonthlyCleanupAndGetExpired(30);
+            
+            // 2. Save cleanup record to MongoDB
+            mongoService.saveMonthlyRemovalRecord(expiredUsers);
+            
+            if (!expiredUsers.isEmpty()) {
+                logger.info("Monthly cleanup: Found {} expired MAC addresses to remove", expiredUsers.size());
+                
+                // 3. Purge all controllers
+                boolean purgeSuccess = wlanController.purgeAllControllerBlacklists();
+                if (purgeSuccess) {
+                    logger.info("Successfully purged blacklists on all controllers during monthly cleanup");
+                    
+                    // 4. Re-add active MAC addresses (this will only add the <= 30 days old ones, up to 16!)
+                    boolean updateSuccess = wlanController.updateArubaBlacklists();
+                    if (updateSuccess) {
+                        logger.info("Successfully updated Aruba blacklists after monthly cleanup");
+                    } else {
+                        logger.error("Failed to update Aruba blacklists after monthly cleanup");
+                    }
+                } else {
+                    logger.error("Failed to purge blacklists on controllers during monthly cleanup. Re-addition skipped.");
+                }
+            } else {
+                logger.info("No expired MAC addresses were found to clean up.");
+            }
+            
+            long duration = System.currentTimeMillis() - startTime;
+            logger.info("=== MONTHLY BLACKLIST CLEANUP COMPLETED (Duration: {}ms) ===", duration);
         }
     }
 }

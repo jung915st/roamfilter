@@ -57,6 +57,8 @@ public class HomePage extends BasePage {
     private FeedbackPanel feedbackPanel;
     private TextField<String> cleanMacInput;
     private AjaxButton removeMacButton;
+    private TextField<String> manualAddMacInput;
+    private AjaxButton manualAddMacButton;
 
     // Tab management - server-side state
     private String activeTab = "wlan"; // Default active tab
@@ -449,6 +451,93 @@ public class HomePage extends BasePage {
         }
     };
     dataForm.add(removeMacButton);
+
+    // Add Manual Add MAC input field
+    manualAddMacInput = new TextField<String>("manualAddMacInput", Model.of(""));
+    manualAddMacInput.setOutputMarkupId(true);
+    dataForm.add(manualAddMacInput);
+
+    // Add "Manual Add MAC" button
+    manualAddMacButton = new AjaxButton("manualAddMacButton") {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        protected void onSubmit(AjaxRequestTarget target) {
+            long startTime = System.currentTimeMillis();
+            String macAddress = manualAddMacInput.getModelObject();
+            String sessionId = getSession().getId();
+            
+            logger.info("=== MANUAL MAC ADDITION START === Session: {} | Input: '{}'", sessionId, macAddress);
+            
+            // Validate input
+            if (StringUtils.isBlank(macAddress)) {
+                logger.warn("Manual MAC addition validation failed - empty input | Session: {}", sessionId);
+                error("Please enter a MAC address to add");
+                target.add(feedbackPanel);
+                return;
+            }
+            
+            // Validate MAC address format
+            if (!isValidMacAddress(macAddress)) {
+                logger.warn("Manual MAC addition validation failed - invalid format | Session: {} | Input: '{}'", sessionId, macAddress);
+                error("Invalid MAC address format. Please use format: XX:XX:XX:XX:XX:XX");
+                target.add(feedbackPanel);
+                return;
+            }
+            
+            String normalizedMac = macAddress.toUpperCase();
+            logger.info("Manual MAC addition validation passed | Session: {} | Normalized MAC: '{}'", sessionId, normalizedMac);
+            
+            try {
+                // Save to database first
+                WlanUserDataDao wlanUserDataDao = getWlanController().getWlanUserDataDao();
+                if (wlanUserDataDao == null) {
+                    wlanUserDataDao = new WlanUserDataDao("db.properties");
+                }
+                
+                boolean saved = wlanUserDataDao.saveManualMacAddress(normalizedMac);
+                
+                if (saved) {
+                    logger.info("Saved manual MAC {} to database, initiating controller update | Session: {}", normalizedMac, sessionId);
+                    
+                    // Update Aruba Controllers
+                    Map<String, String> statusMap = getWlanController().updateArubaBlacklistsWithStatus();
+                    
+                    // Refresh the WLAN user list view in UI if available
+                    @SuppressWarnings("unchecked")
+                    ListView<wlanUserData> wlanListView = (ListView<wlanUserData>) wlanTabContent.get("wlanlist");
+                    if (wlanListView != null) {
+                        List<wlanUserData> updatedUsers = wlanUserDataDao.getAllWlanUserData();
+                        if (updatedUsers != null) {
+                            wlanListView.setDefaultModelObject(updatedUsers);
+                            wlanCountBadge.setDefaultModelObject(String.valueOf(updatedUsers.size()));
+                        }
+                    }
+                    
+                    String status = statusMap.get(normalizedMac);
+                    if ("success".equals(status)) {
+                        info("Successfully added MAC " + normalizedMac + " to Aruba blacklist and database");
+                        manualAddMacInput.setModelObject(""); // Clear input
+                    } else if ("failure".equals(status)) {
+                        error("Failed to add MAC " + normalizedMac + " to Aruba controllers. Status: failure. Check logs.");
+                    } else {
+                        warn("MAC " + normalizedMac + " added to database, but controller status is: " + (status != null ? status : "unknown"));
+                        manualAddMacInput.setModelObject("");
+                    }
+                } else {
+                    error("Failed to save manual MAC " + normalizedMac + " to database");
+                }
+            } catch (Exception e) {
+                logger.error("Manual MAC addition EXCEPTION | Session: {} | MAC: '{}' | Error: {}", sessionId, normalizedMac, e.getMessage(), e);
+                error("Error adding MAC to blacklist: " + e.getMessage());
+            }
+            
+            target.add(feedbackPanel);
+            target.add(manualAddMacInput);
+            target.add(wlanTabContent);
+        }
+    };
+    dataForm.add(manualAddMacButton);
 
     // Add AutoUpdateJob status and controls
     addAutoUpdateJobControls(dataForm);
