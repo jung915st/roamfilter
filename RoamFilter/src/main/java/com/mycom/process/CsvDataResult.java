@@ -12,7 +12,9 @@ public class CsvDataResult implements Serializable {
     
     private List<CsvModel> csvData;
     private List<NoDataInfo> noDataList;
-    
+    // Non-null when the NCloud API is unavailable server-side (e.g. expired License MA).
+    private String apiStatusMessage;
+
     public CsvDataResult() {
         this.csvData = new ArrayList<>();
         this.noDataList = new ArrayList<>();
@@ -48,6 +50,18 @@ public class CsvDataResult implements Serializable {
     
     public boolean hasNoDataIssues() {
         return noDataList != null && !noDataList.isEmpty();
+    }
+
+    public String getApiStatusMessage() {
+        return apiStatusMessage;
+    }
+
+    public void setApiStatusMessage(String apiStatusMessage) {
+        this.apiStatusMessage = apiStatusMessage;
+    }
+
+    public boolean isApiUnavailable() {
+        return apiStatusMessage != null && !apiStatusMessage.trim().isEmpty();
     }
     
     @Override

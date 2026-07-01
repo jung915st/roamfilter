@@ -259,7 +259,7 @@ public class AutoUpdateJob implements Serializable {
             // CACHE UPDATE
             try {
                 logger.info("STEP 1B: Updating MongoDB Cache | Job ID: {}", jobId);
-                HomePageCacheData cacheData = new HomePageCacheData(roamData, csvData, noDataList, updatedUsers);
+                HomePageCacheData cacheData = new HomePageCacheData(roamData, csvData, noDataList, updatedUsers, csvResult.getApiStatusMessage());
                 MongoCacheService.getInstance().saveLatestData(cacheData);
                 logger.info("STEP 1B COMPLETED: Cache updated successfully.");
             } catch (Exception e) {

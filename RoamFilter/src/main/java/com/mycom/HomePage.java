@@ -70,6 +70,9 @@ public class HomePage extends BasePage {
     private Label csvCountBadge;
     private Label nodataCountBadge;
     private Label netflowCountBadge;
+    // Banner shown when the NCloud API is unavailable server-side (e.g. expired License MA)
+    private WebMarkupContainer apiStatusBanner;
+    private Label apiStatusMessageLabel;
 
 	public HomePage(final PageParameters parameters) {
     super(parameters);
@@ -117,6 +120,17 @@ public class HomePage extends BasePage {
     feedbackPanel = new FeedbackPanel("feedbackPanel");
     feedbackPanel.setOutputMarkupId(true);
     dataForm.add(feedbackPanel);
+
+    // Banner to surface NCloud API unavailability (e.g. expired License MA).
+    // Related records are still shown in the No-Data Alerts tab.
+    String apiStatusMessage = cacheData != null ? cacheData.getApiStatusMessage() : null;
+    apiStatusBanner = new WebMarkupContainer("apiStatusBanner");
+    apiStatusBanner.setOutputMarkupId(true);
+    apiStatusBanner.setOutputMarkupPlaceholderTag(true);
+    apiStatusMessageLabel = new Label("apiStatusMessage", Model.of(apiStatusMessage != null ? apiStatusMessage : ""));
+    apiStatusBanner.add(apiStatusMessageLabel);
+    apiStatusBanner.setVisible(isNotBlank(apiStatusMessage));
+    dataForm.add(apiStatusBanner);
     // Store references to list views (will be added to tab containers later)
     ListView<CsvModel> csvListView = csvlistview("csvlist", csvModel);
     ListView<NoDataInfo> nodataListView = nodatalistview("nodatalist", noDataList);
@@ -201,6 +215,11 @@ public class HomePage extends BasePage {
                 List<NoDataInfo> updatedNoDataList = cacheData != null ? cacheData.getNoDataList() : new ArrayList<>();
                 if (updatedNoDataList == null) updatedNoDataList = new ArrayList<>();
 
+                // Refresh API-unavailable banner
+                String updatedApiStatus = cacheData != null ? cacheData.getApiStatusMessage() : null;
+                apiStatusMessageLabel.setDefaultModelObject(updatedApiStatus != null ? updatedApiStatus : "");
+                apiStatusBanner.setVisible(isNotBlank(updatedApiStatus));
+
                 // Fetch latest wlan users from DB
                 List<wlanUserData> updatedWlanData = new ArrayList<>();
                 try {
@@ -250,6 +269,7 @@ public class HomePage extends BasePage {
                 netflowCountBadge.setDefaultModelObject(String.valueOf(updatedRoamData.size()));
 
                 // Add the tab containers to the target to refresh the lists
+                target.add(apiStatusBanner);
                 target.add(wlanTabContent);
                 target.add(csvTabContent);
                 target.add(nodataTabContent);
@@ -630,6 +650,10 @@ public class HomePage extends BasePage {
 	}
 	
 	//no-data-list (when NCloud API returns no data)
+	private static boolean isNotBlank(String value) {
+		return value != null && !value.trim().isEmpty();
+	}
+
 	private static ListView<NoDataInfo> nodatalistview(String markupid, List<NoDataInfo> data) {
 		logger.debug("Creating nodatalistview with {} records", data.size());
 		return new ListView<NoDataInfo>(markupid, data) {

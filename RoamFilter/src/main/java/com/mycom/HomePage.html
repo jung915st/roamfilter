@@ -48,6 +48,12 @@
         <!-- Feedback area for displaying operation results -->
         <div wicket:id="feedbackPanel" class="feedback-container"></div>
 
+        <!-- Banner shown when the NCloud API is unavailable (e.g. expired License MA) -->
+        <div wicket:id="apiStatusBanner" class="api-status-banner">
+          <span class="api-status-title">⚠ NCloud API 無法使用 / API unavailable:</span>
+          <span wicket:id="apiStatusMessage" class="api-status-text"></span>
+        </div>
+
         <!-- Tab Navigation -->
         <div class="tab-navigation">
           <a wicket:id="wlanTabLink" class="tab-button">

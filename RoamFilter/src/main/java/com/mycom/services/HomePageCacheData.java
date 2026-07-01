@@ -14,13 +14,22 @@ public class HomePageCacheData implements Serializable {
     private List<CsvModel> csvData;
     private List<NoDataInfo> noDataList;
     private List<wlanUserData> wlanUserDataList;
+    // Non-null when the NCloud API was unavailable server-side (e.g. expired License MA).
+    private String apiStatusMessage;
 
-    public HomePageCacheData(List<RoamDataModel> roamData, List<CsvModel> csvData, 
+    public HomePageCacheData(List<RoamDataModel> roamData, List<CsvModel> csvData,
                              List<NoDataInfo> noDataList, List<wlanUserData> wlanUserDataList) {
+        this(roamData, csvData, noDataList, wlanUserDataList, null);
+    }
+
+    public HomePageCacheData(List<RoamDataModel> roamData, List<CsvModel> csvData,
+                             List<NoDataInfo> noDataList, List<wlanUserData> wlanUserDataList,
+                             String apiStatusMessage) {
         this.roamData = roamData;
         this.csvData = csvData;
         this.noDataList = noDataList;
         this.wlanUserDataList = wlanUserDataList;
+        this.apiStatusMessage = apiStatusMessage;
     }
 
     public List<RoamDataModel> getRoamData() {
@@ -37,5 +46,9 @@ public class HomePageCacheData implements Serializable {
 
     public List<wlanUserData> getWlanUserDataList() {
         return wlanUserDataList;
+    }
+
+    public String getApiStatusMessage() {
+        return apiStatusMessage;
     }
 }

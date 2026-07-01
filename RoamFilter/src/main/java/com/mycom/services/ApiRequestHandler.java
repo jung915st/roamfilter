@@ -35,6 +35,10 @@ public class ApiRequestHandler {
   private static final String IPS_DEVIP = "163.17.40.32";
   private static final String VDOM_DEVIP = "163.17.38.222";//updated at 2025/10/07
   private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+  // Markers that indicate the API is disabled server-side (e.g. expired License MA)
+  // rather than simply returning an empty result set.
+  private static final String LICENSE_EXPIRED_MARKER = "License MA has expired";
+  private static final String API_DISABLED_MARKER = "API functionality has been disabled";
   
   static {
     // Initialize SSL trust all certificates once for the entire application
@@ -105,7 +109,11 @@ public class ApiRequestHandler {
         while ((responseLine = br.readLine()) != null) {
           response.append(responseLine).append("\n");
         }
-        return response.toString();
+        String responseStr = response.toString();
+        // A 200 response can still carry an application-level error body when the
+        // API is disabled (e.g. expired License MA). Detect it before returning.
+        checkApiAvailability(responseStr);
+        return responseStr;
       }
     } else {
       try (var br = new BufferedReader(
@@ -117,6 +125,8 @@ public class ApiRequestHandler {
         }
         String errorMsg;
         String errorResponseStr = errorResponse.toString();
+        // Surface the "API disabled" condition even when returned with an error code.
+        checkApiAvailability(errorResponseStr);
         if (errorResponseStr.isEmpty()) {
             errorMsg = "Server returned an empty error response";
         } else {
@@ -130,6 +140,30 @@ public class ApiRequestHandler {
         throw new Exception(String.format("API Error (HTTP %d): %s", responseCode, errorMsg));
       }
     }
+  }
+
+  /**
+   * Detects responses that indicate the API is disabled server-side (e.g. the
+   * License MA has expired) and raises {@link ApiUnavailableException} so callers
+   * can fall back to locally stored records instead of treating it as no data.
+   */
+  private void checkApiAvailability(String body) throws ApiUnavailableException {
+    if (StringUtils.isEmpty(body)) {
+      return;
+    }
+    if (!StringUtils.containsIgnoreCase(body, LICENSE_EXPIRED_MARKER)
+        && !StringUtils.containsIgnoreCase(body, API_DISABLED_MARKER)) {
+      return;
+    }
+    String message = body.trim();
+    try {
+      // The message is typically wrapped as {"result": "ERROR. ..."}.
+      message = new JSONObject(body.trim()).optString("result", message);
+    } catch (org.json.JSONException ignored) {
+      // Body is not JSON; fall back to the raw text.
+    }
+    logger.error("NCloud API unavailable: {}", message);
+    throw new ApiUnavailableException(message);
   }
 
   public List<CsvModel> retrieveCsvData(String stime, String etime) throws Exception {
@@ -263,6 +297,10 @@ public class ApiRequestHandler {
               logger.info("All CSV data: {}", allCsvData);
             }
         }
+      } catch (ApiUnavailableException e) {
+        // API is disabled server-side (e.g. expired License MA). Propagate so the
+        // caller can stop retrying and fall back to locally stored records.
+        throw e;
       } catch (Exception e) {
         logger.error("Error processing ncloud record for IP {}: {}", netflow.getIp_addr(), e.getMessage());
       }
