@@ -16,20 +16,29 @@ public class HomePageCacheData implements Serializable {
     private List<wlanUserData> wlanUserDataList;
     // Non-null when the NCloud API was unavailable server-side (e.g. expired License MA).
     private String apiStatusMessage;
+    // Non-null when a MySQL/MariaDB connection issue occurred during the last update job.
+    private String dbStatusMessage;
 
     public HomePageCacheData(List<RoamDataModel> roamData, List<CsvModel> csvData,
                              List<NoDataInfo> noDataList, List<wlanUserData> wlanUserDataList) {
-        this(roamData, csvData, noDataList, wlanUserDataList, null);
+        this(roamData, csvData, noDataList, wlanUserDataList, null, null);
     }
 
     public HomePageCacheData(List<RoamDataModel> roamData, List<CsvModel> csvData,
                              List<NoDataInfo> noDataList, List<wlanUserData> wlanUserDataList,
                              String apiStatusMessage) {
+        this(roamData, csvData, noDataList, wlanUserDataList, apiStatusMessage, null);
+    }
+
+    public HomePageCacheData(List<RoamDataModel> roamData, List<CsvModel> csvData,
+                             List<NoDataInfo> noDataList, List<wlanUserData> wlanUserDataList,
+                             String apiStatusMessage, String dbStatusMessage) {
         this.roamData = roamData;
         this.csvData = csvData;
         this.noDataList = noDataList;
         this.wlanUserDataList = wlanUserDataList;
         this.apiStatusMessage = apiStatusMessage;
+        this.dbStatusMessage = dbStatusMessage;
     }
 
     public List<RoamDataModel> getRoamData() {
@@ -50,5 +59,9 @@ public class HomePageCacheData implements Serializable {
 
     public String getApiStatusMessage() {
         return apiStatusMessage;
+    }
+
+    public String getDbStatusMessage() {
+        return dbStatusMessage;
     }
 }

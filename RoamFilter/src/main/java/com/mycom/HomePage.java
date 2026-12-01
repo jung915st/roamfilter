@@ -6,6 +6,7 @@ import com.mycom.process.RoamDataModel;
 import com.mycom.process.DataHandler;
 import com.mycom.process.NoDataInfo;
 import com.mycom.process.CsvDataResult;
+import com.mycom.utils.DbErrorSummary;
 import com.mycom.utils.eduoid;
 import com.mycom.utils.utils;
 
@@ -73,6 +74,9 @@ public class HomePage extends BasePage {
     // Banner shown when the NCloud API is unavailable server-side (e.g. expired License MA)
     private WebMarkupContainer apiStatusBanner;
     private Label apiStatusMessageLabel;
+    // Banner shown when a MySQL/MariaDB connection issue occurs (upstream Netflow MySQL or Local MariaDB)
+    private WebMarkupContainer dbStatusBanner;
+    private Label dbStatusMessageLabel;
 
 	public HomePage(final PageParameters parameters) {
     super(parameters);
@@ -97,20 +101,9 @@ public class HomePage extends BasePage {
     List<NoDataInfo> noDataList = cacheData != null ? cacheData.getNoDataList() : new ArrayList<>();
     if (noDataList == null) noDataList = new ArrayList<>();
     
-    // Always get the latest WLAN User Data from the local MySQL database
+    // Always get the latest WLAN User Data from the local MySQL/MariaDB database
     List<wlanUserData> wlanUserDataList = new ArrayList<>();
-    try {
-        WlanUserDataDao wlanDao = new WlanUserDataDao("db.properties");
-        wlanUserDataList = wlanDao.getAllWlanUserData();
-        if (wlanUserDataList != null) {
-            Collections.sort(wlanUserDataList, wlanUserData.getTimestampComparator());
-            logger.info("Successfully fetched {} WLAN User records from database.", wlanUserDataList.size());
-        } else {
-            wlanUserDataList = new ArrayList<>();
-        }
-    } catch (Exception e) {
-        logger.error("Error fetching WLAN User Data from DB: {}", e.getMessage(), e);
-    }
+    String localDbError = loadWlanUserData(wlanUserDataList);
 
     dataForm = new StatelessForm<RoamDataModel>("dataForm");
     dataForm.setOutputMarkupId(true);
@@ -131,6 +124,18 @@ public class HomePage extends BasePage {
     apiStatusBanner.add(apiStatusMessageLabel);
     apiStatusBanner.setVisible(isNotBlank(apiStatusMessage));
     dataForm.add(apiStatusBanner);
+
+    // Banner to surface brief MySQL/MariaDB connection issues and identify error sources.
+    String dbStatusMessage = DbErrorSummary.combineMessages(
+        cacheData != null ? cacheData.getDbStatusMessage() : null,
+        localDbError);
+    dbStatusBanner = new WebMarkupContainer("dbStatusBanner");
+    dbStatusBanner.setOutputMarkupId(true);
+    dbStatusBanner.setOutputMarkupPlaceholderTag(true);
+    dbStatusMessageLabel = new Label("dbStatusMessage", Model.of(dbStatusMessage != null ? dbStatusMessage : ""));
+    dbStatusBanner.add(dbStatusMessageLabel);
+    dbStatusBanner.setVisible(isNotBlank(dbStatusMessage));
+    dataForm.add(dbStatusBanner);
     // Store references to list views (will be added to tab containers later)
     ListView<CsvModel> csvListView = csvlistview("csvlist", csvModel);
     ListView<NoDataInfo> nodataListView = nodatalistview("nodatalist", noDataList);
@@ -222,17 +227,14 @@ public class HomePage extends BasePage {
 
                 // Fetch latest wlan users from DB
                 List<wlanUserData> updatedWlanData = new ArrayList<>();
-                try {
-                    WlanUserDataDao wlanDao = new WlanUserDataDao("db.properties");
-                    updatedWlanData = wlanDao.getAllWlanUserData();
-                    if (updatedWlanData != null) {
-                        Collections.sort(updatedWlanData, wlanUserData.getTimestampComparator());
-                    } else {
-                        updatedWlanData = new ArrayList<>();
-                    }
-                } catch (Exception e) {
-                    logger.error("Error fetching WLAN User Data during reload: {}", e.getMessage(), e);
-                }
+                String reloadLocalDbError = loadWlanUserData(updatedWlanData);
+
+                // Refresh MySQL/MariaDB connection issue banner
+                String updatedDbStatus = DbErrorSummary.combineMessages(
+                    cacheData != null ? cacheData.getDbStatusMessage() : null,
+                    reloadLocalDbError);
+                dbStatusMessageLabel.setDefaultModelObject(updatedDbStatus != null ? updatedDbStatus : "");
+                dbStatusBanner.setVisible(isNotBlank(updatedDbStatus));
 
                 // Update CSV list
                 @SuppressWarnings("unchecked")
@@ -270,6 +272,7 @@ public class HomePage extends BasePage {
 
                 // Add the tab containers to the target to refresh the lists
                 target.add(apiStatusBanner);
+                target.add(dbStatusBanner);
                 target.add(wlanTabContent);
                 target.add(csvTabContent);
                 target.add(nodataTabContent);
@@ -652,6 +655,30 @@ public class HomePage extends BasePage {
 	//no-data-list (when NCloud API returns no data)
 	private static boolean isNotBlank(String value) {
 		return value != null && !value.trim().isEmpty();
+	}
+
+	/**
+	 * Loads WLAN user records from the local MariaDB database into {@code targetList}.
+	 *
+	 * @return a brief error summary if the connection or query failed, otherwise {@code null}
+	 */
+	private String loadWlanUserData(List<wlanUserData> targetList) {
+		try {
+			WlanUserDataDao wlanDao = new WlanUserDataDao("db.properties");
+			List<wlanUserData> fetched = wlanDao.getAllWlanUserData();
+			if (wlanDao.getLastError() != null) {
+				return wlanDao.getLastError();
+			}
+			if (fetched != null) {
+				Collections.sort(fetched, wlanUserData.getTimestampComparator());
+				targetList.addAll(fetched);
+				logger.info("Successfully fetched {} WLAN User records from database.", targetList.size());
+			}
+			return null;
+		} catch (Exception e) {
+			logger.error("Error fetching WLAN User Data from DB: {}", e.getMessage(), e);
+			return DbErrorSummary.formatBriefError("Local MariaDB", "db.properties", e);
+		}
 	}
 
 	private static ListView<NoDataInfo> nodatalistview(String markupid, List<NoDataInfo> data) {

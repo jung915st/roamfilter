@@ -55,7 +55,13 @@ public class DataHandler {
     logger.debug("Processing data entries: {}", data.size());
     
     CsvDataResult result = new CsvDataResult();
-    
+
+    if (dao.getLastError() != null) {
+      result.setDbStatusMessage(dao.getLastError());
+      logger.error("Aborting NCloud lookup due to Netflow MySQL connection issue: {}", dao.getLastError());
+      return result;
+    }
+
     if (data.isEmpty()) {
       logger.warn("No data found in database");
       return result;

@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.mycom.process.wlanUserData;
+import com.mycom.utils.DbErrorSummary;
 
 public class WlanUserDataDao implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -36,6 +37,7 @@ public class WlanUserDataDao implements Serializable {
     private String dbDriver;
     private transient Boolean emailNotificationColumnsAvailable;
     private transient Boolean emailNotificationRecipientColumnAvailable;
+    private transient String lastError;
 
     public WlanUserDataDao(String propertiesFile) {
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(propertiesFile)) {
@@ -101,6 +103,14 @@ public class WlanUserDataDao implements Serializable {
 
     private Connection getConnection() throws SQLException {
         return DriverManager.getConnection(dbUrl, dbUsername, dbPassword);
+    }
+
+    public String getLastError() {
+        return lastError;
+    }
+
+    public String getConnectionTarget() {
+        return DbErrorSummary.extractSafeTarget(dbUrl);
     }
 
     /**
@@ -233,6 +243,7 @@ public class WlanUserDataDao implements Serializable {
 
     // Retrieve all wlan user data from the last 8 months (matches netflow time filter)
     public List<wlanUserData> getAllWlanUserData() {
+        this.lastError = null;
         List<wlanUserData> users = new ArrayList<>();
         // Add 8-month filter to match other queries for consistency
         String sql = "SELECT * FROM wlan_user_data " +
@@ -277,7 +288,8 @@ public class WlanUserDataDao implements Serializable {
             logger.info("Retrieved {} wlan user records from database (last 8 months).", users.size());
 
         } catch (SQLException e) {
-            logger.error("Database error retrieving all wlan user data: {}", e.getMessage(), e);
+            this.lastError = DbErrorSummary.formatBriefError("Local MariaDB", getConnectionTarget(), e);
+            logger.error("Database error retrieving all wlan user data ({}): {}", getConnectionTarget(), e.getMessage(), e);
         }
         return users;
     }

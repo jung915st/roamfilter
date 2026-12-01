@@ -54,6 +54,12 @@
           <span wicket:id="apiStatusMessage" class="api-status-text"></span>
         </div>
 
+        <!-- Banner shown when a MySQL/MariaDB connection issue occurs -->
+        <div wicket:id="dbStatusBanner" class="db-status-banner">
+          <span class="db-status-title">⚠ 資料庫連線異常 / MySQL connection issue:</span>
+          <span wicket:id="dbStatusMessage" class="db-status-text"></span>
+        </div>
+
         <!-- Tab Navigation -->
         <div class="tab-navigation">
           <a wicket:id="wlanTabLink" class="tab-button">

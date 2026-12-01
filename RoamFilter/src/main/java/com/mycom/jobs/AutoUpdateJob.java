@@ -238,7 +238,9 @@ public class AutoUpdateJob implements Serializable {
             CsvDataResult csvResult = dataHandler.getCsvDataWithNoDataInfo();
             List<CsvModel> csvData = csvResult.getCsvData();
             List<NoDataInfo> noDataList = csvResult.getNoDataList();
-            List<RoamDataModel> roamData = DataHandler.getDataList();
+            List<RoamDataModel> roamData = csvResult.hasDbError()
+                ? Collections.emptyList()
+                : DataHandler.getDataList();
             List<wlanUserData> updatedUsers = Collections.emptyList();
 
             if (roamData != null && !roamData.isEmpty()) {
@@ -259,7 +261,27 @@ public class AutoUpdateJob implements Serializable {
             // CACHE UPDATE
             try {
                 logger.info("STEP 1B: Updating MongoDB Cache | Job ID: {}", jobId);
-                HomePageCacheData cacheData = new HomePageCacheData(roamData, csvData, noDataList, updatedUsers, csvResult.getApiStatusMessage());
+                HomePageCacheData cacheData;
+                if (csvResult.hasDbError()) {
+                    HomePageCacheData previous = MongoCacheService.getInstance().getLatestData();
+                    cacheData = new HomePageCacheData(
+                        previous != null ? previous.getRoamData() : roamData,
+                        previous != null ? previous.getCsvData() : csvData,
+                        previous != null ? previous.getNoDataList() : noDataList,
+                        previous != null ? previous.getWlanUserDataList() : updatedUsers,
+                        previous != null ? previous.getApiStatusMessage() : csvResult.getApiStatusMessage(),
+                        csvResult.getDbStatusMessage()
+                    );
+                } else {
+                    cacheData = new HomePageCacheData(
+                        roamData,
+                        csvData,
+                        noDataList,
+                        updatedUsers,
+                        csvResult.getApiStatusMessage(),
+                        null
+                    );
+                }
                 MongoCacheService.getInstance().saveLatestData(cacheData);
                 logger.info("STEP 1B COMPLETED: Cache updated successfully.");
             } catch (Exception e) {

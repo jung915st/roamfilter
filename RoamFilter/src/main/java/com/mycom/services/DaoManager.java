@@ -24,6 +24,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Iterator;
 import java.util.Properties;
+import com.mycom.utils.DbErrorSummary;
 import com.mycom.utils.utils;
 
 /**
@@ -47,6 +48,7 @@ public class DaoManager {
     private boolean UseJNDI;
     private String JNDIUrl;
     private String ConnectionString;
+    private String lastError;
     private String BASE_PROP_DIR = "/opt/settings/";
     //private static final String MYSQLURL = "jdbc:mysql://mysql:3300/tcweb_net?useSSL=false";
 
@@ -79,7 +81,8 @@ public class DaoManager {
             Iterator<String> keys = this.properties.getKeys();
             while (keys.hasNext()) {
                 String key = keys.next();
-                logger.info("DB Properties : {} - {}", key, this.properties.getString(key));
+                String logValue = key.toLowerCase().contains("password") ? "****" : this.properties.getString(key);
+                logger.info("DB Properties : {} - {}", key, logValue);
             }
 
             if (this.UseJNDI) {
@@ -88,10 +91,12 @@ public class DaoManager {
                     InitialContext ctx = new InitialContext();
                     this.datasource = (DataSource) ctx.lookup(this.JNDIUrl);
                 } catch (NamingException e) {
-                    logger.error(e.getMessage());
+                    this.lastError = DbErrorSummary.formatBriefError("Netflow MySQL", this.JNDIUrl, e);
+                    logger.error(e.getMessage(), e);
                 }
             }
         } catch (ConfigurationException ex) {
+            this.lastError = DbErrorSummary.formatBriefError("Netflow MySQL", propfile, ex);
             logger.error(ex.getLocalizedMessage() + "error on reading properties file");
         }
 /*        static {
@@ -103,14 +108,29 @@ public class DaoManager {
         }*/
     }
 
+    public String getLastError() {
+        return this.lastError;
+    }
+
+    public String getConnectionTarget() {
+        if (this.UseJNDI && this.JNDIUrl != null && !this.JNDIUrl.trim().isEmpty()) {
+            return this.JNDIUrl.trim();
+        }
+        return DbErrorSummary.extractSafeTarget(this.ConnectionString);
+    }
+
     /*
      * 開啟資料庫連線
      * @throws SQLException
      */
     public final void open() throws SQLException {
         if (this.properties == null) {
+            SQLException ex = new SQLException("Properties not loaded");
+            if (this.lastError == null) {
+                this.lastError = DbErrorSummary.formatBriefError("Netflow MySQL", "db.properties", ex);
+            }
             logger.error("Properties not loaded");
-            throw new SQLException("Properties not loaded");
+            throw ex;
 
         }
         try {
@@ -130,11 +150,13 @@ public class DaoManager {
                         /*this.connection = DriverManager.getConnection(
                             MYSQLURL, connectionProps);*/
                     }
+                    this.lastError = null;
                     logger.info("DB Connection opened");
                 }
             }
         } catch (SQLException e) {
-            logger.error(e.getMessage() + "database connection error");
+            this.lastError = DbErrorSummary.formatBriefError("Netflow MySQL", getConnectionTarget(), e);
+            logger.error("Database connection error ({}): {}", getConnectionTarget(), e.getMessage(), e);
             throw e;
         }
     }
@@ -258,6 +280,10 @@ public class DaoManager {
          String sqlMonths = "SELECT * FROM lk_ip4_in WHERE u_id = 895 AND lk_reason LIKE '%[IPS]%' AND s_dt >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) ORDER BY s_dt DESC";
          logger.info("sql months: "+sqlMonths);
 
+        if (this.properties != null) {
+            this.lastError = null;
+        }
+
         try {
             open();
             // Do something with the connection
@@ -281,7 +307,10 @@ public class DaoManager {
             }
 
         } catch (SQLException e) {
-            logger.error(e.getMessage());
+            if (this.lastError == null) {
+                this.lastError = DbErrorSummary.formatBriefError("Netflow MySQL", getConnectionTarget(), e);
+            }
+            logger.error("Error querying Netflow MySQL ({}): {}", getConnectionTarget(), e.getMessage(), e);
         } finally {
             try {
                 close();

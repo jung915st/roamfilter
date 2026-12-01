@@ -14,6 +14,8 @@ public class CsvDataResult implements Serializable {
     private List<NoDataInfo> noDataList;
     // Non-null when the NCloud API is unavailable server-side (e.g. expired License MA).
     private String apiStatusMessage;
+    // Non-null when a MySQL/MariaDB connection issue occurred while fetching source data.
+    private String dbStatusMessage;
 
     public CsvDataResult() {
         this.csvData = new ArrayList<>();
@@ -62,6 +64,18 @@ public class CsvDataResult implements Serializable {
 
     public boolean isApiUnavailable() {
         return apiStatusMessage != null && !apiStatusMessage.trim().isEmpty();
+    }
+
+    public String getDbStatusMessage() {
+        return dbStatusMessage;
+    }
+
+    public void setDbStatusMessage(String dbStatusMessage) {
+        this.dbStatusMessage = dbStatusMessage;
+    }
+
+    public boolean hasDbError() {
+        return dbStatusMessage != null && !dbStatusMessage.trim().isEmpty();
     }
     
     @Override
