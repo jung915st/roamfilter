@@ -141,9 +141,7 @@ public class DaoManager {
                     } else {
                         Properties connectionProps = new Properties();
                         connectionProps.put("user", this.DBUsername);
-                        //connectionProps.put("user", "root");
                         connectionProps.put("password", this.DBPassword);
-                        //connectionProps.put("password", "my-secret-pw");
 
                         this.connection = DriverManager.getConnection(this.ConnectionString,
                             connectionProps);

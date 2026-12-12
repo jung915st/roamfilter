@@ -44,7 +44,7 @@ public class TestMain {
     try (FileInputStream input = new FileInputStream("/opt/settings/db.properties")) {
       properties.load(input);
       System.out.println("dbusername: " + properties.getProperty("dbusername"));
-      System.out.println("dbpassword: " + properties.getProperty("dbpassword"));
+      System.out.println("dbpassword: ****");
       System.out.println("connectionstring: " + properties.getProperty("connectionstring"));
     } catch (IOException e) {
       e.printStackTrace();

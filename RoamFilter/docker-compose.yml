@@ -24,12 +24,17 @@ services:
       - LANG=en_US.UTF-8
       - LC_ALL=en_US.UTF-8
       - JAVA_OPTS=-Xms128m -Xmx1024m
-      - DB_HOST=mariadb
-      - DB_PORT=3306
-      - DB_NAME=wlanUserData
-      - DB_USER=wildfly_user
-      - DB_PASSWORD=wildfly_password
-      - MONGO_URL=mongodb://mongodb:27017
+      - DB_HOST=${DB_HOST:-mariadb}
+      - DB_PORT=${DB_PORT:-3306}
+      - DB_NAME=${DB_NAME:-wlanUserData}
+      - DB_USER=${DB_USER:-wildfly_user}
+      - DB_PASSWORD=${DB_PASSWORD:-change_me}
+      - MONGO_URL=${MONGO_URL:-mongodb://mongodb:27017}
+      - ARUBA_API_USERNAME=${ARUBA_API_USERNAME:-}
+      - ARUBA_API_PASSWORD=${ARUBA_API_PASSWORD:-}
+      - USER_API_URL=${USER_API_URL:-https://service-api.tc.edu.tw/misc-func}
+      - USER_API_USERNAME=${USER_API_USERNAME:-}
+      - USER_API_PASSWORD=${USER_API_PASSWORD:-}
     ports:
       - "8081:8080"
       - "9991:9990"
@@ -44,10 +49,10 @@ services:
     container_name: mariadb
     restart: always
     environment:
-      MARIADB_ROOT_PASSWORD: root_password
-      MARIADB_DATABASE: wlanUserData
-      MARIADB_USER: wildfly_user
-      MARIADB_PASSWORD: wildfly_password
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-change_me_root}
+      MARIADB_DATABASE: ${DB_NAME:-wlanUserData}
+      MARIADB_USER: ${DB_USER:-wildfly_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-change_me}
     volumes:
       - ${PWD}/mariadb_data:/var/lib/mysql
       - ${PWD}/sql/init:/docker-entrypoint-initdb.d

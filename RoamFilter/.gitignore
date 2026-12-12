@@ -1,68 +1,64 @@
-# Ignore node_modules directory
-node_modules/
-
-# Ignore the target directory
+# Build & Dev directories
 /target/
 /dev/
-sql/
-
-# Ignore log files
-/logs
-*.log
-*.txt
-*.csv
-
-
-# Ignore build directories
 dist/
 build/
-
-# Ignore environment variable files
-.env
-
-# Ignore macOS system files
-.DS_Store
-
-# Ignore Visual Studio Code settings
-.vscode/
-
-# Ignore coverage reports
+node_modules/
 coverage/
 
-# Ignore dependency directories
-bower_components/
-jspm_packages/
+# Logs, exports & error dumps
+/logs/
+/log/
+*.log
+*.log.*
+*.txt
+*.csv
+*.textClipping
 
-# Ignore compiled files
-*.out
-*.class
-*.pyc
-*.o
-*.obj
-
-
-# Ignore temporary files
-*.tmp
-*.swp
-*.bak
-*.orig
-*.save
+# Environment variables, secrets & keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
 *-cookie
+data.properties
+db.properties.*
 
+# OS & Local Machine Cache
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# Ignore IDE specific files
+# IDE & Local AI Agent Configs / Caches
 .idea/
+.vscode/
+.claude/
+.antigravitycli/
+.cursor/
 *.iml
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
+
+# Compiled & temporary files
+*.out
+*.class
+*.pyc
+*.o
+*.obj
+*.tmp
+*.swp
 *.sw?
+*.bak
+*.orig
+*.save
 
-# Ignore OS generated files
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-
-# Ignore markdown documentation files
+# Markdown notes (keep README.md if added)
 *.md
+*.md.*
+!README.md

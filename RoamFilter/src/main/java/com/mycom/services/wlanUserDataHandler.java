@@ -444,15 +444,25 @@ public class wlanUserDataHandler {
 
   private String lookupUserInfo(String username) throws Exception {
     logger.info("Making API call to lookup user info for username: {}", username);
-    String apiUrl = "https://service-api.tc.edu.tw/misc-func";
+    String configuredUrl = System.getenv("USER_API_URL");
+    String apiUrl = StringUtils.isNotBlank(configuredUrl)
+        ? configuredUrl.trim()
+        : "https://service-api.tc.edu.tw/misc-func";
+
+    String apiUser = System.getenv("USER_API_USERNAME");
+    String apiPass = System.getenv("USER_API_PASSWORD");
+    if (StringUtils.isBlank(apiUser) || StringUtils.isBlank(apiPass)) {
+      throw new IllegalStateException(
+          "User lookup API credentials not configured: set USER_API_USERNAME and USER_API_PASSWORD environment variables");
+    }
     
     try {
       URL url = new URL(apiUrl);
       HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
-      // Set basic auth
-      String auth = "tc_info:aOL^^KLPP";
-      String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+      // Set basic auth from environment variables
+      String auth = apiUser.trim() + ":" + apiPass;
+      String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
       connection.setRequestProperty("Authorization", "Basic " + encodedAuth);
 
       // Set request properties

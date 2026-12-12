@@ -109,8 +109,8 @@ public class EmailConfig {
         this.enableSsl = false;
         this.enableAuth = false;
         this.enableStartTls = false;
-        this.username = "root";
-        this.password = "abc";
+        this.username = "";
+        this.password = "";
         this.emailSubjectPrefix = "[Security Incident] ";
         this.emailEnabled = true;
         

@@ -42,8 +42,13 @@ public class ArubaApiService implements Serializable {
     private static final long serialVersionUID = 1L;
     private static final Logger logger = LoggerFactory.getLogger(ArubaApiService.class);
     private static final int API_PORT = 4343;
-    private static final String API_USERNAME = "forapi";
-    private static final String API_PASSWORD = "ApIG1Ts@025)40*";
+    private static final String API_USERNAME = getEnvOrEmpty("ARUBA_API_USERNAME");
+    private static final String API_PASSWORD = getEnvOrEmpty("ARUBA_API_PASSWORD");
+
+    private static String getEnvOrEmpty(String name) {
+        String value = System.getenv(name);
+        return value != null ? value.trim() : "";
+    }
     
     private static final String LOGIN_ENDPOINT = "/v1/api/login";
     private static final String BLACKLIST_ADD_ENDPOINT = "/v1/configuration/object/blmgr_blacklist_client_add?config_path=%2Fmd";
@@ -137,6 +142,11 @@ public class ArubaApiService implements Serializable {
             return existingToken;
         }
         
+        if (API_USERNAME.isEmpty() || API_PASSWORD.isEmpty()) {
+            throw new IllegalStateException(
+                    "Aruba API credentials not configured: set ARUBA_API_USERNAME and ARUBA_API_PASSWORD environment variables");
+        }
+
         String loginUrl = String.format("https://%s:%d%s", managementIp, API_PORT, LOGIN_ENDPOINT);
         String loginData = String.format("username=%s&password=%s", API_USERNAME, API_PASSWORD);
 
@@ -580,7 +590,7 @@ public class ArubaApiService implements Serializable {
         // Create a copy of the command for logging, with password masked
         StringBuilder sanitizedCmd = new StringBuilder();
         for (String part : cmd) {
-            if (part.contains(API_PASSWORD)) {
+            if (!API_PASSWORD.isEmpty() && part.contains(API_PASSWORD)) {
                 sanitizedCmd.append(part.replace(API_PASSWORD, "********")).append(" ");
             } else {
                 sanitizedCmd.append(part).append(" ");
