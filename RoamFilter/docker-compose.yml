@@ -29,6 +29,9 @@ services:
       - DB_NAME=${DB_NAME:-wlanUserData}
       - DB_USER=${DB_USER:-wildfly_user}
       - DB_PASSWORD=${DB_PASSWORD:-change_me}
+      - NETFLOW_DB_URL=${NETFLOW_DB_URL:-}
+      - NETFLOW_DB_USER=${NETFLOW_DB_USER:-}
+      - NETFLOW_DB_PASSWORD=${NETFLOW_DB_PASSWORD:-}
       - MONGO_URL=${MONGO_URL:-mongodb://mongodb:27017}
       - ARUBA_API_USERNAME=${ARUBA_API_USERNAME:-}
       - ARUBA_API_PASSWORD=${ARUBA_API_PASSWORD:-}

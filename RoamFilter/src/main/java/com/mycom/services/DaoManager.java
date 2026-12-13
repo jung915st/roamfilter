@@ -25,6 +25,7 @@ import java.sql.SQLException;
 import java.util.Iterator;
 import java.util.Properties;
 import com.mycom.utils.DbErrorSummary;
+import com.mycom.utils.EnvPlaceholderResolver;
 import com.mycom.utils.utils;
 
 /**
@@ -74,9 +75,9 @@ public class DaoManager {
 
             this.properties = builder.getConfiguration();
             this.UseJNDI = properties.getBoolean("usejndi");
-            this.DBUsername = properties.getString("dbusername");
-            this.DBPassword = properties.getString("dbpassword");
-            this.ConnectionString = properties.getString("connectionstring");
+            this.DBUsername = EnvPlaceholderResolver.resolve(properties.getString("dbusername"));
+            this.DBPassword = EnvPlaceholderResolver.resolve(properties.getString("dbpassword"));
+            this.ConnectionString = EnvPlaceholderResolver.resolve(properties.getString("connectionstring"));
 
             Iterator<String> keys = this.properties.getKeys();
             while (keys.hasNext()) {
@@ -86,7 +87,7 @@ public class DaoManager {
             }
 
             if (this.UseJNDI) {
-                this.JNDIUrl = this.properties.getString("jndiurl");
+                this.JNDIUrl = EnvPlaceholderResolver.resolve(this.properties.getString("jndiurl"));
                 try {
                     InitialContext ctx = new InitialContext();
                     this.datasource = (DataSource) ctx.lookup(this.JNDIUrl);

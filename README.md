@@ -80,6 +80,7 @@ Copy `RoamFilter/.env.example` to `RoamFilter/.env` and fill in real values:
 | --- | --- |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Local MariaDB (`wlanUserData`) connection |
 | `MARIADB_ROOT_PASSWORD` | MariaDB container root password |
+| `NETFLOW_DB_URL`, `NETFLOW_DB_USER`, `NETFLOW_DB_PASSWORD` | Upstream Netflow MySQL connection (fills the placeholders in `db.properties`) |
 | `MONGO_URL` | MongoDB connection URI (defaults to `mongodb://localhost:27017`; Docker uses `mongodb://mongodb:27017`) |
 | `ARUBA_API_USERNAME`, `ARUBA_API_PASSWORD` | HP Aruba controller API credentials |
 | `USER_API_URL`, `USER_API_USERNAME`, `USER_API_PASSWORD` | Campus user directory lookup API (Basic Auth) |
